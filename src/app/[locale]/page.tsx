@@ -1,0 +1,190 @@
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/routing';
+import servicesData from '@/data/services';
+import citiesData from '@/data/cities';
+import districtsData from '@/data/districts';
+import Footer from '@/components/Footer';
+import * as Icons from 'lucide-react';
+import { useLocale } from 'next-intl';
+import { buttonVariants } from '@/components/ui/button'; // Placeholder if needed
+
+// Helper to get colors for categories (Old Site Style)
+const getCategoryColor = (slug: string) => {
+    switch (slug) {
+        case 'cleaning':
+            return {
+                bg: 'bg-orange-50',
+                text: 'text-orange-600',
+                iconBg: 'bg-orange-100',
+                border: 'border-orange-100',
+                hoverBorder: 'hover:border-orange-300',
+                dot: 'group-hover:bg-orange-400'
+            };
+        case 'repair':
+            return {
+                bg: 'bg-blue-50',
+                text: 'text-blue-600',
+                iconBg: 'bg-blue-100',
+                border: 'border-blue-100',
+                hoverBorder: 'hover:border-blue-300',
+                dot: 'group-hover:bg-blue-400'
+            };
+        case 'transport':
+            return {
+                bg: 'bg-purple-50',
+                text: 'text-purple-600',
+                iconBg: 'bg-purple-100',
+                border: 'border-purple-100',
+                hoverBorder: 'hover:border-purple-300',
+                dot: 'group-hover:bg-purple-400'
+            };
+        default:
+            return {
+                bg: 'bg-gray-50',
+                text: 'text-gray-600',
+                iconBg: 'bg-gray-100',
+                border: 'border-gray-100',
+                hoverBorder: 'hover:border-gray-300',
+                dot: 'group-hover:bg-gray-400'
+            };
+    }
+};
+
+export default function HomePage() {
+    const t = useTranslations('HomePage');
+    const locale = useLocale();
+
+    return (
+        <main className="min-h-screen bg-[#FAFAFA]">
+            {/* Hero Section - Clean & Centered (No Search) */}
+            <section className="relative py-24 px-4 overflow-hidden bg-white">
+                <div className="absolute inset-0 bg-gradient-to-b from-blue-50/50 to-transparent pointer-events-none"></div>
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-purple-100/30 blur-3xl rounded-full -mt-20 -z-10"></div>
+
+                <div className="container mx-auto max-w-4xl relative z-10 text-center space-y-6">
+                    <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-blue-50 text-blue-700 rounded-full text-sm font-bold border border-blue-100 mb-2">
+                        <Icons.Sparkles size={14} className="text-blue-500" />
+                        <span>Best Services in {citiesData[0].name[locale as 'ka' | 'en' | 'ru']}</span>
+                    </div>
+
+                    <h1 className="text-5xl md:text-7xl font-black text-slate-900 tracking-tight leading-[1.1]">
+                        {t('title')}
+                    </h1>
+                    <p className="text-xl md:text-2xl text-slate-500 max-w-2xl mx-auto font-medium leading-relaxed">
+                        {t('subtitle')}
+                    </p>
+
+                    <div className="flex justify-center pt-6">
+                        <Link
+                            href="#categories"
+                            className="bg-slate-900 text-white px-10 py-4 rounded-2xl font-bold hover:bg-slate-800 transition-all hover:scale-105 shadow-xl shadow-slate-200"
+                        >
+                            {t('cta')}
+                        </Link>
+                    </div>
+
+                    <div className="flex justify-center gap-8 pt-8 text-sm font-bold text-slate-400 uppercase tracking-wider">
+                        <span className="flex items-center gap-2"><Icons.ShieldCheck size={16} /> Verified Masters</span>
+                        <span className="flex items-center gap-2"><Icons.Zap size={16} /> Fast Booking</span>
+                    </div>
+                </div>
+            </section>
+
+            {/* Categories Grid - Colorful Style */}
+            <section id="categories" className="container mx-auto max-w-7xl py-16 px-4">
+                <h2 className="text-3xl font-black text-slate-900 mb-12 text-center flex items-center justify-center gap-3">
+                    {t('popular_categories')}
+                </h2>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {servicesData.map((category) => {
+                        const IconComponent = (Icons as any)[category.icon] || Icons.Wrench;
+                        const colors = getCategoryColor(category.slug);
+
+                        return (
+                            <div key={category.slug} className={`bg-white rounded-[2.5rem] p-8 shadow-premium border border-slate-100 transition-all duration-500 hover:shadow-2xl hover:-translate-y-2 group ${colors.hoverBorder}`}>
+                                <div className={`w-16 h-16 ${colors.iconBg} ${colors.text} rounded-3xl flex items-center justify-center mb-8 transition-transform group-hover:scale-110 shadow-sm`}>
+                                    <IconComponent size={32} strokeWidth={2.5} />
+                                </div>
+                                <h3 className="text-3xl font-black text-slate-900 mb-6">
+                                    {category.name[locale as 'ka' | 'en' | 'ru']}
+                                </h3>
+                                <ul className="space-y-4">
+                                    {category.services.map(service => (
+                                        <li key={service.slug}>
+                                            <Link
+                                                href={`/${category.slug}/${service.slug}/${citiesData[0].slug}`}
+                                                className="flex items-center justify-between p-3 rounded-2xl hover:bg-slate-50 transition-colors group/link"
+                                            >
+                                                <span className="text-slate-600 font-bold text-lg group-hover/link:text-slate-900 transition-colors">
+                                                    {service.name[locale as 'ka' | 'en' | 'ru']}
+                                                </span>
+                                                <div className={`w-8 h-8 rounded-full flex items-center justify-center opacity-0 group-hover/link:opacity-100 transition-all -translate-x-2 group-hover/link:translate-x-0 ${colors.bg}`}>
+                                                    <Icons.ArrowRight size={16} className={colors.text} />
+                                                </div>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        );
+                    })}
+                </div>
+            </section>
+
+            {/* Features / Why Us - Redesigned */}
+            <section className="bg-white py-24 border-t border-slate-50">
+                <div className="container mx-auto max-w-6xl px-4">
+                    <div className="bg-slate-900 rounded-[3rem] p-12 md:p-20 text-white relative overflow-hidden shadow-2xl">
+                        {/* Decorative blobbies */}
+                        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600 rounded-full blur-[100px] opacity-40 -mr-20 -mt-20"></div>
+                        <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-600 rounded-full blur-[100px] opacity-40 -ml-20 -mb-20"></div>
+
+                        <div className="relative z-10 grid md:grid-cols-3 gap-12 text-center">
+                            <div className="space-y-6">
+                                <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-3xl flex items-center justify-center mx-auto mb-4 border border-white/10 shadow-inner">
+                                    <Icons.CheckCircle size={40} className="text-green-400" />
+                                </div>
+                                <h4 className="text-xl font-bold">Company Guarantee</h4>
+                                <p className="text-slate-300 font-medium text-lg leading-relaxed">We take full responsibility for the quality of work performed by our staff.</p>
+                            </div>
+                            <div className="space-y-6">
+                                <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-3xl flex items-center justify-center mx-auto mb-4 border border-white/10 shadow-inner">
+                                    <Icons.Clock size={40} className="text-blue-400" />
+                                </div>
+                                <h4 className="text-2xl font-black">Fast Arrival</h4>
+                                <p className="text-slate-300 font-medium text-lg leading-relaxed">Express booking system finds the nearest master in 5-10 mins.</p>
+                            </div>
+                            <div className="space-y-6">
+                                <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-3xl flex items-center justify-center mx-auto mb-4 border border-white/10 shadow-inner">
+                                    <Icons.ShieldCheck size={40} className="text-purple-400" />
+                                </div>
+                                <h4 className="text-xl font-bold">Transparent Pricing</h4>
+                                <p className="text-slate-300 font-medium text-lg leading-relaxed">Fixed prices for all services. No hidden fees or commissions.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Districts Section (SEO) */}
+            <section className="bg-slate-50 py-16 border-t border-slate-200">
+                <div className="container mx-auto max-w-6xl px-4">
+                    <h2 className="text-2xl font-black text-slate-900 mb-8 text-center">{t('districts_title')}</h2>
+                    <div className="flex flex-wrap justify-center gap-3">
+                        {districtsData.map((district) => (
+                            <div key={district.slug} className="px-4 py-2 bg-white rounded-xl border border-slate-200 text-slate-600 font-bold text-sm shadow-sm hover:border-emerald-400 hover:text-emerald-700 transition cursor-default">
+                                {district.name[locale as 'ka' | 'en' | 'ru']}
+                            </div>
+                        ))}
+                    </div>
+                    <p className="text-center text-slate-400 text-sm mt-8 max-w-2xl mx-auto font-medium">
+                        {t('districts_desc')}
+                    </p>
+                </div>
+            </section>
+
+            <Footer />
+        </main>
+    );
+}

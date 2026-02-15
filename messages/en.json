@@ -1,0 +1,38 @@
+{
+    "HomePage": {
+        "title": "Professional Movers & Transport in Georgia",
+        "subtitle": "Apartment moving, office relocation, and daily workers. We also provide cleaning and repair services.",
+        "cta": "Get a Quote",
+        "search_placeholder": "What needs to be moved?",
+        "popular_categories": "Our Services",
+        "trust_text": "Company Guarantee • Professional Movers • 24/7 Support",
+        "districts_title": "We Serve All Districts of Tbilisi",
+        "districts_desc": "Our team works in Vake, Saburtalo, Gldani, and all other districts. Fast arrival and fixed prices regardless of location."
+    },
+    "Footer": {
+        "brand_desc": "Professional movers, transportation, packing, and cleaning in Tbilisi. Fixed prices, guarantee, fast arrival.",
+        "nav_title": "Menu",
+        "nav_services": "Services",
+        "nav_prices": "Prices",
+        "nav_districts": "Districts",
+        "nav_blog": "Blog",
+        "nav_contact": "Contacts",
+        "contact_title": "Contacts",
+        "address": "Tbilisi, Georgia",
+        "hours_title": "Working Hours",
+        "hours_247": "24/7 Service",
+        "hours_daily": "Every Day",
+        "benefit_fast": "Fast Arrival",
+        "benefit_free": "Free Consultation"
+    },
+    "ServicePage": {
+        "title": "{service} in {city}",
+        "cta": "Order Service",
+        "price_range": "Our prices for {service}",
+        "faq_title": "Frequently Asked Questions",
+        "reviews_title": "Our Customer Reviews",
+        "back_to_home": "Back to services",
+        "guarantee": "100% Quality Assurance",
+        "delivery": "Arrival in 30-60 minutes"
+    }
+}

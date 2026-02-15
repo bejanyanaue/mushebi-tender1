@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  /* Slate-900 for sharper text */
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  /* Ensure Georgina font renders nicely alongside English */
+  text-rendering: optimizeLegibility;
+}
+
+@layer utilities {
+  .animate-in {
+    animation-duration: 300ms;
+    /* Slightly slower for elegance */
+    animation-fill-mode: both;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    /* iOS-like easing */
+  }
+
+  .fade-in {
+    animation-name: fadeIn;
+  }
+
+  /* Subtle glassmorphism utility */
+  .glass {
+    @apply bg-white/70 backdrop-blur-lg border border-white/20;
+  }
+
+  /* Premium Shadow */
+  .shadow-premium {
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.05), 0 0 10px -5px rgba(0, 0, 0, 0.02);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  /* Subtle slide up */
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

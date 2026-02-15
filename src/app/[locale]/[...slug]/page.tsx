@@ -1,0 +1,297 @@
+import { notFound } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import Image from 'next/image';
+import servicesData from '@/data/services';
+import citiesData from '@/data/cities';
+import PriceTable from '@/components/ServicePage/PriceTable';
+import ServicePageClient from '@/components/ServicePageClient';
+import { Link } from '@/i18n/routing';
+import * as Icons from 'lucide-react';
+import { CheckCircle, ShieldCheck, Star, MapPin, ArrowLeft, Clock } from 'lucide-react';
+
+type Props = {
+    params: { locale: string; slug: string[] };
+};
+
+export async function generateMetadata({ params }: Props) {
+    const { locale, slug } = params;
+
+    if (!slug || slug.length !== 3) {
+        return { title: `Mushebi.ge - Services` };
+    }
+
+    const [categorySlug, serviceSlug, citySlug] = slug;
+    const category = servicesData.find(c => c.slug === categorySlug);
+    const service = category?.services.find(s => s.slug === serviceSlug);
+    const city = citiesData.find(c => c.slug === citySlug);
+
+    if (!category || !service || !city) {
+        return { title: 'Not Found - Mushebi.ge' };
+    }
+
+    const serviceName = service.name[locale as 'ka' | 'en' | 'ru'];
+    const cityName = city.name[locale as 'ka' | 'en' | 'ru'];
+
+    return {
+        title: `${serviceName} in ${cityName} - 24/7 Service | Mushebi.ge`,
+        description: `Need ${serviceName} in ${cityName}? Verified masters, direct booking, fast arrival. Prices from ${service.price_range?.low} GEL.`,
+        alternates: {
+            languages: {
+                'ka': `/ka/${categorySlug}/${serviceSlug}/${citySlug}`,
+                'en': `/en/${categorySlug}/${serviceSlug}/${citySlug}`,
+                'ru': `/ru/${categorySlug}/${serviceSlug}/${citySlug}`,
+            },
+        },
+    };
+}
+
+export default function ServicePage({ params }: Props) {
+    const { locale, slug } = params;
+    const t = useTranslations('ServicePage');
+
+    if (!slug || slug.length !== 3) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-slate-50 p-8">
+                <div className="max-w-md w-full bg-white p-10 rounded-3xl shadow-xl text-center">
+                    <h1 className="text-3xl font-bold mb-4">Select a specific service</h1>
+                    <Link href="/" className="text-emerald-600 font-bold flex items-center justify-center gap-2 text-xl">
+                        <ArrowLeft size={24} /> {t('back_to_home')}
+                    </Link>
+                </div>
+            </div>
+        );
+    }
+
+    const [categorySlug, serviceSlug, citySlug] = slug;
+    const category = servicesData.find(c => c.slug === categorySlug);
+    const service = category?.services.find(s => s.slug === serviceSlug);
+    const city = citiesData.find(c => c.slug === citySlug);
+
+    if (!category || !service || !city) notFound();
+
+    const serviceName = service.name[locale as 'ka' | 'en' | 'ru'];
+    const cityName = city.name[locale as 'ka' | 'en' | 'ru'];
+
+    return (
+        <main className="min-h-screen bg-[#FDFDFD] pb-24 md:pb-12">
+            {/* Navigation Breadcrumb */}
+            <nav className="container mx-auto px-4 py-8 max-w-6xl">
+                <Link href="/" className="text-gray-400 hover:text-emerald-600 flex items-center gap-2 text-sm font-bold transition-all hover:-translate-x-1 inline-flex">
+                    <ArrowLeft size={16} /> {t('back_to_home')}
+                </Link>
+            </nav>
+
+            {/* Hero Header */}
+            <section className="container mx-auto px-4 grid md:grid-cols-2 gap-16 items-center py-4 max-w-6xl">
+                <div className="space-y-8">
+                    <div className="inline-flex items-center gap-2 px-6 py-2.5 bg-emerald-50 text-emerald-700 rounded-full text-sm font-black border border-emerald-100 shadow-sm shadow-emerald-100/50">
+                        <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
+                        {t('delivery')}
+                    </div>
+                    <h1 className="text-5xl md:text-7xl font-[900] text-gray-900 leading-[1.1] tracking-tight">
+                        {serviceName} <br /> <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">in {cityName}</span>
+                    </h1>
+                    <div className="flex items-center gap-6 text-gray-400 font-bold">
+                        <div className="flex items-center gap-1.5 text-yellow-400">
+                            {[1, 2, 3, 4, 5].map(x => <Star key={x} size={20} fill="currentColor" />)}
+                            <span className="ml-2 font-black text-gray-900 text-lg">4.9</span>
+                        </div>
+                        <span className="text-gray-200">|</span>
+                        <div className="flex items-center gap-2 text-gray-700">
+                            <MapPin size={20} className="text-emerald-500" /> {cityName}
+                        </div>
+                    </div>
+
+                    <PriceTable service={service} />
+
+                    <div className="pt-4">
+                        <ServicePageClient />
+                    </div>
+                </div>
+
+                <div className="relative group">
+                    <div className="absolute -inset-4 bg-emerald-100/50 rounded-[4rem] blur-2xl group-hover:bg-emerald-200/50 transition-colors duration-500"></div>
+                    <div className="aspect-[4/3] bg-emerald-100 rounded-[3rem] overflow-hidden shadow-2xl relative border-8 border-white">
+                        <Image
+                            src={`https://images.unsplash.com/photo-1581578731548-c64695ce6958?q=80&w=1470&auto=format&fit=crop`}
+                            alt={serviceName}
+                            fill
+                            className="object-cover hover:scale-105 transition-transform duration-700"
+                            sizes="(max-width: 768px) 100vw, 50vw"
+                            priority
+                            quality={85}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/60 via-transparent to-transparent pointer-events-none"></div>
+                    </div>
+
+                    <div className="absolute -bottom-8 -left-8 bg-white p-6 rounded-[2rem] shadow-2xl border border-gray-50 space-y-3 max-w-[220px] animate-in slide-in-from-left-4 duration-1000">
+                        <div className="flex items-center gap-3 text-emerald-600 font-black text-sm uppercase tracking-wider">
+                            <ShieldCheck size={24} /> {t('guarantee')}
+                        </div>
+                        <p className="text-[11px] text-gray-400 font-bold leading-relaxed px-1">Professional vetting for all masters. Payment only after job completion.</p>
+                    </div>
+                </div>
+            </section>
+
+            {/* Main Content Area */}
+            <section className="container mx-auto px-4 max-w-6xl mt-32 space-y-32">
+
+                {/* Verification Blocks */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="p-10 bg-white border border-gray-100 rounded-[2.5rem] shadow-xl shadow-gray-100/50 space-y-6 hover:border-emerald-200 transition-colors">
+                        <div className="w-16 h-16 bg-gray-50 text-gray-400 rounded-2xl flex items-center justify-center"><Clock size={32} /></div>
+                        <h3 className="font-black text-xl text-gray-900">24/7 Availability</h3>
+                        <p className="text-gray-500 font-medium leading-relaxed">Our masters work in shifts to provide help whenever you need it most.</p>
+                    </div>
+                    <div className="p-10 bg-white border border-emerald-100 rounded-[2.5rem] shadow-xl shadow-emerald-50/50 space-y-6">
+                        <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center"><Star size={32} /></div>
+                        <h3 className="font-black text-xl text-gray-900">Direct Prices</h3>
+                        <p className="text-gray-500 font-medium leading-relaxed">Skip the platform fees. Pay the master directly for the best value.</p>
+                    </div>
+                    <div className="p-10 bg-white border border-gray-100 rounded-[2.5rem] shadow-xl shadow-gray-100/50 space-y-6 hover:border-emerald-200 transition-colors">
+                        <div className="w-16 h-16 bg-gray-50 text-gray-400 rounded-2xl flex items-center justify-center"><ShieldCheck size={32} /></div>
+                        <h3 className="font-black text-xl text-gray-900">Safety First</h3>
+                        <p className="text-gray-500 font-medium leading-relaxed">Background checks and skills assessment for every registered specialist.</p>
+                    </div>
+                </div>
+
+                {/* Reviews */}
+                <div className="bg-emerald-900 rounded-[3rem] p-12 md:p-20 text-white relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-800 rounded-full -mr-40 -mt-40 blur-3xl opacity-50"></div>
+
+                    <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-16 relative z-10">
+                        <h2 className="text-4xl md:text-5xl font-black">{t('reviews_title')}</h2>
+                        <div className="bg-emerald-600 px-8 py-3 rounded-full font-bold cursor-pointer hover:bg-emerald-500 transition-colors shadow-lg">Write a Review</div>
+                    </div>
+
+                    <div className="grid gap-8 md:grid-cols-2 relative z-10">
+                        {[1, 2].map(i => (
+                            <div key={i} className="p-10 bg-white/10 backdrop-blur-sm rounded-[2rem] border border-white/10 hover:bg-white/20 transition-all">
+                                <div className="flex items-center gap-4 mb-6">
+                                    <div className="w-14 h-14 bg-emerald-500 rounded-2xl flex items-center justify-center font-black text-2xl text-white shadow-lg">
+                                        {i === 1 ? 'G' : 'N'}
+                                    </div>
+                                    <div>
+                                        <div className="font-black text-xl">{i === 1 ? 'Giorgi M.' : 'Nino K.'}</div>
+                                        <div className="flex text-emerald-400 gap-0.5 mt-1">
+                                            {[1, 2, 3, 4, 5].map(x => <Star key={x} size={14} fill="currentColor" />)}
+                                        </div>
+                                    </div>
+                                </div>
+                                <p className="text-emerald-50 font-medium text-lg italic leading-relaxed">
+                                    {i === 1
+                                        ? "\"Excellent service! The master arrived in 30 minutes. Fixed everything quickly and efficiently. Highly recommend.\""
+                                        : "\"Very professional and clean work. Finally found a reliable plumber in Tbilisi. Thank you!\""
+                                    }
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* FAQ */}
+                <div className="max-w-4xl mx-auto">
+                    <h2 className="text-4xl font-black text-gray-900 mb-12 text-center">{t('faq_title')}</h2>
+                    <div className="space-y-6">
+                        {[1, 2, 3].map(i => (
+                            <details key={i} className="group bg-white border border-gray-100 rounded-[2rem] p-4 shadow-sm hover:shadow-md transition-shadow">
+                                <summary className="flex cursor-pointer items-center justify-between p-4 font-black text-xl text-gray-900 list-none">
+                                    {i === 1 ? 'How much does it cost?' : i === 2 ? 'Do you work on weekends?' : 'How long to wait for a master?'}
+                                    <span className="w-10 h-10 bg-gray-50 text-emerald-600 rounded-xl flex items-center justify-center group-open:rotate-180 transition-transform shadow-inner">
+                                        <Icons.ChevronDown size={20} />
+                                    </span>
+                                </summary>
+                                <div className="px-5 pb-6 pt-2 text-gray-500 font-medium leading-relaxed text-lg">
+                                    {i === 1
+                                        ? `Prices start from ${service.price_range?.low} GEL. The final price depends on the volume of work and materials needed. You discuss everything directly with the master.`
+                                        : i === 2
+                                            ? "Yes, our masters work 24/7, including Saturdays, Sundays, and public holidays in Georgia."
+                                            : "Usually, the master arrives within 30-60 minutes after the request is confirmed, depending on the traffic and location."
+                                    }
+                                </div>
+                            </details>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Other Cities Section */}
+                <div className="py-20 border-t border-gray-100 text-center">
+                    <h3 className="font-black text-gray-900 text-2xl mb-10">Popular Cities for {serviceName}</h3>
+                    <div className="flex flex-wrap justify-center gap-4">
+                        {citiesData.filter(c => c.slug !== citySlug).map(c => (
+                            <Link key={c.slug} href={`/${categorySlug}/${serviceSlug}/${c.slug}`} className="px-8 py-4 bg-gray-50 rounded-2xl text-gray-600 hover:bg-emerald-600 hover:text-white transition-all font-bold shadow-sm hover:shadow-xl hover:-translate-y-1">
+                                {c.name[locale as 'ka' | 'en' | 'ru']}
+                            </Link>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* Structured Data */}
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify([
+                        {
+                            "@context": "https://schema.org",
+                            "@type": "FAQPage",
+                            "mainEntity": [1, 2, 3].map(i => ({
+                                "@type": "Question",
+                                "name": i === 1 ? 'How much does it cost?' : i === 2 ? 'Do you work on weekends?' : 'How long to wait for a master?',
+                                "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": i === 1 ? `Prices start from ${service.price_range?.low} GEL.` : i === 2 ? "Yes, we work 24/7." : "Arrival in 30-60 mins."
+                                }
+                            }))
+                        },
+                        {
+                            "@context": "https://schema.org",
+                            "@type": "BreadcrumbList",
+                            "itemListElement": [
+                                {
+                                    "@type": "ListItem",
+                                    "position": 1,
+                                    "name": "Services",
+                                    "item": `https://mushebi.ge/${locale}`
+                                },
+                                {
+                                    "@type": "ListItem",
+                                    "position": 2,
+                                    "name": category.name[locale as 'ka' | 'en' | 'ru'],
+                                    "item": `https://mushebi.ge/${locale}/${categorySlug}`
+                                },
+                                {
+                                    "@type": "ListItem",
+                                    "position": 3,
+                                    "name": serviceName,
+                                    "item": `https://mushebi.ge/${locale}/${categorySlug}/${serviceSlug}/${citySlug}`
+                                }
+                            ]
+                        },
+                        {
+                            "@context": "https://schema.org",
+                            "@type": "Service",
+                            "name": serviceName,
+                            "areaServed": cityName,
+                            "priceRange": `${service.price_range?.low}-${service.price_range?.high} GEL`,
+                            "provider": {
+                                "@type": "LocalBusiness",
+                                "name": "Mushebi.ge",
+                                "image": "https://mushebi.ge/logo.png",
+                                "telephone": "+995599994875",
+                                "address": {
+                                    "@type": "PostalAddress",
+                                    "addressLocality": "Tbilisi",
+                                    "addressCountry": "GE"
+                                }
+                            }
+                        }
+                    ])
+                }}
+            />
+        </main>
+    );
+}
