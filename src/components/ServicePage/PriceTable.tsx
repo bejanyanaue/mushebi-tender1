@@ -31,17 +31,17 @@ export default function PriceTable({ service }: { service: any }) {
             </div>
 
             <div className="p-8">
-                <div className="flex justify-between items-center p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-emerald-200 transition-colors">
-                    <div className="space-y-1.5">
+                <div className="flex flex-col md:flex-row justify-between md:items-center p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-emerald-200 transition-colors gap-4 text-center md:text-left">
+                    <div className="space-y-1.5 w-full md:w-auto">
                         <span className="text-slate-900 font-extrabold block text-lg">{serviceName}</span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center justify-center md:justify-start gap-2">
                             <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
                             <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">Standard Service</span>
                         </div>
                     </div>
-                    <div className="text-right">
-                        <span className="text-3xl font-black text-slate-900 tracking-tight">
-                            {service.price_range.low} - {service.price_range.high} <span className="text-lg text-slate-400 font-bold">₾</span>
+                    <div className="w-full md:w-auto border-t md:border-t-0 pt-4 md:pt-0 border-slate-200 text-center md:text-right">
+                        <span className="text-4xl font-black text-slate-900 tracking-tight block">
+                            {service.price_range.low} - {service.price_range.high} <span className="text-2xl text-slate-400 font-bold">₾</span>
                         </span>
                     </div>
                 </div>

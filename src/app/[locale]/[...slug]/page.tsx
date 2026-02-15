@@ -159,29 +159,29 @@ export default function ServicePage({ params }: Props) {
                 </div>
 
                 {/* Reviews */}
-                <div className="bg-emerald-900 rounded-[3rem] p-12 md:p-20 text-white relative overflow-hidden">
+                <div className="bg-emerald-900 rounded-[2.5rem] p-8 md:p-20 text-white relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-800 rounded-full -mr-40 -mt-40 blur-3xl opacity-50"></div>
 
-                    <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-16 relative z-10">
-                        <h2 className="text-4xl md:text-5xl font-black">{t('reviews_title')}</h2>
-                        <div className="bg-emerald-600 px-8 py-3 rounded-full font-bold cursor-pointer hover:bg-emerald-500 transition-colors shadow-lg">Write a Review</div>
+                    <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-12 relative z-10 text-center md:text-left">
+                        <h2 className="text-3xl md:text-5xl font-black">{t('reviews_title')}</h2>
+                        <div className="bg-emerald-600 px-8 py-3 rounded-full font-bold cursor-pointer hover:bg-emerald-500 transition-colors shadow-lg hidden md:block">Write a Review</div>
                     </div>
 
-                    <div className="grid gap-8 md:grid-cols-2 relative z-10">
+                    <div className="grid gap-6 md:grid-cols-2 relative z-10">
                         {[1, 2].map(i => (
-                            <div key={i} className="p-10 bg-white/10 backdrop-blur-sm rounded-[2rem] border border-white/10 hover:bg-white/20 transition-all">
+                            <div key={i} className="p-8 bg-white/10 backdrop-blur-sm rounded-[2rem] border border-white/10 hover:bg-white/20 transition-all">
                                 <div className="flex items-center gap-4 mb-6">
-                                    <div className="w-14 h-14 bg-emerald-500 rounded-2xl flex items-center justify-center font-black text-2xl text-white shadow-lg">
+                                    <div className="w-12 h-12 md:w-14 md:h-14 bg-emerald-500 rounded-2xl flex items-center justify-center font-black text-xl md:text-2xl text-white shadow-lg shrink-0">
                                         {i === 1 ? 'G' : 'N'}
                                     </div>
                                     <div>
-                                        <div className="font-black text-xl">{i === 1 ? 'Giorgi M.' : 'Nino K.'}</div>
+                                        <div className="font-black text-lg md:text-xl">{i === 1 ? 'Giorgi M.' : 'Nino K.'}</div>
                                         <div className="flex text-emerald-400 gap-0.5 mt-1">
                                             {[1, 2, 3, 4, 5].map(x => <Star key={x} size={14} fill="currentColor" />)}
                                         </div>
                                     </div>
                                 </div>
-                                <p className="text-emerald-50 font-medium text-lg italic leading-relaxed">
+                                <p className="text-emerald-50 font-medium text-base md:text-lg italic leading-relaxed">
                                     {i === 1
                                         ? "\"Excellent service! The master arrived in 30 minutes. Fixed everything quickly and efficiently. Highly recommend.\""
                                         : "\"Very professional and clean work. Finally found a reliable plumber in Tbilisi. Thank you!\""
@@ -189,6 +189,9 @@ export default function ServicePage({ params }: Props) {
                                 </p>
                             </div>
                         ))}
+                        <div className="md:hidden mt-4 text-center">
+                            <div className="bg-emerald-600 px-8 py-4 rounded-2xl font-bold cursor-pointer hover:bg-emerald-500 transition-colors shadow-lg inline-block w-full">Write a Review</div>
+                        </div>
                     </div>
                 </div>
 
