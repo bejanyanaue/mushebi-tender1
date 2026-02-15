@@ -6,7 +6,7 @@ import districtsData from '@/data/districts';
 import Footer from '@/components/Footer';
 import * as Icons from 'lucide-react';
 import { useLocale } from 'next-intl';
-import { useLocale } from 'next-intl';
+
 
 // Helper to get colors for categories (Old Site Style)
 const getCategoryColor = (slug: string) => {
