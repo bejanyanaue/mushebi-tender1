@@ -33,6 +33,9 @@ export const metadata = {
     robots: {
         index: true,
         follow: true,
+    },
+    verification: {
+        google: 'y4uIkcfBwqVydXAclQheRcJOBJkWQN1nruktA8JuSYQ',
     }
 };
 
