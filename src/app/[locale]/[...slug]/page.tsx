@@ -88,9 +88,9 @@ export default async function ServicePage({ params }: Props) {
     return (
         <main className="min-h-screen bg-[#FDFDFD] pb-24 md:pb-12">
             {/* Navigation Breadcrumb */}
-            <nav className="container mx-auto px-4 py-8 max-w-6xl">
-                <Link href="/" className="text-gray-400 hover:text-emerald-600 flex items-center gap-2 text-sm font-bold transition-all hover:-translate-x-1 inline-flex">
-                    <ArrowLeft size={16} /> {t('back_to_home')}
+            <nav className="container mx-auto px-4 py-8 max-w-6xl" aria-label="Breadcrumb">
+                <Link href="/" className="text-gray-500 hover:text-emerald-700 flex items-center gap-2 text-sm font-bold transition-all hover:-translate-x-1 inline-flex">
+                    <ArrowLeft size={16} aria-hidden="true" /> {t('back_to_home')}
                 </Link>
             </nav>
 
@@ -107,12 +107,12 @@ export default async function ServicePage({ params }: Props) {
                     <h1 className="text-5xl md:text-7xl font-[900] text-gray-900 leading-[1.1] tracking-tight">
                         {serviceName} <br /> <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">{locale === 'ru' ? `в ${cityName}` : locale === 'ka' ? `— ${cityName}` : `in ${cityName}`}</span>
                     </h1>
-                    <div className="flex items-center gap-6 text-gray-400 font-bold">
-                        <div className="flex items-center gap-1.5 text-yellow-400">
-                            {[1, 2, 3, 4, 5].map(x => <Star key={x} size={20} fill="currentColor" />)}
+                    <div className="flex items-center gap-6 text-gray-500 font-bold">
+                        <div className="flex items-center gap-1.5 text-yellow-500">
+                            {[1, 2, 3, 4, 5].map(x => <Star key={x} size={20} fill="currentColor" aria-hidden="true" />)}
                             <span className="ml-2 font-black text-gray-900 text-lg">4.9</span>
                         </div>
-                        <span className="text-gray-200">|</span>
+                        <span className="text-gray-300" aria-hidden="true">|</span>
                         <div className="flex items-center gap-2 text-gray-700">
                             <MapPin size={20} className="text-emerald-500" /> {cityName}
                         </div>
@@ -242,7 +242,7 @@ export default async function ServicePage({ params }: Props) {
                     <h3 className="font-black text-gray-900 text-2xl mb-10">{t('popular_cities_title')} — {serviceName}</h3>
                     <div className="flex flex-wrap justify-center gap-4">
                         {citiesData.filter(c => c.slug !== citySlug).map(c => (
-                            <Link key={c.slug} href={`/${categorySlug}/${serviceSlug}/${c.slug}`} className="px-8 py-4 bg-gray-50 rounded-2xl text-gray-600 hover:bg-emerald-600 hover:text-white transition-all font-bold shadow-sm hover:shadow-xl hover:-translate-y-1">
+                            <Link key={c.slug} href={`/${categorySlug}/${serviceSlug}/${c.slug}`} className="px-8 py-4 bg-gray-50 rounded-2xl text-gray-500 hover:bg-emerald-600 hover:text-white transition-all font-bold shadow-sm hover:shadow-xl hover:-translate-y-1">
                                 {c.name[locale as 'ka' | 'en' | 'ru']}
                             </Link>
                         ))}

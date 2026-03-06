@@ -54,8 +54,10 @@ export default function Navbar() {
                     <button
                         className="md:hidden p-2 text-slate-600 hover:bg-slate-50 rounded-xl transition-colors"
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                        aria-expanded={isMobileMenuOpen}
+                        aria-label="Toggle Navigation Menu"
                     >
-                        {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                        {isMobileMenuOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
                     </button>
                 </div>
             </div>

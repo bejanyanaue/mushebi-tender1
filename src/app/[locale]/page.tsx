@@ -98,9 +98,9 @@ export default async function HomePage({ params: { locale } }: { params: { local
                         </Link>
                     </div>
 
-                    <div className="flex justify-center gap-8 pt-8 text-sm font-bold text-slate-400 uppercase tracking-wider">
-                        <span className="flex items-center gap-2"><Icons.ShieldCheck size={16} /> Verified Masters</span>
-                        <span className="flex items-center gap-2"><Icons.Zap size={16} /> Fast Booking</span>
+                    <div className="flex justify-center gap-8 pt-8 text-sm font-bold text-slate-500 uppercase tracking-wider">
+                        <span className="flex items-center gap-2"><Icons.ShieldCheck size={16} aria-hidden="true" /> Verified Masters</span>
+                        <span className="flex items-center gap-2"><Icons.Zap size={16} aria-hidden="true" /> Fast Booking</span>
                     </div>
                 </div>
             </section>
@@ -193,7 +193,7 @@ export default async function HomePage({ params: { locale } }: { params: { local
                             </div>
                         ))}
                     </div>
-                    <p className="text-center text-slate-400 text-sm mt-8 max-w-2xl mx-auto font-medium">
+                    <p className="text-center text-slate-500 text-sm mt-8 max-w-2xl mx-auto font-medium">
                         {t('districts_desc')}
                     </p>
                 </div>
