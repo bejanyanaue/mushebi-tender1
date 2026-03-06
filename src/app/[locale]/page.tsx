@@ -1,11 +1,10 @@
-import { useTranslations } from 'next-intl';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import servicesData from '@/data/services';
 import citiesData from '@/data/cities';
 import districtsData from '@/data/districts';
 import Footer from '@/components/Footer';
 import * as Icons from 'lucide-react';
-import { useLocale } from 'next-intl';
 
 
 // Helper to get colors for categories (Old Site Style)
@@ -50,9 +49,9 @@ const getCategoryColor = (slug: string) => {
     }
 };
 
-export default function HomePage() {
-    const t = useTranslations('HomePage');
-    const locale = useLocale();
+export default async function HomePage({ params: { locale } }: { params: { locale: string } }) {
+    setRequestLocale(locale);
+    const t = await getTranslations({ locale, namespace: 'HomePage' });
 
     return (
         <main className="min-h-screen bg-[#FAFAFA]">
