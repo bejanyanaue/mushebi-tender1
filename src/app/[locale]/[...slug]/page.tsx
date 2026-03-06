@@ -47,6 +47,7 @@ export async function generateMetadata({ params }: Props) {
         title: titleTemplate,
         description: descTemplate,
         alternates: {
+            canonical: `https://mushebi.ge/${locale}/${categorySlug}/${serviceSlug}/${citySlug}`,
             languages: {
                 'ka': `/ka/${categorySlug}/${serviceSlug}/${citySlug}`,
                 'en': `/en/${categorySlug}/${serviceSlug}/${citySlug}`,
@@ -162,17 +163,17 @@ export default async function ServicePage({ params }: Props) {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div className="p-10 bg-white border border-gray-100 rounded-[2.5rem] shadow-xl shadow-gray-100/50 space-y-6 hover:border-emerald-200 transition-colors">
                         <div className="w-16 h-16 bg-gray-50 text-gray-400 rounded-2xl flex items-center justify-center"><Clock size={32} /></div>
-                        <h3 className="font-black text-xl text-gray-900">{t('feature_1_title')}</h3>
+                        <h2 className="font-black text-xl text-gray-900">{t('feature_1_title')}</h2>
                         <p className="text-gray-500 font-medium leading-relaxed">{t('feature_1_desc')}</p>
                     </div>
                     <div className="p-10 bg-white border border-emerald-100 rounded-[2.5rem] shadow-xl shadow-emerald-50/50 space-y-6">
                         <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center"><Star size={32} /></div>
-                        <h3 className="font-black text-xl text-gray-900">{t('feature_2_title')}</h3>
+                        <h2 className="font-black text-xl text-gray-900">{t('feature_2_title')}</h2>
                         <p className="text-gray-500 font-medium leading-relaxed">{t('feature_2_desc')}</p>
                     </div>
                     <div className="p-10 bg-white border border-gray-100 rounded-[2.5rem] shadow-xl shadow-gray-100/50 space-y-6 hover:border-emerald-200 transition-colors">
                         <div className="w-16 h-16 bg-gray-50 text-gray-400 rounded-2xl flex items-center justify-center"><ShieldCheck size={32} /></div>
-                        <h3 className="font-black text-xl text-gray-900">{t('feature_3_title')}</h3>
+                        <h2 className="font-black text-xl text-gray-900">{t('feature_3_title')}</h2>
                         <p className="text-gray-500 font-medium leading-relaxed">{t('feature_3_desc')}</p>
                     </div>
                 </div>

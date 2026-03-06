@@ -25,6 +25,14 @@ export const metadata = {
         locale: 'ka_GE',
         type: 'website',
     },
+    alternates: {
+        canonical: 'https://mushebi.ge',
+        languages: {
+            'ka': 'https://mushebi.ge/ka',
+            'ru': 'https://mushebi.ge/ru',
+            'en': 'https://mushebi.ge/en',
+        },
+    },
     twitter: {
         card: 'summary_large_image',
         title: 'Mushebi.ge',
