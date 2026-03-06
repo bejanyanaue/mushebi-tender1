@@ -24,7 +24,7 @@ export default function PriceTable({ service }: { service: any }) {
                             {t("price_range", { service: serviceName, city: '' })}
                         </h3>
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-wide mt-1">
-                            Fixed Price Guarantee
+                            {t("price_guarantee_title")}
                         </p>
                     </div>
                 </div>
@@ -36,7 +36,7 @@ export default function PriceTable({ service }: { service: any }) {
                         <span className="text-slate-900 font-extrabold block text-lg">{serviceName}</span>
                         <div className="flex items-center justify-center md:justify-start gap-2">
                             <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-                            <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">Standard Service</span>
+                            <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">{t("standard_service")}</span>
                         </div>
                     </div>
                     <div className="w-full md:w-auto border-t md:border-t-0 pt-4 md:pt-0 border-slate-200 text-center md:text-right">
@@ -49,7 +49,7 @@ export default function PriceTable({ service }: { service: any }) {
                 <div className="mt-6 flex items-start gap-3 bg-blue-50/50 p-4 rounded-xl border border-blue-50/50">
                     <BadgeInfo size={18} className="text-blue-500 shrink-0 mt-0.5" />
                     <p className="text-xs text-blue-600/80 font-bold leading-relaxed">
-                        The final price is fixed before work starts. No hidden fees. Payment is made directly to the master after work is completed.
+                        {t("price_guarantee_desc")}
                     </p>
                 </div>
             </div>
