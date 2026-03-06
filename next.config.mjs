@@ -13,6 +13,15 @@ const nextConfig = {
         ],
         formats: ['image/avif', 'image/webp'],
     },
+    async redirects() {
+        return [
+            {
+                source: '/',
+                destination: '/ka',
+                permanent: false,
+            },
+        ];
+    },
 };
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
