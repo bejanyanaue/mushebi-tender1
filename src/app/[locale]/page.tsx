@@ -49,6 +49,21 @@ const getCategoryColor = (slug: string) => {
     }
 };
 
+export async function generateMetadata({ params: { locale } }: { params: { locale: string } }) {
+    const canonicalUrl = `https://mushebi.ge/${locale}`;
+
+    return {
+        alternates: {
+            canonical: canonicalUrl,
+            languages: {
+                'ka': 'https://mushebi.ge/ka',
+                'ru': 'https://mushebi.ge/ru',
+                'en': 'https://mushebi.ge/en',
+            },
+        },
+    };
+}
+
 export default async function HomePage({ params: { locale } }: { params: { locale: string } }) {
     setRequestLocale(locale);
     const t = await getTranslations({ locale, namespace: 'HomePage' });

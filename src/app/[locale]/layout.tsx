@@ -7,8 +7,8 @@ import { routing } from '@/i18n/routing';
 import Navbar from '@/components/Navbar';
 import FloatingActions from '@/components/FloatingActions';
 
-const inter = Inter({ subsets: ['latin'] });
-const notoSansGeorgian = Noto_Sans_Georgian({ subsets: ['georgian'] });
+const inter = Inter({ subsets: ['latin'], display: 'swap' });
+const notoSansGeorgian = Noto_Sans_Georgian({ subsets: ['georgian'], display: 'swap' });
 
 export const metadata = {
     metadataBase: new URL('https://mushebi.ge'),
@@ -24,14 +24,6 @@ export const metadata = {
         siteName: 'Mushebi.ge',
         locale: 'ka_GE',
         type: 'website',
-    },
-    alternates: {
-        canonical: 'https://mushebi.ge',
-        languages: {
-            'ka': 'https://mushebi.ge/ka',
-            'ru': 'https://mushebi.ge/ru',
-            'en': 'https://mushebi.ge/en',
-        },
     },
     twitter: {
         card: 'summary_large_image',

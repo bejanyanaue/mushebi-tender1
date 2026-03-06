@@ -24,7 +24,7 @@ export default function Footer() {
 
                     {/* Navigation */}
                     <div>
-                        <h4 className="text-white font-bold text-lg mb-6">{t('nav_title')}</h4>
+                        <h3 className="text-white font-bold text-lg mb-6">{t('nav_title')}</h3>
                         <ul className="space-y-4 font-medium">
                             <li><Link href="/" className="hover:text-emerald-400 transition block">{t('nav_services')}</Link></li>
                             <li><Link href="#" className="hover:text-emerald-400 transition block">{t('nav_prices')}</Link></li>
@@ -36,7 +36,7 @@ export default function Footer() {
 
                     {/* Contacts */}
                     <div>
-                        <h4 className="text-white font-bold text-lg mb-6">{t('contact_title')}</h4>
+                        <h3 className="text-white font-bold text-lg mb-6">{t('contact_title')}</h3>
                         <ul className="space-y-4 font-medium">
                             <li>
                                 <a href="tel:+995599994875" className="flex items-center gap-3 hover:text-white transition group">
@@ -73,7 +73,7 @@ export default function Footer() {
 
                     {/* Working Hours */}
                     <div>
-                        <h4 className="text-white font-bold text-lg mb-6">{t('hours_title')}</h4>
+                        <h3 className="text-white font-bold text-lg mb-6">{t('hours_title')}</h3>
                         <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
                             <div className="flex items-center gap-3">
                                 <Clock className="text-emerald-500" size={24} />
