@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Image from 'next/image';
 import servicesData from '@/data/services';
 import citiesData from '@/data/cities';
@@ -58,6 +58,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function ServicePage({ params }: Props) {
     const { locale, slug } = params;
+    setRequestLocale(locale);
     const t = await getTranslations({ locale, namespace: 'ServicePage' });
 
     if (!slug || slug.length !== 3) {

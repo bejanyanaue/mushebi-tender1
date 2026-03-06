@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
+import { getMessages, setRequestLocale } from 'next-intl/server';
 import { Inter, Noto_Sans_Georgian } from 'next/font/google';
 import "../globals.css";
 import { notFound } from 'next/navigation';
@@ -47,6 +47,7 @@ export default async function LocaleLayout({
     params: { locale: string };
 }) {
     const { locale } = params;
+    setRequestLocale(locale);
 
     if (!routing.locales.includes(locale as any)) {
         notFound();
