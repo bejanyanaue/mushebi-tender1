@@ -1,15 +1,14 @@
 import { MetadataRoute } from 'next';
 import servicesData from '@/data/services';
 import citiesData from '@/data/cities';
-import districtsData from '@/data/districts';
 import { routing } from '@/i18n/routing';
 
-const BASE_URL = 'https://mushebi.ge'; // Change this to your actual domain
+const BASE_URL = 'https://mushebi.ge';
 
 export default function sitemap(): MetadataRoute.Sitemap {
     const sitemapEntries: MetadataRoute.Sitemap = [];
 
-    // 1. Static Pages (Home)
+    // 1. Static Pages (Home) — all locales
     routing.locales.forEach(locale => {
         sitemapEntries.push({
             url: `${BASE_URL}/${locale}`,
@@ -20,28 +19,34 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
 
     // 2. Dynamic Service Pages
-    // Loop: locale -> category -> service -> city
-    routing.locales.forEach(locale => {
+    // citiesData already includes both major cities AND Tbilisi districts
+    // We only generate for ka + ru (main audience) to preserve crawl budget
+    const priorityLocales = ['ka', 'ru'];
+    priorityLocales.forEach(locale => {
         servicesData.forEach(category => {
             category.services.forEach(service => {
-                // Add city pages
                 citiesData.forEach(city => {
                     sitemapEntries.push({
                         url: `${BASE_URL}/${locale}/${category.slug}/${service.slug}/${city.slug}`,
                         lastModified: new Date(),
                         changeFrequency: 'weekly',
-                        priority: 0.8,
+                        priority: city.slug === 'tbilisi' ? 0.9 : 0.7,
                     });
                 });
+            });
+        });
+    });
 
-                // Add district pages (High Priority for Local SEO)
-                districtsData.forEach(district => {
-                    sitemapEntries.push({
-                        url: `${BASE_URL}/${locale}/${category.slug}/${service.slug}/${district.slug}`,
-                        lastModified: new Date(),
-                        changeFrequency: 'weekly',
-                        priority: 0.9, // Higher priority for specific districts
-                    });
+    // 3. English pages — only for major cities (not districts)
+    const majorCities = citiesData.slice(0, 6); // First 6 are major cities
+    majorCities.forEach(city => {
+        servicesData.forEach(category => {
+            category.services.forEach(service => {
+                sitemapEntries.push({
+                    url: `${BASE_URL}/en/${category.slug}/${service.slug}/${city.slug}`,
+                    lastModified: new Date(),
+                    changeFrequency: 'monthly',
+                    priority: 0.5,
                 });
             });
         });
@@ -49,3 +54,4 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     return sitemapEntries;
 }
+

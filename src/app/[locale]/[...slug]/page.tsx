@@ -32,9 +32,20 @@ export async function generateMetadata({ params }: Props) {
     const serviceName = service.name[locale as 'ka' | 'en' | 'ru'];
     const cityName = city.name[locale as 'ka' | 'en' | 'ru'];
 
+    const connector = locale === 'ru' ? ' в ' : locale === 'ka' ? ' — ' : ' in ';
+    const titleTemplate = locale === 'ru'
+        ? `${serviceName}${connector}${cityName} — от ${service.price_range?.low} ₾ | Mushebi.ge`
+        : locale === 'ka'
+            ? `${serviceName} — ${cityName} | ფასი ${service.price_range?.low} ₾-დან | Mushebi.ge`
+            : `${serviceName} in ${cityName} — from ${service.price_range?.low} GEL | Mushebi.ge`;
+    const descTemplate = locale === 'ru'
+        ? `Русскоязычные мастера в ${cityName}. ${serviceName} от ${service.price_range?.low} ₾. Приедем за 1 час. Звоните или пишите в WhatsApp.`
+        : locale === 'ka'
+            ? `გამოიძახეთ ${serviceName} ${cityName}-ში. ფასი ${service.price_range?.low} ₾-დან. სწრაფი მისვლა, 24/7. WhatsApp-ით დაუკავშირდი.`
+            : `Need ${serviceName} in ${cityName}? Verified masters, fixed price from ${service.price_range?.low} GEL. Fast arrival, WhatsApp booking.`;
     return {
-        title: `${serviceName} in ${cityName} - 24/7 Service | Mushebi.ge`,
-        description: `Need ${serviceName} in ${cityName}? Verified masters, direct booking, fast arrival. Prices from ${service.price_range?.low} GEL.`,
+        title: titleTemplate,
+        description: descTemplate,
         alternates: {
             languages: {
                 'ka': `/ka/${categorySlug}/${serviceSlug}/${citySlug}`,
@@ -92,7 +103,7 @@ export default function ServicePage({ params }: Props) {
                         {t('delivery')}
                     </div>
                     <h1 className="text-5xl md:text-7xl font-[900] text-gray-900 leading-[1.1] tracking-tight">
-                        {serviceName} <br /> <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">in {cityName}</span>
+                        {serviceName} <br /> <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">{locale === 'ru' ? `в ${cityName}` : locale === 'ka' ? `— ${cityName}` : `in ${cityName}`}</span>
                     </h1>
                     <div className="flex items-center gap-6 text-gray-400 font-bold">
                         <div className="flex items-center gap-1.5 text-yellow-400">
@@ -106,6 +117,13 @@ export default function ServicePage({ params }: Props) {
                     </div>
 
                     <PriceTable service={service} />
+
+                    {/* Unique service description — critical for indexing */}
+                    {service.description && (
+                        <p className="text-gray-500 font-medium text-lg leading-relaxed border-l-4 border-emerald-400 pl-5 py-1">
+                            {service.description[locale as 'ka' | 'en' | 'ru']}
+                        </p>
+                    )}
 
                     <div className="pt-4">
                         <ServicePageClient />
@@ -143,18 +161,18 @@ export default function ServicePage({ params }: Props) {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div className="p-10 bg-white border border-gray-100 rounded-[2.5rem] shadow-xl shadow-gray-100/50 space-y-6 hover:border-emerald-200 transition-colors">
                         <div className="w-16 h-16 bg-gray-50 text-gray-400 rounded-2xl flex items-center justify-center"><Clock size={32} /></div>
-                        <h3 className="font-black text-xl text-gray-900">24/7 Availability</h3>
-                        <p className="text-gray-500 font-medium leading-relaxed">Our masters work in shifts to provide help whenever you need it most.</p>
+                        <h3 className="font-black text-xl text-gray-900">{t('feature_1_title')}</h3>
+                        <p className="text-gray-500 font-medium leading-relaxed">{t('feature_1_desc')}</p>
                     </div>
                     <div className="p-10 bg-white border border-emerald-100 rounded-[2.5rem] shadow-xl shadow-emerald-50/50 space-y-6">
                         <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center"><Star size={32} /></div>
-                        <h3 className="font-black text-xl text-gray-900">Direct Prices</h3>
-                        <p className="text-gray-500 font-medium leading-relaxed">Skip the platform fees. Pay the master directly for the best value.</p>
+                        <h3 className="font-black text-xl text-gray-900">{t('feature_2_title')}</h3>
+                        <p className="text-gray-500 font-medium leading-relaxed">{t('feature_2_desc')}</p>
                     </div>
                     <div className="p-10 bg-white border border-gray-100 rounded-[2.5rem] shadow-xl shadow-gray-100/50 space-y-6 hover:border-emerald-200 transition-colors">
                         <div className="w-16 h-16 bg-gray-50 text-gray-400 rounded-2xl flex items-center justify-center"><ShieldCheck size={32} /></div>
-                        <h3 className="font-black text-xl text-gray-900">Safety First</h3>
-                        <p className="text-gray-500 font-medium leading-relaxed">Background checks and skills assessment for every registered specialist.</p>
+                        <h3 className="font-black text-xl text-gray-900">{t('feature_3_title')}</h3>
+                        <p className="text-gray-500 font-medium leading-relaxed">{t('feature_3_desc')}</p>
                     </div>
                 </div>
 
@@ -172,25 +190,22 @@ export default function ServicePage({ params }: Props) {
                             <div key={i} className="p-8 bg-white/10 backdrop-blur-sm rounded-[2rem] border border-white/10 hover:bg-white/20 transition-all">
                                 <div className="flex items-center gap-4 mb-6">
                                     <div className="w-12 h-12 md:w-14 md:h-14 bg-emerald-500 rounded-2xl flex items-center justify-center font-black text-xl md:text-2xl text-white shadow-lg shrink-0">
-                                        {i === 1 ? 'G' : 'N'}
+                                        {i === 1 ? t('review_1_name')[0] : t('review_2_name')[0]}
                                     </div>
                                     <div>
-                                        <div className="font-black text-lg md:text-xl">{i === 1 ? 'Giorgi M.' : 'Nino K.'}</div>
+                                        <div className="font-black text-lg md:text-xl">{i === 1 ? t('review_1_name') : t('review_2_name')}</div>
                                         <div className="flex text-emerald-400 gap-0.5 mt-1">
                                             {[1, 2, 3, 4, 5].map(x => <Star key={x} size={14} fill="currentColor" />)}
                                         </div>
                                     </div>
                                 </div>
                                 <p className="text-emerald-50 font-medium text-base md:text-lg italic leading-relaxed">
-                                    {i === 1
-                                        ? "\"Excellent service! The master arrived in 30 minutes. Fixed everything quickly and efficiently. Highly recommend.\""
-                                        : "\"Very professional and clean work. Finally found a reliable plumber in Tbilisi. Thank you!\""
-                                    }
+                                    {i === 1 ? t('review_1_text') : t('review_2_text')}
                                 </p>
                             </div>
                         ))}
                         <div className="md:hidden mt-4 text-center">
-                            <div className="bg-emerald-600 px-8 py-4 rounded-2xl font-bold cursor-pointer hover:bg-emerald-500 transition-colors shadow-lg inline-block w-full">Write a Review</div>
+                            <div className="bg-emerald-600 px-8 py-4 rounded-2xl font-bold cursor-pointer hover:bg-emerald-500 transition-colors shadow-lg inline-block w-full">{t('cta')}</div>
                         </div>
                     </div>
                 </div>
@@ -202,17 +217,17 @@ export default function ServicePage({ params }: Props) {
                         {[1, 2, 3].map(i => (
                             <details key={i} className="group bg-white border border-gray-100 rounded-[2rem] p-4 shadow-sm hover:shadow-md transition-shadow">
                                 <summary className="flex cursor-pointer items-center justify-between p-4 font-black text-xl text-gray-900 list-none">
-                                    {i === 1 ? 'How much does it cost?' : i === 2 ? 'Do you work on weekends?' : 'How long to wait for a master?'}
+                                    {i === 1 ? t('faq_q1') : i === 2 ? t('faq_q2') : t('faq_q3')}
                                     <span className="w-10 h-10 bg-gray-50 text-emerald-600 rounded-xl flex items-center justify-center group-open:rotate-180 transition-transform shadow-inner">
                                         <Icons.ChevronDown size={20} />
                                     </span>
                                 </summary>
                                 <div className="px-5 pb-6 pt-2 text-gray-500 font-medium leading-relaxed text-lg">
                                     {i === 1
-                                        ? `Prices start from ${service.price_range?.low} GEL. The final price depends on the volume of work and materials needed. You discuss everything directly with the master.`
+                                        ? t('faq_a1', { price: service.price_range?.low })
                                         : i === 2
-                                            ? "Yes, our masters work 24/7, including Saturdays, Sundays, and public holidays in Georgia."
-                                            : "Usually, the master arrives within 30-60 minutes after the request is confirmed, depending on the traffic and location."
+                                            ? t('faq_a2')
+                                            : t('faq_a3')
                                     }
                                 </div>
                             </details>
@@ -222,7 +237,7 @@ export default function ServicePage({ params }: Props) {
 
                 {/* Other Cities Section */}
                 <div className="py-20 border-t border-gray-100 text-center">
-                    <h3 className="font-black text-gray-900 text-2xl mb-10">Popular Cities for {serviceName}</h3>
+                    <h3 className="font-black text-gray-900 text-2xl mb-10">{t('popular_cities_title')} — {serviceName}</h3>
                     <div className="flex flex-wrap justify-center gap-4">
                         {citiesData.filter(c => c.slug !== citySlug).map(c => (
                             <Link key={c.slug} href={`/${categorySlug}/${serviceSlug}/${c.slug}`} className="px-8 py-4 bg-gray-50 rounded-2xl text-gray-600 hover:bg-emerald-600 hover:text-white transition-all font-bold shadow-sm hover:shadow-xl hover:-translate-y-1">
@@ -241,14 +256,23 @@ export default function ServicePage({ params }: Props) {
                         {
                             "@context": "https://schema.org",
                             "@type": "FAQPage",
-                            "mainEntity": [1, 2, 3].map(i => ({
-                                "@type": "Question",
-                                "name": i === 1 ? 'How much does it cost?' : i === 2 ? 'Do you work on weekends?' : 'How long to wait for a master?',
-                                "acceptedAnswer": {
-                                    "@type": "Answer",
-                                    "text": i === 1 ? `Prices start from ${service.price_range?.low} GEL.` : i === 2 ? "Yes, we work 24/7." : "Arrival in 30-60 mins."
+                            "mainEntity": [
+                                {
+                                    "@type": "Question",
+                                    "name": locale === 'ru' ? 'Сколько стоит услуга?' : locale === 'ka' ? 'რა ღირს ეს სერვისი?' : 'How much does the service cost?',
+                                    "acceptedAnswer": { "@type": "Answer", "text": `${locale === 'ru' ? 'Цена начинается от' : locale === 'ka' ? 'ფასი იწყება' : 'Prices start from'} ${service.price_range?.low} ${locale === 'en' ? 'GEL' : '₾'}.` }
+                                },
+                                {
+                                    "@type": "Question",
+                                    "name": locale === 'ru' ? 'Работаете в выходные?' : locale === 'ka' ? 'მუშაობთ შაბათ-კვირას?' : 'Do you work on weekends?',
+                                    "acceptedAnswer": { "@type": "Answer", "text": locale === 'ru' ? 'Да, работаем 24/7 включая выходные.' : locale === 'ka' ? 'დიახ, ვმუშაობთ 24/7, შაბათ-კვირასაც.' : 'Yes, we work 24/7 including weekends.' }
+                                },
+                                {
+                                    "@type": "Question",
+                                    "name": locale === 'ru' ? 'Как долго ждать мастера?' : locale === 'ka' ? 'რამდენ ხანში ჩამოვა ოსტატი?' : 'How long until the master arrives?',
+                                    "acceptedAnswer": { "@type": "Answer", "text": locale === 'ru' ? 'Обычно 30-60 минут.' : locale === 'ka' ? 'ჩვეულებრივ 30-60 წუთში.' : 'Usually 30-60 minutes after confirmation.' }
                                 }
-                            }))
+                            ]
                         },
                         {
                             "@context": "https://schema.org",

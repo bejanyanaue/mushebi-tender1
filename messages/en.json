@@ -33,6 +33,26 @@
         "reviews_title": "Our Customer Reviews",
         "back_to_home": "Back to services",
         "guarantee": "100% Quality Assurance",
-        "delivery": "Arrival in 30-60 minutes"
+        "delivery": "Arrival in 30-60 minutes",
+        "city_connector": " in ",
+        "meta_title": "{service} in {city} — from {price} GEL | Mushebi.ge",
+        "meta_desc": "Need {service} in {city}? Verified masters, fixed price from {price} GEL. Fast arrival, WhatsApp booking.",
+        "popular_cities_title": "Other Cities",
+        "feature_1_title": "24/7 Availability",
+        "feature_1_desc": "Our masters work in shifts to provide help whenever you need it most, day or night.",
+        "feature_2_title": "Direct Prices",
+        "feature_2_desc": "Skip the platform fees. Pay the master directly. Fixed price, no hidden charges.",
+        "feature_3_title": "Safety First",
+        "feature_3_desc": "Background checks and skills assessment for every registered specialist.",
+        "faq_q1": "How much does the service cost?",
+        "faq_a1": "Prices start from {price} GEL. The final price depends on the volume of work. You discuss everything directly with the master.",
+        "faq_q2": "Do you work on weekends?",
+        "faq_a2": "Yes, our masters work 24/7, including Saturdays, Sundays, and public holidays in Georgia.",
+        "faq_q3": "How long until the master arrives?",
+        "faq_a3": "Usually the master arrives within 30-60 minutes after the request is confirmed, depending on traffic and location.",
+        "review_1_name": "Giorgi M.",
+        "review_1_text": "\"Excellent service! The master arrived in 30 minutes. Fixed everything quickly and efficiently. Highly recommend.\"",
+        "review_2_name": "Nino K.",
+        "review_2_text": "\"Very professional and clean work. Finally found a reliable master in Tbilisi. Thank you!\""
     }
 }
