@@ -57,7 +57,7 @@ export default async function LocaleLayout({
     return (
         <html lang={locale}>
             <body className={locale === 'ka' ? notoSansGeorgian.className : inter.className}>
-                <NextIntlClientProvider messages={messages}>
+                <NextIntlClientProvider locale={locale} messages={messages}>
                     <Navbar />
                     {children}
                     <FloatingActions />
