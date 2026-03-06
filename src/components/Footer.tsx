@@ -27,10 +27,10 @@ export default function Footer() {
                         <h3 className="text-white font-bold text-lg mb-6">{t('nav_title')}</h3>
                         <ul className="space-y-4 font-medium">
                             <li><Link href="/" className="hover:text-emerald-400 transition block">{t('nav_services')}</Link></li>
-                            <li><Link href="#" className="hover:text-emerald-400 transition block">{t('nav_prices')}</Link></li>
-                            <li><Link href="#" className="hover:text-emerald-400 transition block">{t('nav_districts')}</Link></li>
-                            <li><Link href="#" className="hover:text-emerald-400 transition block">{t('nav_blog')}</Link></li>
-                            <li><Link href="#" className="hover:text-emerald-400 transition block">{t('nav_contact')}</Link></li>
+                            <li><Link href="/#prices" className="hover:text-emerald-400 transition block">{t('nav_prices')}</Link></li>
+                            <li><Link href="/#districts" className="hover:text-emerald-400 transition block">{t('nav_districts')}</Link></li>
+                            <li><Link href="/blog" className="hover:text-emerald-400 transition block">{t('nav_blog')}</Link></li>
+                            <li><Link href="/#contact" className="hover:text-emerald-400 transition block">{t('nav_contact')}</Link></li>
                         </ul>
                     </div>
 

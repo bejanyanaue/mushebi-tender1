@@ -58,5 +58,14 @@
         "price_guarantee_title": "Fixed Price Guarantee",
         "price_guarantee_desc": "The final price is fixed before work starts. No hidden fees. Payment is made directly to the master after work is completed.",
         "standard_service": "Standard Service"
+    },
+    "Blog": {
+        "title": "Blog & Tips",
+        "subtitle": "Useful articles and insights from our experts.",
+        "read_more": "Read More",
+        "published_on": "Published on",
+        "share_article": "Share this article",
+        "back_to_blog": "Back to Blog",
+        "min_read": "min read"
     }
 }

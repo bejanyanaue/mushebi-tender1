@@ -31,6 +31,7 @@ export default function Navbar() {
                     <div className="hidden md:flex items-center gap-1 font-bold text-sm text-slate-500 bg-slate-50/50 p-1 rounded-full border border-slate-100">
                         <IntlLink href="/" className="px-5 py-2 rounded-full hover:bg-white hover:text-emerald-600 hover:shadow-sm transition-all">{t('nav_services')}</IntlLink>
                         <IntlLink href="/#prices" className="px-5 py-2 rounded-full hover:bg-white hover:text-emerald-600 hover:shadow-sm transition-all">{t('nav_prices')}</IntlLink>
+                        <IntlLink href="/blog" className="px-5 py-2 rounded-full hover:bg-white hover:text-emerald-600 hover:shadow-sm transition-all">{t('nav_blog')}</IntlLink>
                         <IntlLink href="/#districts" className="px-5 py-2 rounded-full hover:bg-white hover:text-emerald-600 hover:shadow-sm transition-all">{t('nav_districts')}</IntlLink>
                         <IntlLink href="/#contact" className="px-5 py-2 rounded-full hover:bg-white hover:text-emerald-600 hover:shadow-sm transition-all">{t('nav_contact')}</IntlLink>
                     </div>
@@ -68,6 +69,7 @@ export default function Navbar() {
                     <div className="flex flex-col p-4 space-y-2">
                         <IntlLink href="/" onClick={() => setIsMobileMenuOpen(false)} className="px-5 py-3 rounded-xl font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 active:scale-[0.98] transition-all">{t('nav_services')}</IntlLink>
                         <IntlLink href="/#prices" onClick={() => setIsMobileMenuOpen(false)} className="px-5 py-3 rounded-xl font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 active:scale-[0.98] transition-all">{t('nav_prices')}</IntlLink>
+                        <IntlLink href="/blog" onClick={() => setIsMobileMenuOpen(false)} className="px-5 py-3 rounded-xl font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 active:scale-[0.98] transition-all">{t('nav_blog')}</IntlLink>
                         <IntlLink href="/#districts" onClick={() => setIsMobileMenuOpen(false)} className="px-5 py-3 rounded-xl font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 active:scale-[0.98] transition-all">{t('nav_districts')}</IntlLink>
                         <IntlLink href="/#contact" onClick={() => setIsMobileMenuOpen(false)} className="px-5 py-3 rounded-xl font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 active:scale-[0.98] transition-all">{t('nav_contact')}</IntlLink>
                     </div>
