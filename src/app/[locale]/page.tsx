@@ -62,24 +62,25 @@ export default function HomePage() {
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-purple-100/30 blur-3xl rounded-full -mt-20 -z-10"></div>
 
                 <div className="container mx-auto max-w-4xl relative z-10 text-center space-y-6">
-                    <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-blue-50 text-blue-700 rounded-full text-sm font-bold border border-blue-100 mb-2">
-                        <Icons.Sparkles size={14} className="text-blue-500" />
-                        <span>Best Services in {citiesData[0].name[locale as 'ka' | 'en' | 'ru']}</span>
+                    <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-sm font-bold border border-emerald-100 mb-4 shadow-sm shadow-emerald-50/50">
+                        <Icons.Sparkles size={14} className="text-emerald-500" />
+                        <span>{t('best_services_in', { city: citiesData[0].name[locale as 'ka' | 'en' | 'ru'] })}</span>
                     </div>
 
-                    <h1 className="text-5xl md:text-7xl font-black text-slate-900 tracking-tight leading-[1.1]">
+                    <h1 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tight leading-[1.15] max-w-4xl mx-auto">
                         {t('title')}
                     </h1>
                     <p className="text-xl md:text-2xl text-slate-500 max-w-2xl mx-auto font-medium leading-relaxed">
                         {t('subtitle')}
                     </p>
 
-                    <div className="flex justify-center pt-6">
+                    <div className="flex justify-center pt-8">
                         <Link
                             href="#categories"
-                            className="bg-slate-900 text-white px-10 py-4 rounded-2xl font-bold hover:bg-slate-800 transition-all hover:scale-105 shadow-xl shadow-slate-200"
+                            className="bg-gradient-to-r from-emerald-600 to-teal-500 text-white px-10 py-4 rounded-2xl font-bold transition-all hover:scale-105 shadow-xl shadow-emerald-200 hover:shadow-2xl hover:shadow-emerald-300 relative overflow-hidden group"
                         >
-                            {t('cta')}
+                            <span className="relative z-10 text-lg">{t('cta')}</span>
+                            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></div>
                         </Link>
                     </div>
 
