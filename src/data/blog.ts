@@ -97,7 +97,7 @@ export const blogData: BlogPost[] = [
                 en: "Service Experts"
             }
         },
-        thumbnail: "https://images.unsplash.com/photo-1581571225463-3b751ff69a0a?q=80&w=1200&auto=format&fit=crop",
+        thumbnail: "/professional-cleaning.png",
         title: {
             ka: "როგორ ავირჩიოთ საუკეთესო დამლაგებელი თბილისში: სრული გზამკვლევი",
             ru: "Как выбрать лучшую службу клининга в Тбилиси: полный гид",
