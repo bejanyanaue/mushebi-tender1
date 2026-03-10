@@ -236,6 +236,36 @@ export default async function ServicePage({ params }: Props) {
                     </div>
                 )}
 
+                {/* Relevant Blog Posts */}
+                <div className="max-w-5xl mx-auto py-12">
+                    <div className="flex justify-between items-end mb-10">
+                        <div>
+                            <h2 className="text-3xl font-black text-slate-900 mb-2">
+                                {locale === 'ru' ? 'Полезные советы' : locale === 'ka' ? 'სასარგებლო რჩევები' : 'Useful Advice'}
+                            </h2>
+                            <p className="text-slate-500 font-medium italic">
+                                {locale === 'ru' ? `Читайте в нашем блоге про ${serviceName}` : locale === 'ka' ? `გაიგეთ მეტი : ${serviceName}` : `Read more about ${serviceName}`}
+                            </p>
+                        </div>
+                        <Link href="/blog" className="text-emerald-600 font-bold hover:underline mb-2">{locale === 'ru' ? 'Весь блог' : locale === 'ka' ? 'ყველა სტატია' : 'View All'} →</Link>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        {require('@/data/blog').blogData.slice(0, 2).map((post: any) => (
+                            <Link key={post.id} href={`/blog/${post.slug}`} className="group flex gap-5 bg-white p-5 rounded-3xl border border-slate-100 hover:shadow-xl transition-all">
+                                <div className="relative w-32 h-32 shrink-0 rounded-2xl overflow-hidden">
+                                    <Image src={post.thumbnail} alt={post.title[locale as 'ka' | 'ru' | 'en']} fill className="object-cover group-hover:scale-110 transition-transform" />
+                                </div>
+                                <div className="flex flex-col justify-center">
+                                    <h3 className="font-black text-slate-900 leading-tight group-hover:text-emerald-600 transition-colors mb-2">
+                                        {post.title[locale as 'ka' | 'ru' | 'en']}
+                                    </h3>
+                                    <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">{post.readingTime} • {post.date}</p>
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                </div>
+
                 {/* Local SEO Areas */}
                 <div className="py-12">
                     <div className="max-w-4xl mx-auto text-gray-400 text-sm leading-relaxed text-center">

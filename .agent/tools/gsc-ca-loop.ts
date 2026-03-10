@@ -112,16 +112,45 @@ async function main() {
                     console.log(`ℹ️ LSI контент уже был добавлен ранее.`);
                 }
             }
+        }
+
+        console.log('\n🔄 Проверка статей Блога...\n');
+        const { blogData } = require('../../src/data/blog');
+
+        for (const post of blogData) {
+            const targetUrl = `${siteUrl}ru/blog/${post.slug}`;
+            console.log(`Проверка: ${targetUrl}`);
+
+            try {
+                const inspection = await searchconsole.urlInspection.index.inspect({
+                    requestBody: {
+                        inspectionUrl: targetUrl,
+                        siteUrl: siteUrl,
+                    }
+                });
+                const verdict = inspection.data.inspectionResult?.indexStatusResult?.verdict || 'UNKNOWN';
+
+                if (verdict === 'PASS') {
+                    console.log(`✅ Статья проиндексирована.`);
+                } else {
+                    console.log(`⚠️ Вердикт для статьи: ${verdict}. Отправляем запрос на индексацию...`);
+                    await searchconsole.sitemaps.submit({
+                        siteUrl: siteUrl,
+                        feedpath: `${siteUrl}sitemap.xml`, // Общий sitemap
+                    });
+                }
+            } catch (err: any) {
+                console.log(`⚠️ Ошибка API для блога: ${err.message}`);
+            }
             console.log('---------------------------------------------------');
+        }
+
+        if (isFileUpdated) {
+            updateServicesDataFile(servicesData);
+            console.log('\n🎉 Continuous Auditing завершен. Данные обновлены, требуется коммит/деплой.');
+        } else {
+            console.log('\n✅ CA Loop завершен. Все проверенные URL в порядке или уже расширены.');
         }
     }
 
-    if (isFileUpdated) {
-        updateServicesDataFile(servicesData);
-        console.log('\n🎉 Continuous Auditing завершен. Данные обновлены, требуется коммит/деплой.');
-    } else {
-        console.log('\n✅ CA Loop завершен. Все проверенные URL в порядке или уже расширены.');
-    }
-}
-
-main().catch(console.error);
+    main().catch(console.error);

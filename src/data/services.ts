@@ -792,7 +792,7 @@ export const servicesData = [
                     "ru": "Уборка офисов"
                 },
                 "price_range": {
-                    "low": 80,
+                    "low": 70,
                     "high": 300
                 },
                 "description": {
@@ -868,7 +868,7 @@ export const servicesData = [
                     "ru": "Химчистка"
                 },
                 "price_range": {
-                    "low": 40,
+                    "low": 35,
                     "high": 200
                 },
                 "description": {
@@ -955,7 +955,7 @@ export const servicesData = [
                     "ru": "Сантехник"
                 },
                 "price_range": {
-                    "low": 30,
+                    "low": 25,
                     "high": 250
                 },
                 "description": {
