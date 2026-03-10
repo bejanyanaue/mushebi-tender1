@@ -185,7 +185,9 @@ export const servicesData = [
                         "საათობრივად",
                         "მტვირთავები",
                         "ფიზიკური სამუშაო",
-                        "გამოძახებით"
+                        "გამოძახებით",
+                        "შავი მუშა",
+                        "დამხმარე მუშა"
                     ],
                     "ru": [
                         "на час",
@@ -619,6 +621,72 @@ export const servicesData = [
                             "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
                             "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
                             "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                        }
+                    }
+                ]
+            },
+            {
+                "slug": "construction-lifting",
+                "name": {
+                    "ka": "სამშენებლო მასალის აწევა",
+                    "en": "Construction Lifting",
+                    "ru": "Подъем стройматериалов"
+                },
+                "price_range": {
+                    "low": 50,
+                    "high": 300
+                },
+                "description": {
+                    "ka": "სამშენებლო მასალების აზიდვა სართულებზე — ჟირაფი, ამწე კალათა და გამოცდილი მუშები. ბლოკი, ქვიშა, ცემენტი, გიფსოკარდონი. სწრაფი რეაგირება.",
+                    "ru": "Подъем стройматериалов на этажи. Используем подъемники (Жираф), автовышки и опытные бригады грузчиков. Подъем блоков, смесей, ГКЛ.",
+                    "en": "Lifting construction materials to any floor. We use specialized lifts (Giraffe), baskets, and professional teams for blocks, cement, and drywall."
+                },
+                "seoKeywords": {
+                    "ka": [
+                        "მასალის აწევა",
+                        "ჟირაფი",
+                        "ამწე კალათა",
+                        "სართულზე ატანა",
+                        "სამშენებლო ამწე"
+                    ],
+                    "ru": [
+                        "подъемник жираф",
+                        "доставка на этаж",
+                        "грузчики на стройку",
+                        "автовышка",
+                        "песок и цемент"
+                    ],
+                    "en": [
+                        "material lifting",
+                        "giraffe lift",
+                        "construction hoist",
+                        "stair carry",
+                        "building supplies"
+                    ]
+                },
+                "faq": [
+                    {
+                        "question": {
+                            "ka": "გაქვთ თუ არა სამშენებლო ამწე (ჟირაფი)?",
+                            "ru": "Есть ли у вас строительный подъемник (Жираф)?",
+                            "en": "Do you have a construction lift (Giraffe)?"
+                        },
+                        "answer": {
+                            "ka": "დიახ, ჩვენ გვაქვს სხვადასხვა ტიპის ამწეები, რომლებიც აჩქარებენ პროცესს და ამცირებენ ხარჯებს.",
+                            "ru": "Да, мы предоставляем подъемники типа «Жираф» и «Пионерка» для быстрой подачи материалов на окна и балконы.",
+                            "en": "Yes, we provide Giraffe and other specialized lifts to speed up the process and reduce costs."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რა ტიპის მასალების ატანა შეგიძლიათ?",
+                            "ru": "Какие материалы вы поднимаете?",
+                            "en": "What types of materials can you lift?"
+                        },
+                        "answer": {
+                            "ka": "ნებისმიერი ტიპის: ცემენტი, ქვიშა, აგური, გიფსოკარდონი, კაფელი და სხვა.",
+                            "ru": "Любые: цемент, песок, блоки, гипсокартон, кафель и сантехнику.",
+                            "en": "Any type: cement, sand, blocks, drywall, tiles, and plumbing fixtures."
                         }
                     }
                 ]

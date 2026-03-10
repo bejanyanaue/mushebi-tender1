@@ -182,5 +182,51 @@ export const blogData: BlogPost[] = [
                 "**5. The Mushebi.ge Difference:** We provide specialized teams equipped with professional tools specifically for pianos and high-security safes."
             ]
         }
+    },
+    {
+        id: "4",
+        slug: "construction-lifting-tbilisi-guide",
+        date: "2026-03-10",
+        readingTime: "5 min",
+        author: {
+            name: "Mushebi.ge Team",
+            avatar: "https://images.unsplash.com/photo-1549490349-8643362247b5?w=100&h=100&fit=crop",
+            role: {
+                ka: "სერვისის ექსპერტი",
+                ru: "Эксперт по логистике",
+                en: "Logistics Expert"
+            }
+        },
+        thumbnail: "https://images.unsplash.com/photo-1541888946425-d81bb19480c5?w=800&q=80",
+        title: {
+            ka: "სამშენებლო მასალის აწევა სართულებზე: ჟირაფი, ამწე თუ მუშები?",
+            ru: "Подъем стройматериалов на этажи: Лифт-жираф, кран или грузчики?",
+            en: "Lifting Construction Materials to Floors: Giraffe Lift, Crane, or Movers?"
+        },
+        excerpt: {
+            ka: "როგორ ავიტანოთ სამშენებლო მასალები ყველაზე იაფად და სწრაფად? გაიგეთ ყველაფერი 'ჟირაფის' და პროფესიონალი მუშების შესახებ.",
+            ru: "Как поднять стройматериалы дешево и быстро? Узнайте все о лифтах-жирафах и профессиональных бригадах грузчиков в Тбилиси.",
+            en: "How to lift building supplies efficiently in Tbilisi? Learn everything about Giraffe lifts and professional manual labor teams."
+        },
+        content: {
+            ka: [
+                "**1. რა არის 'ჟირაფი'?** ეს არის სპეციალური სამშენებლო ამწე, რომელიც მაგრდება ფანჯარაზე ან აივანზე და საშუალებას იძლევა მასალები პირდაპირ ბინაში შევიდეს.",
+                "**2. როდის არის საჭირო 'ამწე კალათა'?** თუ მასალები ძალიან მოცულობითია და სადარბაზოში არ ეტევა, ავტო-ამწე კალათა საუკეთესო გამოსავალია.",
+                "**3. დამხმარე მუშების როლი:** ფიზიკური ძალა (ე.წ. 'შავი მუშა') აუცილებელია მასალების მანქანიდან ამწემდე მისატანად და ბინაში დასაწყობებლად.",
+                "**4. Mushebi.ge-ს სერვისი:** ჩვენ გთავაზობთ როგორც ტექნიკას, ასევე გამოცდილ მუშებს კომპლექსური სამუშაოებისთვის თბილისის ნებისმიერ უბანში."
+            ],
+            ru: [
+                "**1. Лифт-Жираф (ჟირაფი):** Это мобильный строительный подъемник, который устанавливается в оконный проем. Идеально для подъема гипсокартона и профилей без использования лифта.",
+                "**2. Автовышка (ამწე კალათა):** Если пролеты лестниц узкие, а лифт не работает, автовышка поднимет паллеты с плиткой или кирпичом прямо на балкон.",
+                "**3. Сила чернорабочих (შავი მუშა):** Даже при наличии техники, нужны люди для разгрузки машины и распределения смесей по комнатам.",
+                "**4. Комплексный подход:** В **Mushebi.ge** вы можете заказать и технику, и бригаду подсобных рабочих одновременно, экономя время на логистике."
+            ],
+            en: [
+                "**1. The Giraffe Lift (ჟირაფი):** A specialized construction hoist mounted on windows or balconies. Best for lifting drywall and profiles directly to the room.",
+                "**2. Lifting Baskets (ამწე კალათა):** For bulky items that don't fit in stairs or elevators, a truck-mounted lifting basket is the safest choice.",
+                "**3. Manual Labor (დამხმარე მუშა):** Physical strength is still required to move supplies from the truck to the lift and stack them properly inside.",
+                "**4. Mushebi.ge Advantage:** We provide both the equipment and the experienced manual labor teams for any construction logistics in Tbilisi."
+            ]
+        }
     }
 ];

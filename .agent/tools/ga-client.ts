@@ -52,6 +52,26 @@ async function main() {
             console.log(`   🔸 Clicks: ${row.clicks} | Impressions: ${row.impressions} | CTR: ${(row.ctr! * 100).toFixed(2)}% | Pos: ${row.position?.toFixed(1)}`);
         });
 
+        // 2nd Query: Top Keywords
+        console.log('\n--- Топ поисковых запросов (Keywords) ---');
+        const kwRes = await searchconsole.searchanalytics.query({
+            siteUrl: siteUrl,
+            requestBody: {
+                startDate: '2026-03-01',
+                endDate: new Date().toISOString().split('T')[0],
+                dimensions: ['query'],
+                rowLimit: 15,
+                aggregationType: 'auto'
+            }
+        });
+
+        const kwRows = kwRes.data.rows;
+        if (kwRows) {
+            kwRows.forEach((row, i) => {
+                console.log(`${i + 1}. [${row.keys?.[0]}] | Click: ${row.clicks} | View: ${row.impressions} | CTR: ${(row.ctr! * 100).toFixed(2)}% | Pos: ${row.position?.toFixed(1)}`);
+            });
+        }
+
     } catch (err: any) {
         console.error(`⚠️ Ошибка API при запросе аналитики: ${err.message}`);
     }
