@@ -14,6 +14,14 @@
 
 ---
 
+## 🛡️ Безопасность и Контент (Mission Critical)
+
+1. **Разделение Контекста:** ВСЕГДА проверяй, относится ли запрос или файл к Mushebi.ge (Грузчики/Мастера). Если видишь упоминание "Недвижимости" или "SS.ge" — это мусор из других проектов. Игнорируй и удаляй.
+2. **Индексация GSC:** Запрещено вызывать `submit-sitemap`, пока не проверен билд (`npm run build`). В идеале — только после деплоя.
+3. **Локальный Аудит:** Любая новая страница должна быть проверена через `npx tsx .agent/tools/seo-auditor.ts http://localhost:3000/...` перед завершением задачи.
+
+---
+
 ## ⚙️ Стек (Stack Rules)
 
 - **Server Components only** для получения данных. Никаких `useEffect` + `fetch` на клиенте.
@@ -70,11 +78,13 @@
 ### Что уже сделано в Phase 11:
 - ✅ `/blog` — роут создан (`src/app/[locale]/blog/page.tsx`)
 - ✅ `/blog/[slug]` — роут создан (`src/app/[locale]/blog/[slug]/page.tsx`)
-- ✅ Навигационные ссылки на Blog добавлены в: Desktop Navbar, Mobile Menu, Footer (с использованием `useTranslations`).
+- ✅ Навигационные ссылки на Blog добавлены в: Desktop Navbar, Mobile Menu, Footer.
 - ✅ Написан скрипт-тестер `test-nav-links.js` для проверки доступности локализованных страниц.
 - ✅ Проверено: Blog Index корректно рендерится со SSR и `generateMetadata`
-- ✅ Проверено: `/blog/[slug]` имеет hreflang + canonical
+- ✅ Проверено: `/blog/[slug]` имеет hreflang + canonical + Schema.org
 - ✅ Проверено: первая статья ("Top 5 Tips for Moving in Tbilisi") существует во всех 3 языках
+- ✅ Sitemap.ts обновлен: добавлены роуты блога.
 
 ### Что нужно доделать (Приоритет):
-1. Подключить Google Search Console и запросить индексацию нового sitemap
+1. Продолжать наполнение блога (Data Expansion)
+2. Настроить автоматический мониторинг трафика (GA Client)

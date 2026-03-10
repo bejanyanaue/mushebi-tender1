@@ -52,6 +52,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
         });
     });
 
+    // 4. Blog Index — all locales
+    routing.locales.forEach(locale => {
+        sitemapEntries.push({
+            url: `${BASE_URL}/${locale}/blog`,
+            lastModified: new Date(),
+            changeFrequency: 'weekly',
+            priority: 0.8,
+        });
+    });
+
+    // 5. Blog Posts — all locales
+    const { blogData } = require('@/data/blog');
+    routing.locales.forEach(locale => {
+        blogData.forEach((post: any) => {
+            sitemapEntries.push({
+                url: `${BASE_URL}/${locale}/blog/${post.slug}`,
+                lastModified: new Date(),
+                changeFrequency: 'monthly',
+                priority: 0.7,
+            });
+        });
+    });
+
     return sitemapEntries;
 }
 

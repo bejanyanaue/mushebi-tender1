@@ -82,5 +82,57 @@ export const blogData: BlogPost[] = [
                 "**5. Trust the professionals:** Friends' help is great, but **Mushebi.ge**'s experienced movers ensure 100% safety of your valuables. Order a truck and movers in one place without overpaying."
             ]
         }
+    },
+    {
+        id: "2",
+        slug: "professional-cleaning-tbilisi-guide",
+        date: "2026-03-10",
+        readingTime: "4 min",
+        author: {
+            name: "Mushebi.ge Team",
+            avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=256&auto=format&fit=crop",
+            role: {
+                ka: "სერვისის ექსპერტები",
+                ru: "Эксперты сервиса",
+                en: "Service Experts"
+            }
+        },
+        thumbnail: "https://images.unsplash.com/photo-1581571225463-3b751ff69a0a?q=80&w=1200&auto=format&fit=crop",
+        title: {
+            ka: "როგორ ავირჩიოთ საუკეთესო დამლაგებელი თბილისში: სრული გზამკვლევი",
+            ru: "Как выбрать лучшую службу клининга в Тбилиси: полный гид",
+            en: "How to Choose the Best Cleaning Service in Tbilisi: Full Guide"
+        },
+        excerpt: {
+            ka: "გენერალური დასუფთავება თუ ყოველდღიური მოვლა? გაიგეთ, რა უნდა ჰკითხოთ დამლაგებელს სამუშაოს დაწყებამდე და როგორ დაზოგოთ დრო.",
+            ru: "Генеральная уборка или регулярная? Узнайте, что спросить у клинера перед началом работы и как сэкономить время, не теряя в качестве.",
+            en: "Deep cleaning or regular maintenance? Find out what to ask a cleaner before they start and how to save time without losing quality."
+        },
+        content: {
+            ka: [
+                "თბილისში დასუფთავების სერვისზე მოთხოვნა დღითიდღე იზრდება, რაც არჩევანს ართულებს.",
+                "**1. განსაზღვრეთ პრიორიტეტები:** გჭირდებათ სტანდარტული დალაგება თუ გენერალური დასუფთავება რემონტის შემდეგ? ფასები და საჭირო აღჭურვილობა მკვეთრად განსხვავდება.",
+                "**2. შეამოწმეთ აღჭურვილობა:** პროფესიონალ დამლაგებელს თან უნდა ჰქონდეს ხარისხიანი ქიმიური საშუალებები და საჭირო ინვენტარი.",
+                "**3. უსაფრთხოება და ნდობა:** Mushebi.ge-ზე ყველა სპეციალისტი გადის შემოწმებას. ჩვენ ვუფრთხილდებით თქვენს სახლს და ნივთებს.",
+                "**4. დააზუსტეთ დეტალები:** წინასწარ შეთანხმდით ისეთ დეტალებზე, როგორიცაა ფანჯრების წმენდა ან მაცივრის შიგნიდან გასუფთავება.",
+                "**5. Mushebi.ge-ს უპირატესობა:** ჩვენ გთავაზობთ სწრაფ მოძიებას და ფიქსირებულ ფასებს. აღარ არის საჭირო საათობით ძებნა სოციალურ ქსელებში."
+            ],
+            ru: [
+                "Спрос на услуги клининга в Тбилиси растет, и выбор надежного мастера становится настоящим квестом.",
+                "**1. Определите тип уборки:** Вам нужна поддерживающая уборка или генеральная после аренды/ремонта? Это разные навыки и разное оборудование.",
+                "**2. Слайды и инвентарь:** Уточните, приносит ли мастер свои чистящие средства. Профессионалы **Mushebi.ge** всегда приходят полностью укомплектованными.",
+                "**3. Безопасность:** Мы проверяем каждого исполнителя. Ваше спокойствие и сохранность имущества — наш приоритет №1.",
+                "**4. Время и доступ:** Договоритесь, нужно ли ваше присутствие. Многие наши клиенты доверяют нам уборку, пока они находятся в офисе.",
+                "**5. Почему Mushebi.ge?** Мы агрегируем лучших частных мастеров города, обеспечивая быстрый выезд и человечный подход к каждой квартире."
+            ],
+            en: [
+                "The demand for cleaning services in Tbilisi is growing, and choosing a reliable specialist can be a real quest.",
+                "**1. Define the cleaning type:** Do you need maintenance cleaning or deep cleaning after renovation? These require different skills and tools.",
+                "**2. Equipment and supplies:** Clarify if the cleaner brings their own products. **Mushebi.ge** professionals always arrive fully equipped.",
+                "**3. Security and trust:** We verify every specialist. Your peace of mind and the safety of your property is our top priority.",
+                "**4. Details matter:** Agree in advance on tasks like window cleaning or inside the fridge/oven cleaning.",
+                "**5. The Mushebi.ge Advantage:** We bring together the city's best private cleaners, ensuring fast arrival and a personal touch for every home."
+            ]
+        }
     }
 ];
