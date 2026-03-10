@@ -134,5 +134,53 @@ export const blogData: BlogPost[] = [
                 "**5. The Mushebi.ge Advantage:** We bring together the city's best private cleaners, ensuring fast arrival and a personal touch for every home."
             ]
         }
+    },
+    {
+        id: "3",
+        slug: "piano-safe-moving-tbilisi-guide",
+        date: "2026-03-10",
+        readingTime: "6 min",
+        author: {
+            name: "Mushebi.ge Team",
+            avatar: "https://images.unsplash.com/photo-1549490349-8643362247b5?w=100&h=100&fit=crop",
+            role: {
+                ka: "ლოჯისტიკის ექსპერტი",
+                ru: "Эксперт по логистике",
+                en: "Logistics Expert"
+            }
+        },
+        thumbnail: "https://images.unsplash.com/photo-1552422535-c45813c61732?w=800&q=80",
+        title: {
+            ka: "როგორ გადავიტანოთ პიანინო ან სეიფი თბილისში: სრული გზამკვლევი",
+            ru: "Как перевезти пианино или сейф в Тбилиси: Полный гид",
+            en: "How to Move a Piano or Safe in Tbilisi: Complete Guide"
+        },
+        excerpt: {
+            ka: "მძიმე საგნების ტრანსპორტირება დიდ რისკებთან არის დაკავშირებული. გაიგეთ, როგორ დაიცვათ თქვენი ინსტრუმენტი და თავიდან აიცილოთ დაზიანებები.",
+            ru: "Перевозка тяжелых предметов — это искусство. Узнайте, как правильно подготовить пианино или сейф к переезду и не повредить пол и стены.",
+            en: "Moving heavy items involves high risks. Learn how to protect your instrument and avoid damages during transportation in Tbilisi."
+        },
+        content: {
+            ka: [
+                "**1. წონის შეფასება:** პიანინო საშუალოდ 200-დან 400 კილოგრამამდე იწონის. სეიფები კი ხშირად უფრო მძიმეა.",
+                "**2. სპეციალური აღჭურვილობა:** აუცილებელია დამცავი ქამრები, სატვირთო ურიკები და რბილი შესაფუთი მასალა.",
+                "**3. პროფესიონალი მუშები:** ასეთი სამუშაო მინიმუმ 4 გამოცდილ ადამიანს საჭიროებს.",
+                "**4. Mushebi.ge-ს უპირატესობა:** ჩვენ გვაქვს სპეციალური აღჭურვილობა და დიდი გამოცდილება თბილისის ვიწრო სადარბაზოებში მუშაობის."
+            ],
+            ru: [
+                "**1. Оценка веса и габаритов:** Пианино весит от 200 до 500 кг. Прежде чем начать, нужно точно знать, пройдет ли инструмент в дверной проем и выдержит ли лифт.",
+                "**2. Такелажные ремни — это база:** Никогда не пытайтесь нести пианино в руках. Специальные ремни распределяют нагрузку на спину и плечи профи-грузчиков.",
+                "**3. Защита поверхностей:** Мы используем плотный картон и стрейч-пленку, чтобы не поцарапать лакированные поверхности и углы стен.",
+                "**4. Спуск по лестнице:** В Тбилиси много домов без грузовых лифтов. Спуск пианино по этажам требует синхронности движений и огромной физической силы.",
+                "**5. Почему Mushebi.ge?** Наши бригады специализируются именно на тяжелых грузах. У нас есть опыт перевозки антикварных роялей и банковских сейфов весом более 600 кг."
+            ],
+            en: [
+                "**1. Weight Assessment:** A standard piano weighs between 200-500kg. Safes can be even heavier. Know your limits before you start.",
+                "**2. Rigging Straps are Essential:** Never try to carry a piano by hand. Professional rigging straps distribute the weight across the movers' shoulders.",
+                "**3. Protecting the Instrument:** We use thick padding and industrial-grade stretch wrap to protect the finish and the delicate internal mechanics.",
+                "**4. Navigating Tbilisi Stairs:** Many old buildings in Tbilisi lack large elevators. Moving heavy items down stairs requires perfect synchronization and experience.",
+                "**5. The Mushebi.ge Difference:** We provide specialized teams equipped with professional tools specifically for pianos and high-security safes."
+            ]
+        }
     }
 ];

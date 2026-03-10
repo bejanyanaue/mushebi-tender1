@@ -16,11 +16,16 @@ type Props = {
 export async function generateMetadata({ params }: Props) {
     const { locale, slug } = params;
 
-    if (!slug || slug.length !== 3) {
+    if (!slug || (slug.length !== 3 && slug.length !== 2)) {
         return { title: `Mushebi.ge - Services` };
     }
 
-    const [categorySlug, serviceSlug, citySlug] = slug;
+    let [categorySlug, serviceSlug, citySlug] = slug.length === 3 ? slug : [...slug, 'tbilisi'];
+
+    // Legacy or synonym mapping
+    if (categorySlug === 'services') categorySlug = 'transport'; // Default category
+    if (serviceSlug === 'hourly-movers') serviceSlug = 'daily-workers';
+
     const category = servicesData.find(c => c.slug === categorySlug);
     const service = category?.services.find(s => s.slug === serviceSlug);
     const city = citiesData.find(c => c.slug === citySlug);
@@ -34,17 +39,20 @@ export async function generateMetadata({ params }: Props) {
 
     const connector = locale === 'ru' ? ' в ' : locale === 'ka' ? ' — ' : ' in ';
     const keywordsStr = service.seoKeywords ? service.seoKeywords[locale as 'ka' | 'en' | 'ru'].slice(0, 2).join(', ') : '';
+
+    // Improved CTR-focused titles
     const titleTemplate = locale === 'ru'
-        ? `${serviceName}${connector}${cityName}: ${keywordsStr} | от ${service.price_range?.low} ₾`
+        ? `${serviceName}${connector}${cityName}: надежные мастера | от ${service.price_range?.low} ₾`
         : locale === 'ka'
-            ? `${serviceName} ${cityName}: ${keywordsStr} | ფასი ${service.price_range?.low} ₾-დან`
-            : `${serviceName} in ${cityName}: ${keywordsStr} | from ${service.price_range?.low} GEL`;
+            ? `${serviceName} ${cityName}-ში: პროფესიონალი მუშები | ფასი ${service.price_range?.low} ₾-დან`
+            : `${serviceName} in ${cityName}: Reliable Masters | from ${service.price_range?.low} GEL`;
 
     const descTemplate = locale === 'ru'
-        ? `Русскоязычные мастера в ${cityName}. ${serviceName} (${keywordsStr}) от ${service.price_range?.low} ₾. Приедем за 1 час. Доступно 24/7.`
+        ? `Ищете ${serviceName.toLowerCase()} в г. ${cityName}? Проверенные специалисты, выезд за 45 минут. Цена от ${service.price_range?.low} ₾. Работаем 24/7 по всему городу.`
         : locale === 'ka'
-            ? `გამოიძახეთ ${serviceName} ${cityName}-ში. ${keywordsStr}. ფასი ${service.price_range?.low} ₾-დან. 24/7 სერვისი.`
-            : `Need ${serviceName} in ${cityName}? ${keywordsStr}. Verified masters, fixed price from ${service.price_range?.low} GEL. 24/7 service.`;
+            ? `საჭიროა ${serviceName} ${cityName}-ში? ✨ პროფესიონალი მუშები, სწრაფი რეაგირება (45 წთ). ფასი ${service.price_range?.low} ₾-დან. 24/7 სერვისი.`
+            : `Looking for ${serviceName} in ${cityName}? Verified professional team, 45-min arrival time. Fixed prices from ${service.price_range?.low} GEL. Available 24/7.`;
+
     return {
         title: titleTemplate,
         description: descTemplate,
@@ -64,7 +72,7 @@ export default async function ServicePage({ params }: Props) {
     setRequestLocale(locale);
     const t = await getTranslations({ locale, namespace: 'ServicePage' });
 
-    if (!slug || slug.length !== 3) {
+    if (!slug || (slug.length !== 3 && slug.length !== 2)) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-slate-50 p-8">
                 <div className="max-w-md w-full bg-white p-10 rounded-3xl shadow-xl text-center">
@@ -77,7 +85,12 @@ export default async function ServicePage({ params }: Props) {
         );
     }
 
-    const [categorySlug, serviceSlug, citySlug] = slug;
+    let [categorySlug, serviceSlug, citySlug] = slug.length === 3 ? slug : [...slug, 'tbilisi'];
+
+    // Legacy or synonym mapping
+    if (categorySlug === 'services') categorySlug = 'transport';
+    if (serviceSlug === 'hourly-movers') serviceSlug = 'daily-workers';
+
     const category = servicesData.find(c => c.slug === categorySlug);
     const service = category?.services.find(s => s.slug === serviceSlug);
     const city = citiesData.find(c => c.slug === citySlug);

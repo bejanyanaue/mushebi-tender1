@@ -167,7 +167,7 @@ export const servicesData = [
             {
                 "slug": "daily-workers",
                 "name": {
-                    "ka": "მუშები დღიურად",
+                    "ka": "მუშები და მტვირთავები",
                     "en": "Movers (Daily)",
                     "ru": "Грузчики (Часовая)"
                 },
@@ -176,9 +176,9 @@ export const servicesData = [
                     "high": 50
                 },
                 "description": {
-                    "ka": "მუშები და მტვირთავები გამოძახებით — საათობრივი ანაზღაურება. გამოძახება 30-60 წუთში, ნებისმიერი ფიზიკური სამუშაო, ნებისმიერ ადგილას.",
-                    "ru": "Грузчики на час или день. Русскоязычные специалисты. Выезд за 30-60 минут, оплата почасово, любая физическая работа.",
-                    "en": "Hourly movers and workers on-call. Fast arrival in 30-60 minutes. Pay by the hour, any physical task."
+                    "ka": "პროფესიონალი მუშები და მტვირთავები თბილისში 20₾-დან. გამოძახება 30-45 წუთში. ნებისმიერი ფიზიკური სამუშაო, ავეჯის გადატანა, სამშენებლო მასალების ატანა.",
+                    "ru": "Грузчики на час или день в Тбилиси. Цена от 20₾. Срочный выезд за 30-45 минут. Помощь с переездом, вывоз мусора, подъем стройматериалов.",
+                    "en": "Professional movers and laborers in Tbilisi from 20 GEL. 45-min urgent arrival. Any physical task, furniture moving, or construction material lifting."
                 },
                 "seoKeywords": {
                     "ka": [

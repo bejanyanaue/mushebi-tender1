@@ -20,17 +20,29 @@ We conducted a massive SEO overhaul to fix indexation issues ("Discovered - curr
    - **Canonical Tags:** Added dynamic `<link rel="canonical">` to `layout.tsx` and `page.tsx` via Next.js metadata `alternates` to prevent duplicate content flags from UTMs.
    - **Heading Hierarchy:** Changed `<h4/h3>` to `<h2>` on Feature blocks to ensure strict semantic flow (`H1 -> H2`).
    - **Schema:** Verified `FAQPage`, `BreadcrumbList`, and `Service`/`LocalBusiness` JSON-LD schemas are active and emitting dynamic prices correctly.
+6. **Blog / Content Hub (Phase 11):**
+   - Launched fully localized Blog section with SSR, dynamic metadata, and Schema.org.
+   - Integrated "Relevant Articles" section on each service page to improve conversion and SEO link equity.
+7. **Autonomous Analytics & Radar (Phase 12):**
+   - **`ga-client.ts`**: Fetches real GSC clicks/impressions/CTR to guide content strategy.
+   - **`competitor-radar.ts`**: Pure Node.js tool for market price monitoring.
+   - **`gsc-ca-loop.ts`**: Now monitors both Services and Blog indexing autonomously.
+8. **Price Optimization:**
+   - Competitive price adjustments implemented in `src/data/services.ts` based on radar findings.
+9. **Safety Protocols:**
+   - Added **Self-Doubt & Verification** rules to `.agent/instructions.md`.
+   - Forbidden `curl` in PowerShell; all tools moved to pure Node.js/Fetch.
 
 ## 🏗 Current Architecture Notes
-- Dynamic Routing: `/[locale]/[categorySlug]/[serviceSlug]/[citySlug]`
-- Data Sources: `src/data/services.ts`, `src/data/cities.ts`, `src/data/districts.ts`.
-- i18n: Uses `next-intl`. Layout passes `locale` explicitly to `NextIntlClientProvider` to keep Client Components in sync.
+- Dynamic Routing: `/[locale]/[categorySlug]/[serviceSlug]/[citySlug]` (Services) and `/[locale]/blog/[slug]` (Blog).
+- Data Sources: `src/data/services.ts`, `src/data/cities.ts`, `src/data/districts.ts`, `src/data/blog.ts`.
+- i18n: Uses `next-intl`. Layout passes `locale` explicitly.
 
 ## 🚀 Ideas for the NEXT Session (What to improve)
-When starting a new session with the AI, you can ask it to read this file (`AI_HANDOFF.md`), and continue with:
-1. **Blog / Content Hub:** Create an SEO-driven blog (e.g., "How to choose a plumber in Tbilisi") to catch informational intent keywords.
-2. **Backlink Strategy:** Plan a local directory submission strategy.
-3. **Performance Tuning:** Optimize any remaining heavy images or scripts.
-4. **Google Search Console Sync:** Review the GSC Coverage report to see if the "Discovered - not indexed" number is dropping after our fixes.
+When starting a new session, ask the AI to verify production state via its new tools:
+1. **Traffic Analysis:** Run `npx tsx .agent/tools/ga-client.ts` to see what pages are gaining traction.
+2. **Content Strategy:** Add more targeted articles based on CTR/Position data from GSC.
+3. **Price Competitiveness:** Re-run `npx tsx .agent/tools/competitor-radar.ts` to stay updated on market shifts.
+4. **Deployment Verification:** Always check live URLs vs Local using `seo-auditor.ts`.
 
 *Note for AI: Read this document to instantly regain context of the codebase status and SEO strategy.*
