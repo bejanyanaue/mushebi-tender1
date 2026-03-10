@@ -197,7 +197,7 @@ export const blogData: BlogPost[] = [
                 en: "Logistics Expert"
             }
         },
-        thumbnail: "https://images.unsplash.com/photo-1541888946425-d81bb19480c5?w=800&q=80",
+        thumbnail: "/construction-lifting.png",
         title: {
             ka: "სამშენებლო მასალის აწევა სართულებზე: ჟირაფი, ამწე თუ მუშები?",
             ru: "Подъем стройматериалов на этажи: Лифт-жираф, кран или грузчики?",
