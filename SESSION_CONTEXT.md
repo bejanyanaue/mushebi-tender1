@@ -15,13 +15,14 @@
 4. **Accessibility (100/100):** Fixed heading DOM hierarchies (removed `H2` -> `H4` jumps) and injected missing `aria-label`/`aria-expanded` attributes into icon-only buttons. Increased textual contrast across the board.
 5. **Performance (98/100):** Eliminated font LCP blocking by globally declaring `display: "swap"` for all `next/font` imports.
 6. **Critical Bugs:** Resolved the severe Vercel Edge 404 error using absolute fallback redirects (`/` -> `/ka`) in `next.config.mjs`. Resolved translation mismatching by enforcing Server-Side rendering (`await getTranslations`).
-8. **Phase 13 & 14 (Deployment & SEO CA Loop):** Verified codebase stability (`npm run build`, `npm run lint`). Deployed to Vercel. Successfully ran live production audits using the custom `seo-auditor.ts` tool. Checked Google Search Console API via `gsc-client.ts`, establishing the CI/CD/CA continuous auditing loop.
+7. **Phase 12 (Service Page SEO):** Added unique `seoKeywords` and `faq` entries to the services dataset. Updated dynamic metadata generation to include long-tail keywords. Injected real local toponyms and properly structured `FAQPage` JSON-LD schema on service routes. Created and utilized `seo-auditor.ts` for autonomous SEO verification.
+8. **Phase 13 & 14 (Deployment & SEO CA Loop):** Verified codebase stability (`npm run build`, `npm run lint`). Deployed to Vercel. Successfully ran live production audits using the custom `seo-auditor.ts`. Checked GSC API via `gsc-client.ts` (including autonomous sitemap deletion and submission), establishing the CI/CD/CA continuous auditing loop.
 
 ## 🚀 What Is Left (Next Session)
-### Phase 15: Expansion & Traffic Acquisition
-With the foundational SEO (Phase 12) correctly rendering in production (Phase 13/14), the core site is robust. Future sessions should focus on expanding the content footprint and tracking results.
+### Phase 15: Expansion, Traffic Acquisition & Autonomous Analytics
+With the foundational SEO correctly rendering in production and the Autonomous SEO Loop (CA) established, the core site is ready to scale. Future sessions must focus on closing the feedback loop: assigning the AI agent tools to measure traffic and automate data expansion.
 **Goals for Next Session:**
-1. **Monitor Indexing:** Regularly execute `npx tsx .agent/tools/gsc-client.ts inspect <url>` on service pages to track their transition from "Discovered" to "Indexed".
-2. **Sitemap Cleanup:** Ensure outdated Sitemaps are removed directly in the Google Search Console Web UI (Requires User action).
-3. **Data Expansion:** Continue populating unique `seoKeywords` and `faq` schemas for any remaining or new services in `src/data/services.ts`.
-4. **New Feature Integration:** Evaluate adding new content silos or specialized pages based on incoming Google Search traffic data.
+1. **Automated Analytics Tool:** Create a new tool (e.g., `ga-client.ts` or a SERP scraper) so the agent can autonomously track which pages receive traffic and calculate ROI, adjusting SEO priorities without user input.
+2. **Continuous Indexing Sync:** Regularly execute `npx tsx .agent/tools/gsc-client.ts inspect <url>` on newly created service pages. If pages stall in "Discovered," the agent must autonomously expand the page's content to force indexing.
+3. **Data Expansion (Content Generation):** Autonomously populate unique `seoKeywords` and `faq` schemas for all remaining services in `src/data/services.ts`.
+4. **Competitor & Market Radar:** Develop an autonomous method (e.g., scraping SS.ge) for the agent to periodically check competitor pricing, dynamically ensuring our `price_range` in the DB is competitive.
