@@ -33,16 +33,22 @@ We conducted a massive SEO overhaul to fix indexation issues ("Discovered - curr
    - Added **Self-Doubt & Verification** rules to `.agent/instructions.md`.
    - Forbidden `curl` in PowerShell; all tools moved to pure Node.js/Fetch.
 
+36. **Phase 13 (Semantic Expansion & Visual Audit):**
+37.    - Embedded powerful Georgian LSI keywords (`შავი მუშა`, `ჟირაფი`, `მასალის აწევა`) based on real search intent.
+38.    - Created a formalized **AI Verification Protocol** requiring the AI to use an external browser to verify visual fidelity (images, fonts, layout) after any modification.
+39.    - Fixed broken external image links with high-quality generated local assets (`professional-cleaning.png`, `construction-lifting.png`).
+40.    - Upgraded `ga-client.ts` to output keyword-level CTR data, not just URLs.
+
 ## 🏗 Current Architecture Notes
 - Dynamic Routing: `/[locale]/[categorySlug]/[serviceSlug]/[citySlug]` (Services) and `/[locale]/blog/[slug]` (Blog).
 - Data Sources: `src/data/services.ts`, `src/data/cities.ts`, `src/data/districts.ts`, `src/data/blog.ts`.
 - i18n: Uses `next-intl`. Layout passes `locale` explicitly.
 
 ## 🚀 Ideas for the NEXT Session (What to improve)
-When starting a new session, ask the AI to verify production state via its new tools:
-1. **Traffic Analysis:** Run `npx tsx .agent/tools/ga-client.ts` to see what pages are gaining traction.
-2. **Content Strategy:** Add more targeted articles based on CTR/Position data from GSC.
-3. **Price Competitiveness:** Re-run `npx tsx .agent/tools/competitor-radar.ts` to stay updated on market shifts.
-4. **Deployment Verification:** Always check live URLs vs Local using `seo-auditor.ts`.
+When starting a new session, follow the new AI Verification Protocol:
+1. **Traffic Analysis:** Run `npx tsx .agent/tools/ga-client.ts` to analyze keyword efficiency (`შავი მუშა` etc.).
+2. **Hidden Transliterations:** We identified a need to discreetly add Latin transliterations (e.g., `musha gvesachiroeba`) as alternative text to capture specific search segments without hurting UI.
+3. **Cross-Selling Blocks:** Implement "Often ordered together" components on service pages (e.g., linking "Building Materials Lifting" with "Garbage Removal").
+4. **Visual Audit Enforcement:** You MUST use the `browser_subagent` to verify all updates.
 
 *Note for AI: Read this document to instantly regain context of the codebase status and SEO strategy.*
