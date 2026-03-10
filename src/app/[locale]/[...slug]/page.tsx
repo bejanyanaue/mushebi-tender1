@@ -33,16 +33,18 @@ export async function generateMetadata({ params }: Props) {
     const cityName = city.name[locale as 'ka' | 'en' | 'ru'];
 
     const connector = locale === 'ru' ? ' в ' : locale === 'ka' ? ' — ' : ' in ';
+    const keywordsStr = service.seoKeywords ? service.seoKeywords[locale as 'ka' | 'en' | 'ru'].slice(0, 2).join(', ') : '';
     const titleTemplate = locale === 'ru'
-        ? `${serviceName}${connector}${cityName} — от ${service.price_range?.low} ₾ | Mushebi.ge`
+        ? `${serviceName}${connector}${cityName}: ${keywordsStr} | от ${service.price_range?.low} ₾`
         : locale === 'ka'
-            ? `${serviceName} — ${cityName} | ფასი ${service.price_range?.low} ₾-დან | Mushebi.ge`
-            : `${serviceName} in ${cityName} — from ${service.price_range?.low} GEL | Mushebi.ge`;
+            ? `${serviceName} ${cityName}: ${keywordsStr} | ფასი ${service.price_range?.low} ₾-დან`
+            : `${serviceName} in ${cityName}: ${keywordsStr} | from ${service.price_range?.low} GEL`;
+
     const descTemplate = locale === 'ru'
-        ? `Русскоязычные мастера в ${cityName}. ${serviceName} от ${service.price_range?.low} ₾. Приедем за 1 час. Звоните или пишите в WhatsApp.`
+        ? `Русскоязычные мастера в ${cityName}. ${serviceName} (${keywordsStr}) от ${service.price_range?.low} ₾. Приедем за 1 час. Доступно 24/7.`
         : locale === 'ka'
-            ? `გამოიძახეთ ${serviceName} ${cityName}-ში. ფასი ${service.price_range?.low} ₾-დან. სწრაფი მისვლა, 24/7. WhatsApp-ით დაუკავშირდი.`
-            : `Need ${serviceName} in ${cityName}? Verified masters, fixed price from ${service.price_range?.low} GEL. Fast arrival, WhatsApp booking.`;
+            ? `გამოიძახეთ ${serviceName} ${cityName}-ში. ${keywordsStr}. ფასი ${service.price_range?.low} ₾-დან. 24/7 სერვისი.`
+            : `Need ${serviceName} in ${cityName}? ${keywordsStr}. Verified masters, fixed price from ${service.price_range?.low} GEL. 24/7 service.`;
     return {
         title: titleTemplate,
         description: descTemplate,
@@ -213,27 +215,31 @@ export default async function ServicePage({ params }: Props) {
                 </div>
 
                 {/* FAQ */}
-                <div className="max-w-4xl mx-auto">
-                    <h2 className="text-4xl font-black text-gray-900 mb-12 text-center">{t('faq_title')}</h2>
-                    <div className="space-y-6">
-                        {[1, 2, 3].map(i => (
-                            <details key={i} className="group bg-white border border-gray-100 rounded-[2rem] p-4 shadow-sm hover:shadow-md transition-shadow">
-                                <summary className="flex cursor-pointer items-center justify-between p-4 font-black text-xl text-gray-900 list-none">
-                                    {i === 1 ? t('faq_q1') : i === 2 ? t('faq_q2') : t('faq_q3')}
-                                    <span className="w-10 h-10 bg-gray-50 text-emerald-600 rounded-xl flex items-center justify-center group-open:rotate-180 transition-transform shadow-inner">
-                                        <Icons.ChevronDown size={20} />
-                                    </span>
-                                </summary>
-                                <div className="px-5 pb-6 pt-2 text-gray-500 font-medium leading-relaxed text-lg">
-                                    {i === 1
-                                        ? t('faq_a1', { price: service.price_range?.low })
-                                        : i === 2
-                                            ? t('faq_a2')
-                                            : t('faq_a3')
-                                    }
-                                </div>
-                            </details>
-                        ))}
+                {service.faq && service.faq.length > 0 && (
+                    <div className="max-w-4xl mx-auto">
+                        <h2 className="text-4xl font-black text-gray-900 mb-12 text-center">{t('faq_title')}</h2>
+                        <div className="space-y-6">
+                            {service.faq.map((item, i) => (
+                                <details key={i} className="group bg-white border border-gray-100 rounded-[2rem] p-4 shadow-sm hover:shadow-md transition-shadow">
+                                    <summary className="flex cursor-pointer items-center justify-between p-4 font-black text-xl text-gray-900 list-none">
+                                        {item.question[locale as 'ka' | 'ru' | 'en']}
+                                        <span className="w-10 h-10 bg-gray-50 text-emerald-600 rounded-xl flex items-center justify-center group-open:rotate-180 transition-transform shadow-inner">
+                                            <Icons.ChevronDown size={20} />
+                                        </span>
+                                    </summary>
+                                    <div className="px-5 pb-6 pt-2 text-gray-500 font-medium leading-relaxed text-lg">
+                                        {item.answer[locale as 'ka' | 'ru' | 'en']}
+                                    </div>
+                                </details>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                {/* Local SEO Areas */}
+                <div className="py-12">
+                    <div className="max-w-4xl mx-auto text-gray-400 text-sm leading-relaxed text-center">
+                        <strong>{locale === 'ru' ? 'Обслуживаемые районы:' : locale === 'ka' ? 'მომსახურების არეალი:' : 'Service Areas:'}</strong> Vake, Saburtalo, Gldani, Didi Dighomi, Isani, Samgori, Avlabari, Didube, Nadzaladevi, Mtatsminda, Krtsanisi, Chugureti
                     </div>
                 </div>
 
@@ -258,23 +264,11 @@ export default async function ServicePage({ params }: Props) {
                         {
                             "@context": "https://schema.org",
                             "@type": "FAQPage",
-                            "mainEntity": [
-                                {
-                                    "@type": "Question",
-                                    "name": locale === 'ru' ? 'Сколько стоит услуга?' : locale === 'ka' ? 'რა ღირს ეს სერვისი?' : 'How much does the service cost?',
-                                    "acceptedAnswer": { "@type": "Answer", "text": `${locale === 'ru' ? 'Цена начинается от' : locale === 'ka' ? 'ფასი იწყება' : 'Prices start from'} ${service.price_range?.low} ${locale === 'en' ? 'GEL' : '₾'}.` }
-                                },
-                                {
-                                    "@type": "Question",
-                                    "name": locale === 'ru' ? 'Работаете в выходные?' : locale === 'ka' ? 'მუშაობთ შაბათ-კვირას?' : 'Do you work on weekends?',
-                                    "acceptedAnswer": { "@type": "Answer", "text": locale === 'ru' ? 'Да, работаем 24/7 включая выходные.' : locale === 'ka' ? 'დიახ, ვმუშაობთ 24/7, შაბათ-კვირასაც.' : 'Yes, we work 24/7 including weekends.' }
-                                },
-                                {
-                                    "@type": "Question",
-                                    "name": locale === 'ru' ? 'Как долго ждать мастера?' : locale === 'ka' ? 'რამდენ ხანში ჩამოვა ოსტატი?' : 'How long until the master arrives?',
-                                    "acceptedAnswer": { "@type": "Answer", "text": locale === 'ru' ? 'Обычно 30-60 минут.' : locale === 'ka' ? 'ჩვეულებრივ 30-60 წუთში.' : 'Usually 30-60 minutes after confirmation.' }
-                                }
-                            ]
+                            "mainEntity": service.faq ? service.faq.map(item => ({
+                                "@type": "Question",
+                                "name": item.question[locale as 'ka' | 'ru' | 'en'],
+                                "acceptedAnswer": { "@type": "Answer", "text": item.answer[locale as 'ka' | 'ru' | 'en'] }
+                            })) : []
                         },
                         {
                             "@context": "https://schema.org",
