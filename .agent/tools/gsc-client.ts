@@ -37,13 +37,15 @@ async function main() {
         console.log('\nДоступные команды:');
         console.log('  sitemaps            Показать все Sitemaps для домена mushebi.ge');
         console.log('  inspect <url>       Запросить статус индексации конкретного URL');
+        console.log('  delete-sitemap <url> Удалить старый/ошибочный Sitemap');
+        console.log('  submit-sitemap <url> Отправить Sitemap на сканирование (Пинг Google)');
         process.exit(0);
     }
 
     // Настройка клиента GSC
     const auth = new google.auth.GoogleAuth({
         keyFile: keyFilePath,
-        scopes: ['https://www.googleapis.com/auth/webmasters.readonly'],
+        scopes: ['https://www.googleapis.com/auth/webmasters'],
     });
 
     const searchconsole = google.searchconsole({
@@ -95,6 +97,28 @@ async function main() {
             } else {
                 console.log('Нет данных по индексации.');
             }
+        } else if (command === 'delete-sitemap') {
+            if (!urlArg) {
+                console.error('❌ Укажи URL Sitemap для удаления. Пример: ... delete-sitemap https://mushebi.ge/sitemap-ka.xml');
+                process.exit(1);
+            }
+            console.log(`🗑️ Удаление Sitemap: ${urlArg}`);
+            await searchconsole.sitemaps.delete({
+                siteUrl: siteUrl,
+                feedpath: urlArg,
+            });
+            console.log('✅ Sitemap успешно удален из GSC.');
+        } else if (command === 'submit-sitemap') {
+            if (!urlArg) {
+                console.error('❌ Укажи URL Sitemap для отправки. Пример: ... submit-sitemap https://mushebi.ge/sitemap.xml');
+                process.exit(1);
+            }
+            console.log(`🚀 Отправка (Пинг) Sitemap в Google: ${urlArg}`);
+            await searchconsole.sitemaps.submit({
+                siteUrl: siteUrl,
+                feedpath: urlArg,
+            });
+            console.log('✅ Sitemap успешно отправлен! Google поставлен в известность об изменениях.');
         } else {
             console.error(`❌ Неизвестная команда: ${command}`);
         }
