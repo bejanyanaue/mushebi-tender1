@@ -44,11 +44,21 @@ We conducted a massive SEO overhaul to fix indexation issues ("Discovered - curr
 - Data Sources: `src/data/services.ts`, `src/data/cities.ts`, `src/data/districts.ts`, `src/data/blog.ts`.
 - i18n: Uses `next-intl`. Layout passes `locale` explicitly.
 
-## 🚀 Ideas for the NEXT Session (What to improve)
-When starting a new session, follow the new AI Verification Protocol:
-1. **Traffic Analysis:** Run `npx tsx .agent/tools/ga-client.ts` to analyze keyword efficiency (`შავი მუშა` etc.).
-2. **Hidden Transliterations:** We identified a need to discreetly add Latin transliterations (e.g., `musha gvesachiroeba`) as alternative text to capture specific search segments without hurting UI.
-3. **Cross-Selling Blocks:** Implement "Often ordered together" components on service pages (e.g., linking "Building Materials Lifting" with "Garbage Removal").
-4. **Visual Audit Enforcement:** You MUST use the `browser_subagent` to verify all updates.
+## 🚀 Ideas for the NEXT Session (What to improve / NEXT STEPS)
 
-*Note for AI: Read this document to instantly regain context of the codebase status and SEO strategy.*
+> **ВНИМАНИЕ:** Этот файл (AI_HANDOFF.md) является приоритетным источником задач для AI.
+
+### Phase 11 — Blog / Content Hub
+- ✅ `/blog` — роуты и навигация созданы, работает SSR, canonical, Schema.org. Первая статья добавлена.
+- 🔴 **Приоритет 1:** Продолжать наполнение блога (Data Expansion) через `src/data/blog.ts`. Добавить новые SEO-статьи на трех языках.
+- 🔴 **Приоритет 2:** Настроить автоматический мониторинг трафика (GA Client) для анализирования результатов.
+
+### Phase 13 & SEO Strategy
+- 🔴 **Traffic Analysis:** Run `npx tsx .agent/tools/ga-client.ts` to analyze keyword efficiency (`შავი მუშა` etc.).
+- 🔴 **Hidden Transliterations:** Discreetly add Latin transliterations (e.g., `musha gvesachiroeba`) as alternative text to capture specific search segments without hurting UI.
+- 🔴 **Cross-Selling Blocks:** Implement "Often ordered together" components on service pages (e.g., linking "Building Materials Lifting" with "Garbage Removal").
+
+### Verification
+- ⚠️ **Visual Audit Enforcement:** You MUST use the `browser_subagent` to verify all updates (design, grid, text overlaps in different locales) before considering a UI task complete.
+
+*Note for AI: Use this document to instantly track the most current tasks and priorities.*

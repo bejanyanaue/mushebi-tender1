@@ -228,5 +228,54 @@ export const blogData: BlogPost[] = [
                 "**4. Mushebi.ge Advantage:** We provide both the equipment and the experienced manual labor teams for any construction logistics in Tbilisi."
             ]
         }
+    },
+    {
+        id: "5",
+        slug: "construction-waste-removal-tbilisi",
+        date: "2026-03-10",
+        readingTime: "4 min",
+        author: {
+            name: "Mushebi.ge Team",
+            avatar: "https://images.unsplash.com/photo-1549490349-8643362247b5?w=100&h=100&fit=crop",
+            role: {
+                ka: "ეკოლოგიის ექსპერტი",
+                ru: "Эксперт по экологии",
+                en: "Ecology Expert"
+            }
+        },
+        thumbnail: "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?q=80&w=1200&auto=format&fit=crop",
+        title: {
+            ka: "სამშენებლო ნაგვის გატანა თბილისში: რა უნდა ვიცოდეთ და როგორ დავზოგოთ",
+            ru: "Вывоз строительного мусора в Тбилиси: что нужно знать и как сэкономить",
+            en: "Construction Waste Removal in Tbilisi: What You Need to Know"
+        },
+        excerpt: {
+            ka: "რემონტის დასრულების შემდეგ ნაგვის გატანა დიდ პრობლემად იქცევა. გაიგეთ, სად იყრება სამშენებლო ნარჩენები კანონიერად და როგორ შეარჩიოთ მანქანა.",
+            ru: "После ремонта горы мусора становятся настоящей проблемой. Узнайте, куда законно вывозить строительные отходы и как подобрать транспорт.",
+            en: "After renovation, mountains of waste become a real problem. Learn where to legally dispose of construction debris and how to choose transport."
+        },
+        content: {
+            ka: [
+                "თბილისში სამშენებლო ნაგვის ჩვეულებრივ ურნებში ჩაყრა ჯარიმდება. აუცილებელია სპეციალური ორგანიზებული გატანა ნაგავსაყრელზე.",
+                "**1. ნარჩენების დახარისხება:** სანამ მანქანას გამოიძახებთ, ჩაყარეთ ნაგავი სპეციალურ გამძლე ტომრებში. ეს დააჩქარებს მუშების მიერ მის ჩატვირთვას.",
+                "**2. ტრანსპორტის შერჩევა:** მცირე მოცულობისთვის საკმარისია ფურგონი (Ford Transit), ხოლო დიდი რაოდენობისთვის (ბლოკი, ბეტონი) საჭიროა თვითმცლელი (ზილი, კამაზი).",
+                "**3. მუშების დაქირავება (შავი მუშა):** ტომრების მძიმე წონის გამო, სართულებიდან ჩამოტანა დიდ ფიზიკურ ძალას მოითხოვს, განსაკუთრებით ლიფტის არარსებობისას.",
+                "**4. რატომ Mushebi.ge?** ჩვენ უზრუნველვყოფთ როგორც გამოცდილ მუშებს ნაგვის ჩამოსატანად, ასევე შესაბამის მანქანას ნაგავსაყრელზე გასატანად ერთიან, ოპტიმალურ ფასად."
+            ],
+            ru: [
+                "Выбрасывать строительный мусор в обычные баки в Тбилиси строго запрещено и карается штрафом. Необходим организованный вывоз на официальные свалки.",
+                "**1. Подготовка и упаковка:** Перед вызовом машины упакуйте мусор в плотные строительные мешки. Не перегружайте их — так грузчики быстрее и безопаснее их спустят.",
+                "**2. Выбор транспорта:** Для 10-20 мешков подойдет обычный грузовой Форд Транзит. Если у вас тяжелый бой кирпича или бетона, потребуется самосвал (ЗИЛ или КамАЗ).",
+                "**3. Услуги грузчиков (შავი მუშა):** Спуск тяжелых мешков, особенно без лифта — невероятно тяжелый труд. Нанимать профессиональных физически крепких рабочих дешевле, чем лечить сорванную спину.",
+                "**4. Комплексное решение от Mushebi.ge:** Мы берем всю пыльную работу на себя. Подаем машину нужного объема и команду крепких парней для быстрого спуска и погрузки."
+            ],
+            en: [
+                "Throwing construction debris into regular municipal bins in Tbilisi is strictly prohibited and subject to fines. Organized transport to official landfills is required.",
+                "**1. Preparation and packing:** Before calling a truck, pack the waste in heavy-duty construction bags. Ensure they are not over-packed so movers can carry them safely.",
+                "**2. Choosing the right truck:** A cargo van (Ford Transit) is enough for 10-20 bags. For heavy concrete or brick rubble, a larger dump truck (ZIL or KamAZ) is necessary.",
+                "**3. Hiring movers (შავი მუშა):** Carrying heavy bags down multiple floors, especially without an elevator, requires immense physical strength. It's best left to professionals.",
+                "**4. All-in-one with Mushebi.ge:** We provide the right vehicle for your volume and a team of strong movers to haul the bags down and load them quickly, saving you time and effort."
+            ]
+        }
     }
 ];
