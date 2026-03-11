@@ -249,6 +249,7 @@ When starting a new session:
 - 🚩 UI changes without before/after verification
 - 🚩 Commits without lint/build checks
 - 🚩 Using old patterns from earlier phases
+- 🚩 **Keyboard layout trap:** ensure English layout when typing git/terminal commands; Russian letters like "с" can sneak into `git` and cause errors.
 
 ### Green Flags (You're On Track)
 - ✅ All text in messages files
