@@ -8,45 +8,46 @@ import { cn } from '@/lib/utils';
 import { districtsData } from '@/data/districts';
 
 /**
- * TBILISI YANDEX-BASED PRICING CONFIG (Safe & Profitable)
- * Rates adjusted after real-time comparison with Yandex Cargo Tbilisi.
- * We add a 15% markup to the calculated Yandex price to ensure profit.
+ * TBILISI 'SAFE-PROFITS' PRICING CONFIG
+ * These rates are intentionally 20-30% higher than Yandex's base rates
+ * to account for high-demand coefficients and guarantee a profit margin.
+ * Goal: Quoted price MUST always be >= final Yandex cost.
  */
 const PRICING_CONFIG = {
-  markup: 1.15, 
-  moverRate: 20, 
+  safetyFactor: 1.30, // 30% safety buffer over base calculation
+  moverRate: 25,      // 25 GEL per mover (standard market rate)
 };
 
 const VEHICLES = [
   { 
     id: 's', 
     icon: 'Car', 
-    basePrice: 18.00,  // Calibrated for Yandex Cargo Small
-    pricePerKm: 1.30,  
-    pricePerMin: 0.15, 
+    basePrice: 20.00,  
+    pricePerKm: 1.40,  
+    pricePerMin: 0.20,
     maxWeight: "300kg"
   },
   { 
     id: 'm', 
     icon: 'Truck', 
-    basePrice: 32.00,  // Calibrated for Yandex Cargo Medium
+    basePrice: 35.00, 
     pricePerKm: 1.90, 
-    pricePerMin: 0.25,
+    pricePerMin: 0.30,
     maxWeight: "700kg"
   },
   { 
     id: 'l', 
     icon: 'Truck', 
-    basePrice: 50.00,  // Calibrated for Yandex Cargo Large (Gazelle)
-    pricePerKm: 2.50, 
+    basePrice: 55.00, 
+    pricePerKm: 2.40, 
     pricePerMin: 0.40,
     maxWeight: "1.5 Tons"
   },
   { 
     id: 'xl', 
     icon: 'Truck', 
-    basePrice: 90.00,  // Calibrated for Large Trucks (3t+)
-    pricePerKm: 4.00, 
+    basePrice: 90.00, 
+    pricePerKm: 3.50, 
     pricePerMin: 0.60,
     maxWeight: "3 Tons"
   },
@@ -70,12 +71,11 @@ export default function CargoCalculator() {
   const distanceKM = routeInfo ? routeInfo.distance / 1000 : 0;
   const durationMin = routeInfo ? routeInfo.duration / 60 : 0;
   
-  // Calculate raw cost (Base + Distance + Time)
+  // Calculate raw cost (Base + Road distance + Road time)
   const rawTravelCost = vehicle.basePrice + (distanceKM * vehicle.pricePerKm) + (durationMin * vehicle.pricePerMin);
-  const moversCost = movers * PRICING_CONFIG.moverRate;
   
-  // Apply platform markup to the delivery part + static movers cost
-  const finalPrice = Math.round((rawTravelCost * PRICING_CONFIG.markup) + moversCost);
+  // Final Price = (Travel Cost * Buffer) + Total Movers Cost
+  const finalPrice = Math.round((rawTravelCost * PRICING_CONFIG.safetyFactor) + (movers * PRICING_CONFIG.moverRate));
 
   const calculateRoute = useCallback(async () => {
     if (!addressA || !addressB) return;
@@ -84,7 +84,7 @@ export default function CargoCalculator() {
     setRouteInfo(null);
     
     try {
-      // 1. Geocode both addresses via Nominatim (Tbilisi focused)
+      // 1. Geocode via Nominatim
       const searchQuery = (q: string) => `https://nominatim.openstreetmap.org/search?format=json&q=Tbilisi, ${q}&limit=1`;
       
       const [resA, resB] = await Promise.all([
@@ -96,7 +96,7 @@ export default function CargoCalculator() {
       
       if (dataA[0] && dataB[0]) {
         setStatus('routing');
-        // 2. Fetch driving distance and duration from OSRM
+        // 2. Fetch driving path via OSRM
         const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${dataA[0].lon},${dataA[0].lat};${dataB[0].lon},${dataB[0].lat}?overview=false`;
         const routeRes = await fetch(osrmUrl);
         const routeData = await routeRes.json();
@@ -114,7 +114,7 @@ export default function CargoCalculator() {
         setStatus('error');
       }
     } catch (err) {
-      console.error("Routing Error:", err);
+      console.error("Pricing Engine Error:", err);
       setStatus('error');
     }
   }, [addressA, addressB]);
@@ -131,25 +131,24 @@ export default function CargoCalculator() {
   const handleWhatsApp = () => {
     trackWhatsAppClick('calculator');
     const vehicleName = t(`vehicle_${selectedVehicle}`);
-    const timeText = Math.round(durationMin);
     
     const message = encodeURIComponent(
-      `Здравствуйте! Калькулятор Mushebi.ge рассчитал заказ:\n\n` +
+      `Здравствуйте! Калькулятор на сайте Mushebi.ge посчитал заказ:\n\n` +
       `📦 Тариф: ${vehicleName}\n` +
-      `🅰️ Откуда: ${addressA}\n` +
-      `🅱️ Куда: ${addressB}\n` +
+      `🅰️ Из: ${addressA}\n` +
+      `🅱️ В: ${addressB}\n` +
       `💪 Грузчики: ${movers} чел.\n\n` +
       `📏 Расстояние: ${distanceKM.toFixed(1)} км\n` +
-      `⏳ Время: ~${timeText} мин.\n` +
-      `💰 Оценочная стоимость: ${finalPrice} GEL\n\n` +
-      `Проверьте по Яндексу и подтвердите заказ.`
+      `⏳ Время: ~${Math.round(durationMin)} мин.\n` +
+      `💰 РАСЧЕТНАЯ ЦЕНА: ${finalPrice} GEL\n\n` +
+      `Свяжитесь для финального подтверждения!`
     );
     
     window.open(`https://wa.me/995599994875?text=${message}`, '_blank');
   };
 
   return (
-    <div className="bg-white rounded-[2.5rem] p-6 md:p-10 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border border-slate-100 relative overflow-hidden group/main">
+    <div className="bg-white rounded-[2.5rem] p-6 md:p-10 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border border-slate-100 relative overflow-hidden">
       <div className="flex flex-col gap-8">
         
         {/* Step 1: Vehicle selection */}
@@ -181,10 +180,9 @@ export default function CargoCalculator() {
           </div>
         </div>
 
-        {/* Layout: Form + Results */}
+        {/* Form Grid */}
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           
-          {/* Left Column: Inputs */}
           <div className="lg:col-span-7 flex flex-col gap-5">
             <div className="relative group">
               <div className="absolute left-4 top-1/2 -translate-y-1/2 w-8 h-8 pointer-events-none bg-slate-50 rounded-lg flex items-center justify-center border border-slate-200 group-focus-within:border-emerald-500 transition-colors">
@@ -243,7 +241,6 @@ export default function CargoCalculator() {
             </div>
           </div>
 
-          {/* Right Column: Dynamic Price Display */}
           <div className="lg:col-span-5 h-full">
             <div className="bg-slate-900 rounded-[2.5rem] p-8 text-white h-full relative overflow-hidden flex flex-col justify-between">
               <div>
@@ -290,7 +287,7 @@ export default function CargoCalculator() {
                 </button>
               </div>
 
-              <div className="absolute -bottom-10 -right-10 opacity-5 pointer-events-none group-hover/main:opacity-10 transition-opacity">
+              <div className="absolute -bottom-10 -right-10 opacity-5 pointer-events-none">
                 <Icons.Truck size={200} strokeWidth={1} />
               </div>
             </div>
