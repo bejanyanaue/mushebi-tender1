@@ -8,46 +8,46 @@ import { cn } from '@/lib/utils';
 import { districtsData } from '@/data/districts';
 
 /**
- * TBILISI YANDEX-BASED PRICING CONFIG (Calibrated)
- * Rates for the "Cargo" class in Tbilisi as of early 2026.
- * Using Base + KM + MIN + Movers + Service Markup.
+ * TBILISI YANDEX-BASED PRICING CONFIG (Safe & Profitable)
+ * Rates adjusted after real-time comparison with Yandex Cargo Tbilisi.
+ * We add a 15% markup to the calculated Yandex price to ensure profit.
  */
 const PRICING_CONFIG = {
-  markup: 1.15, // 15% profit margin for the platform
-  moverRate: 20, // 20 GEL per mover
+  markup: 1.15, 
+  moverRate: 20, 
 };
 
 const VEHICLES = [
   { 
     id: 's', 
     icon: 'Car', 
-    basePrice: 15.00,  // Minimum fee (includes first few km/min)
-    pricePerKm: 1.10,  // GEL per kilometer
-    pricePerMin: 0.15, // GEL per minute (traffic impact)
+    basePrice: 18.00,  // Calibrated for Yandex Cargo Small
+    pricePerKm: 1.30,  
+    pricePerMin: 0.15, 
     maxWeight: "300kg"
   },
   { 
     id: 'm', 
     icon: 'Truck', 
-    basePrice: 25.00, 
-    pricePerKm: 1.60, 
+    basePrice: 32.00,  // Calibrated for Yandex Cargo Medium
+    pricePerKm: 1.90, 
     pricePerMin: 0.25,
     maxWeight: "700kg"
   },
   { 
     id: 'l', 
     icon: 'Truck', 
-    basePrice: 40.00, 
-    pricePerKm: 2.10, 
-    pricePerMin: 0.35,
+    basePrice: 50.00,  // Calibrated for Yandex Cargo Large (Gazelle)
+    pricePerKm: 2.50, 
+    pricePerMin: 0.40,
     maxWeight: "1.5 Tons"
   },
   { 
     id: 'xl', 
     icon: 'Truck', 
-    basePrice: 70.00, 
-    pricePerKm: 3.00, 
-    pricePerMin: 0.50,
+    basePrice: 90.00,  // Calibrated for Large Trucks (3t+)
+    pricePerKm: 4.00, 
+    pricePerMin: 0.60,
     maxWeight: "3 Tons"
   },
 ];
@@ -70,11 +70,11 @@ export default function CargoCalculator() {
   const distanceKM = routeInfo ? routeInfo.distance / 1000 : 0;
   const durationMin = routeInfo ? routeInfo.duration / 60 : 0;
   
-  // Calculate raw cost
+  // Calculate raw cost (Base + Distance + Time)
   const rawTravelCost = vehicle.basePrice + (distanceKM * vehicle.pricePerKm) + (durationMin * vehicle.pricePerMin);
   const moversCost = movers * PRICING_CONFIG.moverRate;
   
-  // Apply platform markup to the delivery part (as Yandex price + your margin)
+  // Apply platform markup to the delivery part + static movers cost
   const finalPrice = Math.round((rawTravelCost * PRICING_CONFIG.markup) + moversCost);
 
   const calculateRoute = useCallback(async () => {
@@ -124,7 +124,7 @@ export default function CargoCalculator() {
       if (addressA.trim().length > 3 && addressB.trim().length > 3) {
         calculateRoute();
       }
-    }, 1500); // Debounce to prevent API spam
+    }, 1500); 
     return () => clearTimeout(timer);
   }, [addressA, addressB, calculateRoute]);
 
@@ -134,15 +134,15 @@ export default function CargoCalculator() {
     const timeText = Math.round(durationMin);
     
     const message = encodeURIComponent(
-      `Здравствуйте! У вас на сайте Mushebi.ge посчитал переезд:\n\n` +
+      `Здравствуйте! Калькулятор Mushebi.ge рассчитал заказ:\n\n` +
       `📦 Тариф: ${vehicleName}\n` +
-      `🅰️ Из: ${addressA}\n` +
-      `🅱️ В: ${addressB}\n` +
+      `🅰️ Откуда: ${addressA}\n` +
+      `🅱️ Куда: ${addressB}\n` +
       `💪 Грузчики: ${movers} чел.\n\n` +
-      `📏 Дистанция: ${distanceKM.toFixed(1)} км\n` +
-      `⏳ Время в пути: ~${timeText} мин.\n` +
-      `💰 Примерная цена: ${finalPrice} GEL\n\n` +
-      `Свяжитесь со мной для подтверждения!`
+      `📏 Расстояние: ${distanceKM.toFixed(1)} км\n` +
+      `⏳ Время: ~${timeText} мин.\n` +
+      `💰 Оценочная стоимость: ${finalPrice} GEL\n\n` +
+      `Проверьте по Яндексу и подтвердите заказ.`
     );
     
     window.open(`https://wa.me/995599994875?text=${message}`, '_blank');
@@ -172,7 +172,10 @@ export default function CargoCalculator() {
                 )}
               >
                 {v.id === 's' ? <Icons.Car size={18} /> : <Icons.Truck size={18} />}
-                <span className="text-[10px] font-black uppercase tracking-widest">{v.id}</span>
+                <div className="flex flex-col items-center">
+                  <span className="text-[10px] font-black uppercase tracking-widest leading-tight">{v.id}</span>
+                  <span className="text-[8px] opacity-70 font-bold">{v.maxWeight}</span>
+                </div>
               </button>
             ))}
           </div>
@@ -181,10 +184,8 @@ export default function CargoCalculator() {
         {/* Layout: Form + Results */}
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           
-          {/* Left Column: Input Fields */}
+          {/* Left Column: Inputs */}
           <div className="lg:col-span-7 flex flex-col gap-5">
-            
-            {/* Address A */}
             <div className="relative group">
               <div className="absolute left-4 top-1/2 -translate-y-1/2 w-8 h-8 pointer-events-none bg-slate-50 rounded-lg flex items-center justify-center border border-slate-200 group-focus-within:border-emerald-500 transition-colors">
                 <Icons.MapPin size={16} className="text-slate-400 group-focus-within:text-emerald-500" />
@@ -198,7 +199,6 @@ export default function CargoCalculator() {
               />
             </div>
 
-            {/* Address B */}
             <div className="relative group">
               <div className="absolute left-4 top-1/2 -translate-y-1/2 w-8 h-8 pointer-events-none bg-slate-50 rounded-lg flex items-center justify-center border border-slate-200 group-focus-within:border-teal-500 transition-colors">
                 <Icons.Navigation size={16} className="text-slate-400 group-focus-within:text-teal-500" />
@@ -216,7 +216,6 @@ export default function CargoCalculator() {
               {suggestions.map(s => <option key={s} value={s} />)}
             </datalist>
 
-            {/* Mover Counter */}
             <div className="flex items-center justify-between p-5 bg-slate-50/50 rounded-2xl border border-slate-100">
               <div className="flex items-center gap-4">
                 <div className="w-10 h-10 bg-white shadow-sm rounded-xl flex items-center justify-center border border-slate-200">
@@ -244,15 +243,13 @@ export default function CargoCalculator() {
             </div>
           </div>
 
-          {/* Right Column: Calculations & CTA */}
+          {/* Right Column: Dynamic Price Display */}
           <div className="lg:col-span-5 h-full">
             <div className="bg-slate-900 rounded-[2.5rem] p-8 text-white h-full relative overflow-hidden flex flex-col justify-between">
-              
-              {/* Status Header */}
               <div>
                 <div className="flex items-center gap-2 text-[10px] font-black text-emerald-400 uppercase tracking-[0.3em] mb-4">
                   <span className={cn(
-                    "w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,1)]",
+                    "w-2 h-2 rounded-full bg-emerald-500",
                     (status === 'searching' || status === 'routing') && "animate-ping"
                   )} />
                   {status === 'searching' ? t('status_searching') : 
@@ -260,7 +257,6 @@ export default function CargoCalculator() {
                    status === 'error' ? t('status_error') : t('status_done')}
                 </div>
 
-                {/* Big Price Display */}
                 <div className="flex items-baseline gap-2 mt-2">
                   <span className={cn(
                     "text-7xl font-black tracking-tighter transition-all duration-700",
@@ -272,8 +268,7 @@ export default function CargoCalculator() {
                 </div>
               </div>
 
-              {/* Data Breakdown */}
-              <div className="mt-8 space-y-6">
+              <div className="mt-8 space-y-6 relative z-10">
                 <div className="grid grid-cols-2 gap-4 pb-6 border-b border-white/5 text-[10px] font-black text-slate-500 uppercase tracking-widest">
                   <div className="space-y-1">
                     <span className="opacity-50 flex items-center gap-1.5"><Icons.Footprints size={12} /> {t('label_distance')}</span>
@@ -290,22 +285,20 @@ export default function CargoCalculator() {
                   disabled={status !== 'done'}
                   className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white py-5 rounded-[1.5rem] font-black text-lg transition-all flex items-center justify-center gap-3 shadow-[0_20px_40px_-10px_rgba(16,185,129,0.3)] active:scale-95 group/btn"
                 >
-                  <Icons.MessageSquare size={22} fill="currentColor" className="group-hover/btn:rotate-12 transition-transform" />
+                  <Icons.MessageSquare size={22} fill="currentColor" />
                   <span>{t('calculate_button')}</span>
                 </button>
               </div>
 
-              {/* Decorative Truck Background */}
               <div className="absolute -bottom-10 -right-10 opacity-5 pointer-events-none group-hover/main:opacity-10 transition-opacity">
                 <Icons.Truck size={200} strokeWidth={1} />
               </div>
             </div>
             
-            <p className="text-[10px] text-slate-400 text-center mt-4 font-medium italic px-6">
+            <p className="text-[10px] text-slate-400 text-center mt-4 font-medium italic px-6 leading-relaxed">
                 * {t('disclaimer')}
             </p>
           </div>
-
         </div>
       </div>
     </div>
