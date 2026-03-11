@@ -160,22 +160,22 @@ export default async function HomePage({ params: { locale } }: { params: { local
                                 <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-3xl flex items-center justify-center mx-auto mb-4 border border-white/10 shadow-inner">
                                     <Icons.CheckCircle size={40} className="text-green-400" />
                                 </div>
-                                <h2 className="text-xl font-bold">Company Guarantee</h2>
-                                <p className="text-slate-300 font-medium text-lg leading-relaxed">We take full responsibility for the quality of work performed by our staff.</p>
+                                <h2 className="text-xl font-bold">{t('benefit_guarantee_title')}</h2>
+                                <p className="text-slate-300 font-medium text-lg leading-relaxed">{t('benefit_guarantee_desc')}</p>
                             </div>
                             <div className="space-y-6">
                                 <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-3xl flex items-center justify-center mx-auto mb-4 border border-white/10 shadow-inner">
                                     <Icons.Clock size={40} className="text-blue-400" />
                                 </div>
-                                <h2 className="text-2xl font-black">Fast Arrival</h2>
-                                <p className="text-slate-300 font-medium text-lg leading-relaxed">Express booking system finds the nearest master in 5-10 mins.</p>
+                                <h2 className="text-2xl font-black">{t('benefit_fast_title')}</h2>
+                                <p className="text-slate-300 font-medium text-lg leading-relaxed">{t('benefit_fast_desc')}</p>
                             </div>
                             <div className="space-y-6">
                                 <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-3xl flex items-center justify-center mx-auto mb-4 border border-white/10 shadow-inner">
                                     <Icons.ShieldCheck size={40} className="text-purple-400" />
                                 </div>
-                                <h2 className="text-xl font-bold">Transparent Pricing</h2>
-                                <p className="text-slate-300 font-medium text-lg leading-relaxed">Fixed prices for all services. No hidden fees or commissions.</p>
+                                <h2 className="text-xl font-bold">{t('benefit_pricing_title')}</h2>
+                                <p className="text-slate-300 font-medium text-lg leading-relaxed">{t('benefit_pricing_desc')}</p>
                             </div>
                         </div>
                     </div>

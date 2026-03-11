@@ -8,7 +8,13 @@
         "trust_text": "Company Guarantee • Professional Movers • 24/7 Support",
         "districts_title": "We Serve All Districts in Tbilisi",
         "districts_desc": "Our team works in Vake, Saburtalo, Gldani, and all other districts. Fast arrival and fixed prices.",
-        "best_services_in": "Best Services in {city}"
+        "best_services_in": "Best Services in {city}",
+        "benefit_guarantee_title": "Company Guarantee",
+        "benefit_guarantee_desc": "We take full responsibility for the quality of work performed by our staff.",
+        "benefit_fast_title": "Fast Arrival",
+        "benefit_fast_desc": "Express booking system finds the nearest master in 5-10 mins.",
+        "benefit_pricing_title": "Transparent Pricing",
+        "benefit_pricing_desc": "Fixed prices for all services. No hidden fees or commissions."
     },
     "Footer": {
         "brand_desc": "Professional movers, transportation, packing, and cleaning in Tbilisi. Fixed prices, guarantee, fast arrival.",
