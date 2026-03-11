@@ -104,6 +104,15 @@
         "status_done": "Exact calculation",
         "status_error": "Address not found",
         "label_distance": "Distance",
-        "label_duration": "Travel time"
+        "label_duration": "Travel time",
+        "back_to_home": "All Services",
+        "logistics_tool": "Tbilisi Logistics",
+        "subtitle_full": "Intelligent transport pricing engine based on the real road graph of Tbilisi. Our rates guarantee vehicle arrival from Mushebi or Yandex fleets at any time.",
+        "trust_1_title": "Real-Road Calculation",
+        "trust_1_desc": "We use OSRM data to calculate distance via actual Tbilisi streets, not straight lines.",
+        "trust_2_title": "Safe Fixed Rate",
+        "trust_2_desc": "Price includes a 30% surge buffer. This ensures you get a vehicle even during peak hours.",
+        "trust_3_title": "Direct Handoff",
+        "trust_3_desc": "Calculation generates a detailed message for the operator who will confirm your order in 2 minutes."
     }
 }

@@ -6,6 +6,7 @@ import * as Icons from 'lucide-react';
 import { trackWhatsAppClick } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { districtsData } from '@/data/districts';
+import { motion, AnimatePresence } from 'framer-motion';
 
 /**
  * TBILISI 'SAFE-PROFITS' PRICING CONFIG
@@ -148,28 +149,38 @@ export default function CargoCalculator() {
   };
 
   return (
-    <div className="bg-white rounded-[2.5rem] p-6 md:p-10 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border border-slate-100 relative overflow-hidden">
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="bg-white/70 backdrop-blur-xl rounded-[2.5rem] p-6 md:p-10 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border border-white/50 relative overflow-hidden ring-1 ring-slate-900/5"
+    >
       <div className="flex flex-col gap-8">
         
         {/* Step 1: Vehicle selection */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-1">
-             <h2 className="text-2xl font-black text-slate-900 tracking-tight">{t('title')}</h2>
+             <h2 className="text-2xl font-[900] text-slate-900 tracking-tight">{t('title')}</h2>
              <p className="text-slate-500 text-sm font-medium">{t('subtitle')}</p>
           </div>
           
-          <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 w-fit">
+          <div className="flex bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/50 w-fit backdrop-blur-sm">
             {VEHICLES.map((v) => (
               <button
                 key={v.id}
                 onClick={() => setSelectedVehicle(v.id)}
                 className={cn(
-                  "px-5 py-2.5 rounded-xl transition-all flex flex-col items-center gap-1",
+                  "px-5 py-2.5 rounded-xl transition-all flex flex-col items-center gap-1 relative",
                   selectedVehicle === v.id 
-                    ? "bg-white text-emerald-600 shadow-md font-bold scale-105" 
+                    ? "bg-white text-emerald-600 shadow-sm font-bold scale-105 ring-1 ring-emerald-500/10" 
                     : "text-slate-500 hover:text-slate-800"
                 )}
               >
+                {selectedVehicle === v.id && (
+                  <motion.div 
+                     layoutId="vehicle-active" 
+                     className="absolute inset-0 bg-white rounded-xl -z-10 shadow-sm"
+                  />
+                )}
                 {v.id === 's' ? <Icons.Car size={18} /> : <Icons.Truck size={18} />}
                 <div className="flex flex-col items-center">
                   <span className="text-[10px] font-black uppercase tracking-widest leading-tight">{v.id}</span>
@@ -185,7 +196,7 @@ export default function CargoCalculator() {
           
           <div className="lg:col-span-7 flex flex-col gap-5">
             <div className="relative group">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 w-8 h-8 pointer-events-none bg-slate-50 rounded-lg flex items-center justify-center border border-slate-200 group-focus-within:border-emerald-500 transition-colors">
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 w-8 h-8 pointer-events-none bg-white rounded-lg flex items-center justify-center border border-slate-200 group-focus-within:border-emerald-500 transition-colors shadow-sm">
                 <Icons.MapPin size={16} className="text-slate-400 group-focus-within:text-emerald-500" />
               </div>
               <input 
@@ -198,7 +209,7 @@ export default function CargoCalculator() {
             </div>
 
             <div className="relative group">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 w-8 h-8 pointer-events-none bg-slate-50 rounded-lg flex items-center justify-center border border-slate-200 group-focus-within:border-teal-500 transition-colors">
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 w-8 h-8 pointer-events-none bg-white rounded-lg flex items-center justify-center border border-slate-200 group-focus-within:border-teal-500 transition-colors shadow-sm">
                 <Icons.Navigation size={16} className="text-slate-400 group-focus-within:text-teal-500" />
               </div>
               <input 
@@ -239,28 +250,74 @@ export default function CargoCalculator() {
                 </button>
               </div>
             </div>
+
+            {/* Visual Route Indicator (New Segmented Track) */}
+            <div className="px-2 py-4 flex items-center gap-3">
+              <div className="w-2 h-2 rounded-full bg-emerald-500" />
+              <div className="flex-1 h-0.5 bg-slate-100 rounded-full overflow-hidden relative">
+                 <motion.div 
+                    initial={{ width: 0 }}
+                    animate={{ width: status === 'done' ? '100%' : status === 'routing' ? '60%' : '0%' }}
+                    className="absolute inset-y-0 left-0 bg-gradient-to-r from-emerald-500 to-teal-500"
+                 />
+              </div>
+              <div className={cn(
+                "w-2 h-2 rounded-full border-2 transition-colors duration-500",
+                status === 'done' ? "bg-teal-500 border-teal-500" : "bg-white border-slate-200"
+              )} />
+            </div>
           </div>
 
           <div className="lg:col-span-5 h-full">
-            <div className="bg-slate-900 rounded-[2.5rem] p-8 text-white h-full relative overflow-hidden flex flex-col justify-between">
-              <div>
+            <div className="bg-slate-900 rounded-[2.5rem] p-8 text-white h-full relative overflow-hidden flex flex-col justify-between shadow-2xl">
+              
+              {/* Decorative elements */}
+              <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full -mr-16 -mt-16 blur-3xl" />
+              <div className="absolute bottom-0 left-0 w-24 h-24 bg-teal-500/10 rounded-full -ml-12 -mb-12 blur-2xl" />
+
+              <div className="relative z-10">
                 <div className="flex items-center gap-2 text-[10px] font-black text-emerald-400 uppercase tracking-[0.3em] mb-4">
-                  <span className={cn(
-                    "w-2 h-2 rounded-full bg-emerald-500",
-                    (status === 'searching' || status === 'routing') && "animate-ping"
-                  )} />
-                  {status === 'searching' ? t('status_searching') : 
-                   status === 'routing' ? t('status_routing') : 
-                   status === 'error' ? t('status_error') : t('status_done')}
+                  <motion.span 
+                    animate={ (status === 'searching' || status === 'routing') ? { scale: [1, 1.2, 1], opacity: [1, 0.5, 1] } : {} }
+                    transition={{ repeat: Infinity, duration: 2 }}
+                    className={cn(
+                      "w-2 h-2 rounded-full",
+                      status === 'done' ? "bg-emerald-500" : status === 'error' ? "bg-red-500" : "bg-emerald-400"
+                    )} 
+                  />
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={status}
+                      initial={{ opacity: 0, x: -5 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 5 }}
+                    >
+                      {status === 'searching' ? t('status_searching') : 
+                       status === 'routing' ? t('status_routing') : 
+                       status === 'error' ? t('status_error') : t('status_done')}
+                    </motion.span>
+                  </AnimatePresence>
                 </div>
 
-                <div className="flex items-baseline gap-2 mt-2">
-                  <span className={cn(
-                    "text-7xl font-black tracking-tighter transition-all duration-700",
-                    status === 'done' ? "opacity-100 translate-y-0" : "opacity-20 translate-y-3"
-                  )}>
+                <div className="flex items-baseline gap-2 mt-2 relative">
+                  {status === 'done' && (
+                    <motion.div 
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 0.3, scale: 1.2 }}
+                      className="absolute inset-0 bg-emerald-500 blur-3xl -z-10 rounded-full"
+                    />
+                  )}
+                  <motion.span 
+                    key={finalPrice}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className={cn(
+                      "text-7xl font-[900] tracking-tighter transition-all duration-700",
+                      status === 'done' ? "text-white" : "text-slate-700"
+                    )}
+                  >
                     {status === 'done' ? finalPrice : '--'}
-                  </span>
+                  </motion.span>
                   <span className="text-3xl font-black text-emerald-500 tracking-tighter">₾</span>
                 </div>
               </div>
@@ -269,18 +326,28 @@ export default function CargoCalculator() {
                 <div className="grid grid-cols-2 gap-4 pb-6 border-b border-white/5 text-[10px] font-black text-slate-500 uppercase tracking-widest">
                   <div className="space-y-1">
                     <span className="opacity-50 flex items-center gap-1.5"><Icons.Footprints size={12} /> {t('label_distance')}</span>
-                    <span className="text-white text-sm block">{status === 'done' ? `${distanceKM.toFixed(1)} km` : '--'}</span>
+                    <motion.span 
+                      animate={status === 'done' ? { opacity: 1 } : { opacity: 0.5 }}
+                      className="text-white text-sm block"
+                    >
+                      {status === 'done' ? `${distanceKM.toFixed(1)} km` : '--'}
+                    </motion.span>
                   </div>
                   <div className="space-y-1 text-right">
                     <span className="opacity-50 flex items-center justify-end gap-1.5"><Icons.Clock size={12} /> {t('label_duration')}</span>
-                    <span className="text-white text-sm block">{status === 'done' ? `${Math.round(durationMin)} min` : '--'}</span>
+                    <motion.span 
+                      animate={status === 'done' ? { opacity: 1 } : { opacity: 0.5 }}
+                      className="text-white text-sm block"
+                    >
+                      {status === 'done' ? `${Math.round(durationMin)} min` : '--'}
+                    </motion.span>
                   </div>
                 </div>
 
                 <button
                   onClick={handleWhatsApp}
                   disabled={status !== 'done'}
-                  className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white py-5 rounded-[1.5rem] font-black text-lg transition-all flex items-center justify-center gap-3 shadow-[0_20px_40px_-10px_rgba(16,185,129,0.3)] active:scale-95 group/btn"
+                  className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white py-5 rounded-[1.5rem] font-black text-lg transition-all flex items-center justify-center gap-3 shadow-[0_20px_40px_-10px_rgba(16,185,129,0.3)] hover:shadow-[0_25px_50px_-12px_rgba(16,185,129,0.4)] active:scale-95 group/btn"
                 >
                   <Icons.MessageSquare size={22} fill="currentColor" />
                   <span>{t('calculate_button')}</span>
@@ -298,6 +365,6 @@ export default function CargoCalculator() {
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
