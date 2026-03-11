@@ -10,6 +10,7 @@ export const servicesData = [
         "services": [
             {
                 "slug": "moving-service",
+                "relatedServices": ["daily-workers", "cargo-taxi", "furniture-assembly"],
                 "name": {
                     "ka": "ბინის გადაბარგება",
                     "en": "Apartment Moving",
@@ -88,6 +89,7 @@ export const servicesData = [
             },
             {
                 "slug": "office-moving",
+                "relatedServices": ["daily-workers", "cargo-taxi", "furniture-assembly"],
                 "name": {
                     "ka": "ოფისის გადაბარგება",
                     "en": "Office Moving",
@@ -166,6 +168,7 @@ export const servicesData = [
             },
             {
                 "slug": "daily-workers",
+                "relatedServices": ["cargo-taxi"],
                 "name": {
                     "ka": "მუშები და მტვირთავები",
                     "en": "Movers (Daily)",
@@ -243,6 +246,7 @@ export const servicesData = [
             },
             {
                 "slug": "piano-moving",
+                "relatedServices": ["cargo-taxi"],
                 "name": {
                     "ka": "პიანინოს გადაზიდვა",
                     "en": "Piano Moving",
@@ -319,6 +323,7 @@ export const servicesData = [
             },
             {
                 "slug": "cargo-taxi",
+                "relatedServices": ["daily-workers"],
                 "name": {
                     "ka": "სატვირთო ტაქსი",
                     "en": "Cargo Taxi",
@@ -397,6 +402,7 @@ export const servicesData = [
             },
             {
                 "slug": "fridge-carry",
+                "relatedServices": ["daily-workers", "cargo-taxi"],
                 "name": {
                     "ka": "მაცივრის ატანა",
                     "en": "Fridge Delivery",
@@ -473,6 +479,7 @@ export const servicesData = [
             },
             {
                 "slug": "furniture-assembly",
+                "relatedServices": ["moving-service"],
                 "name": {
                     "ka": "ავეჯის დაშლა/აწყობა",
                     "en": "Furniture Assembly",
@@ -551,6 +558,7 @@ export const servicesData = [
             },
             {
                 "slug": "garbage-removal",
+                "relatedServices": ["after-repair-cleaning", "daily-workers"],
                 "name": {
                     "ka": "სამშენებლო ნაგვის გატანა",
                     "en": "Construction Waste",
@@ -627,6 +635,7 @@ export const servicesData = [
             },
             {
                 "slug": "construction-lifting",
+                "relatedServices": ["garbage-removal", "daily-workers"],
                 "name": {
                     "ka": "სამშენებლო მასალის აწევა",
                     "en": "Construction Lifting",
@@ -704,6 +713,7 @@ export const servicesData = [
         "services": [
             {
                 "slug": "after-repair-cleaning",
+                "relatedServices": ["garbage-removal", "apartment-cleaning"],
                 "name": {
                     "ka": "დალაგება რემონტის შემდეგ",
                     "en": "After Repair Cleaning",
@@ -779,6 +789,7 @@ export const servicesData = [
             },
             {
                 "slug": "apartment-cleaning",
+                "relatedServices": ["after-repair-cleaning"],
                 "name": {
                     "ka": "ბინის დალაგება",
                     "en": "Apartment Cleaning",
@@ -854,6 +865,7 @@ export const servicesData = [
             },
             {
                 "slug": "office-cleaning",
+                "relatedServices": ["after-repair-cleaning"],
                 "name": {
                     "ka": "ოფისის დალაგება",
                     "en": "Office Cleaning",
@@ -930,6 +942,7 @@ export const servicesData = [
             },
             {
                 "slug": "dry-cleaning",
+                "relatedServices": ["apartment-cleaning"],
                 "name": {
                     "ka": "ქიმწმენდა",
                     "en": "Dry Cleaning",
@@ -1017,6 +1030,7 @@ export const servicesData = [
         "services": [
             {
                 "slug": "plumber",
+                "relatedServices": ["electrician", "air-conditioner"],
                 "name": {
                     "ka": "სანტექნიკოსი",
                     "en": "Plumber",
@@ -1092,6 +1106,7 @@ export const servicesData = [
             },
             {
                 "slug": "electrician",
+                "relatedServices": ["plumber", "air-conditioner"],
                 "name": {
                     "ka": "ელექტრიკოსი",
                     "en": "Electrician",
@@ -1168,6 +1183,7 @@ export const servicesData = [
             },
             {
                 "slug": "air-conditioner",
+                "relatedServices": ["electrician"],
                 "name": {
                     "ka": "კონდიციონერის ხელოსანი",
                     "en": "AC Repair",

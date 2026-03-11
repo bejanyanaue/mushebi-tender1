@@ -5,6 +5,7 @@ import servicesData from '@/data/services';
 import citiesData from '@/data/cities';
 import PriceTable from '@/components/ServicePage/PriceTable';
 import ServicePageClient from '@/components/ServicePageClient';
+import RelatedServicesBlock from '@/components/ServicePage/RelatedServicesBlock';
 import { Link } from '@/i18n/routing';
 import * as Icons from 'lucide-react';
 import { CheckCircle, ShieldCheck, Star, MapPin, ArrowLeft, Clock } from 'lucide-react';
@@ -249,6 +250,11 @@ export default async function ServicePage({ params }: Props) {
                     </div>
                 )}
 
+                {/* Related Services (Cross-Selling) */}
+                {(service as any).relatedServices && (service as any).relatedServices.length > 0 && (
+                    <RelatedServicesBlock locale={locale} citySlug={citySlug} relatedSlugs={(service as any).relatedServices} />
+                )}
+
                 {/* Relevant Blog Posts */}
                 <div className="max-w-5xl mx-auto py-12">
                     <div className="flex justify-between items-end mb-10">
@@ -342,6 +348,7 @@ export default async function ServicePage({ params }: Props) {
                             "@type": "Service",
                             "name": serviceName,
                             "areaServed": cityName,
+                            "alternateName": service.seoKeywords?.ka || undefined,
                             "priceRange": `${service.price_range?.low}-${service.price_range?.high} GEL`,
                             "provider": {
                                 "@type": "LocalBusiness",

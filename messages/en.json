@@ -57,7 +57,8 @@
         "review_2_text": "\"Very professional and clean work. Finally found a reliable master in Tbilisi. Thank you!\"",
         "price_guarantee_title": "Fixed Price Guarantee",
         "price_guarantee_desc": "The final price is fixed before work starts. No hidden fees. Payment is made directly to the master after work is completed.",
-        "standard_service": "Standard Service"
+        "standard_service": "Standard Service",
+        "related_services": "Often ordered together"
     },
     "Blog": {
         "title": "Blog & Tips",
