@@ -98,6 +98,12 @@
         "movers_label": "{count} p.",
         "calculate_button": "Order on WhatsApp",
         "estimated_price": "Approx: {price} GEL",
-        "disclaimer": "Final price via operator"
+        "disclaimer": "Final price via operator",
+        "status_searching": "Searching addresses...",
+        "status_routing": "Calculating route...",
+        "status_done": "Exact calculation",
+        "status_error": "Address not found",
+        "label_distance": "Distance",
+        "label_duration": "Travel time"
     }
 }

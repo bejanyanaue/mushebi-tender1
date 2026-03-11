@@ -98,6 +98,12 @@
         "movers_label": "{count} чел.",
         "calculate_button": "Заказать в WhatsApp",
         "estimated_price": "Примерно: от {price} ₾",
-        "disclaimer": "Цену подтвердит оператор"
+        "disclaimer": "Цену подтвердит оператор",
+        "status_searching": "Ищем адреса...",
+        "status_routing": "Учитываем пробки...",
+        "status_done": "Точный расчет",
+        "status_error": "Ошибка в адресе",
+        "label_distance": "Дистанция",
+        "label_duration": "Время в пути"
     }
 }
