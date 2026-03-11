@@ -65,7 +65,7 @@ export default async function RelatedServicesBlock({ locale, citySlug, relatedSl
                                         </div>
                                     )}
                                 </div>
-                                <div className="flex items-center text-slate-400 group-hover:text-emerald-500 font-bold text-sm mt-6 transition-colors">
+                                <div className="flex items-center text-slate-500 group-hover:text-emerald-500 font-bold text-sm mt-6 transition-colors">
                                     <span>{t('cta')}</span>
                                     <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
                                 </div>

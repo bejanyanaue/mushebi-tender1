@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props) {
     const cityName = city.name[locale as 'ka' | 'en' | 'ru'];
 
     const connector = locale === 'ru' ? ' в ' : locale === 'ka' ? ' — ' : ' in ';
-    const keywordsStr = service.seoKeywords ? service.seoKeywords[locale as 'ka' | 'en' | 'ru'].slice(0, 2).join(', ') : '';
+    const keywords = service.seoKeywords ? service.seoKeywords[locale as 'ka' | 'en' | 'ru'] : [];
 
     // Improved CTR-focused titles
     const titleTemplate = locale === 'ru'
@@ -54,19 +54,47 @@ export async function generateMetadata({ params }: Props) {
             ? `საჭიროა ${serviceName} ${cityName}-ში? ✨ პროფესიონალი მუშები, სწრაფი რეაგირება (45 წთ). ფასი ${service.price_range?.low} ₾-დან. 24/7 სერვისი.`
             : `Looking for ${serviceName} in ${cityName}? Verified professional team, 45-min arrival time. Fixed prices from ${service.price_range?.low} GEL. Available 24/7.`;
 
+    const baseUrl = 'https://mushebi.ge';
+    const currentPath = `/${locale}/${categorySlug}/${serviceSlug}/${citySlug}`;
+
     return {
         title: titleTemplate,
         description: descTemplate,
+        keywords: keywords.join(', '),
         alternates: {
-            canonical: `https://mushebi.ge/${locale}/${categorySlug}/${serviceSlug}/${citySlug}`,
+            canonical: `${baseUrl}${currentPath}`,
             languages: {
-                'ka': `/ka/${categorySlug}/${serviceSlug}/${citySlug}`,
-                'en': `/en/${categorySlug}/${serviceSlug}/${citySlug}`,
-                'ru': `/ru/${categorySlug}/${serviceSlug}/${citySlug}`,
+                'ka': `${baseUrl}/ka/${categorySlug}/${serviceSlug}/${citySlug}`,
+                'en': `${baseUrl}/en/${categorySlug}/${serviceSlug}/${citySlug}`,
+                'ru': `${baseUrl}/ru/${categorySlug}/${serviceSlug}/${citySlug}`,
+                'x-default': `${baseUrl}/ka/${categorySlug}/${serviceSlug}/${citySlug}`,
             },
         },
+        openGraph: {
+            title: titleTemplate,
+            description: descTemplate,
+            url: `${baseUrl}${currentPath}`,
+            siteName: 'Mushebi.ge',
+            locale: locale === 'ka' ? 'ka_GE' : locale === 'ru' ? 'ru_RU' : 'en_US',
+            type: 'website',
+            images: [
+                {
+                    url: `${baseUrl}${(service as any).image || (category as any).image || '/logo.png'}`,
+                    width: 1200,
+                    height: 630,
+                    alt: serviceName,
+                }
+            ],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: titleTemplate,
+            description: descTemplate,
+            images: [`${baseUrl}${(service as any).image || (category as any).image || '/logo.png'}`],
+        }
     };
 }
+
 
 export default async function ServicePage({ params }: Props) {
     const { locale, slug } = params;
@@ -152,8 +180,8 @@ export default async function ServicePage({ params }: Props) {
                     <div className="absolute -inset-4 bg-emerald-100/50 rounded-[4rem] blur-2xl group-hover:bg-emerald-200/50 transition-colors duration-500"></div>
                     <div className="aspect-[4/3] bg-emerald-100 rounded-[3rem] overflow-hidden shadow-2xl relative border-8 border-white">
                         <Image
-                            src={`https://images.unsplash.com/photo-1581578731548-c64695ce6958?q=80&w=1470&auto=format&fit=crop`}
-                            alt={serviceName}
+                            src={(service as any).image || (category as any).image || 'https://images.unsplash.com/photo-1581578731548-c64695ce6958?q=80&w=1470&auto=format&fit=crop'}
+                            alt={`${serviceName} - Mushebi.ge`}
                             fill
                             className="object-cover hover:scale-105 transition-transform duration-700"
                             sizes="(max-width: 768px) 100vw, 50vw"

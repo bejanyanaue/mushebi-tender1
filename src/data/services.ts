@@ -7,6 +7,7 @@ export const servicesData = [
             "ru": "Грузоперевозки"
         },
         "icon": "Truck",
+        "image": "/images/moving.png",
         "services": [
             {
                 "slug": "moving-service",
@@ -635,6 +636,7 @@ export const servicesData = [
             },
             {
                 "slug": "construction-lifting",
+                "image": "/images/construction.png",
                 "relatedServices": ["garbage-removal", "daily-workers"],
                 "name": {
                     "ka": "სამშენებლო მასალის აწევა",
@@ -710,6 +712,7 @@ export const servicesData = [
             "ru": "Уборка"
         },
         "icon": "Brush",
+        "image": "/images/cleaning.png",
         "services": [
             {
                 "slug": "after-repair-cleaning",
@@ -1027,6 +1030,7 @@ export const servicesData = [
             "ru": "Мастера"
         },
         "icon": "Hammer",
+        "image": "/images/handyman.png",
         "services": [
             {
                 "slug": "plumber",
