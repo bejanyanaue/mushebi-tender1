@@ -32,14 +32,20 @@ export const servicesData = [
                         "მუშები",
                         "იაფად",
                         "სწრაფად",
-                        "შეფუთვა"
+                        "შეფუთვა",
+                        "avejis gadatana",
+                        "musha dgiurad",
+                        "avejis gadazidva"
                     ],
                     "ru": [
                         "с грузчиками",
                         "под ключ",
                         "недорого",
                         "упаковка мебели",
-                        "срочно"
+                        "срочно",
+                        "avejis gadatana",
+                        "musha dgiurad",
+                        "avejis gadazidva"
                     ],
                     "en": [
                         "with movers",
@@ -111,14 +117,18 @@ export const servicesData = [
                         "ტექნიკის გადატანა",
                         "არქივის",
                         "სწრაფი",
-                        "ბიზნესი"
+                        "ბიზნესი",
+                        "ofisis gadabargeba",
+                        "avejis gadazidva rusebi"
                     ],
                     "ru": [
                         "под ключ",
                         "рабочие места",
                         "перевозка компьютеров",
                         "срочно",
-                        "бэкофис"
+                        "бэкофис",
+                        "ofisis gadabargeba",
+                        "avejis gadazidva rusebi"
                     ],
                     "en": [
                         "commercial moving",
@@ -191,13 +201,19 @@ export const servicesData = [
                         "ფიზიკური სამუშაო",
                         "გამოძახებით",
                         "შავი მუშა",
-                        "დამხმარე მუშა"
+                        "დამხმარე მუშა",
+                        "musha dgiurad",
+                        "mushagvesachiroeba",
+                        "damxmare musha"
                     ],
                     "ru": [
                         "на час",
                         "разнорабочие",
                         "подъем стройматериалов",
-                        "срочный выезд"
+                        "срочный выезд",
+                        "musha dgiurad",
+                        "mushagvesachiroeba",
+                        "damxmare musha"
                     ],
                     "en": [
                         "hourly rate",
@@ -267,14 +283,20 @@ export const servicesData = [
                         "როიალის გადატანა",
                         "სპეციალური მოწყობილობები",
                         "უსაფრთხოდ",
-                        "ატანა სართულზე"
+                        "ატანა სართულზე",
+                        "pianinos gadatana",
+                        "roialis gadazidva",
+                        "musha dgiurad"
                     ],
                     "ru": [
                         "перевозка рояля",
                         "с грузчиками",
                         "на ремнях",
                         "такелажные работы",
-                        "аккуратно"
+                        "аккуратно",
+                        "pianinos gadatana",
+                        "roialis gadazidva",
+                        "musha dgiurad"
                     ],
                     "en": [
                         "grand piano",
@@ -345,14 +367,20 @@ export const servicesData = [
                         "გამოძახება",
                         "სწრაფი",
                         "მიწოდება",
-                        "ფურგონი"
+                        "ფურგონი",
+                        "satvirto taxi",
+                        "mikroavtobusit gadazidva",
+                        "avejis gadazidva iafad"
                     ],
                     "ru": [
                         "газель",
                         "заказать",
                         "перевозка матраса",
                         "доставка",
-                        "бус"
+                        "бус",
+                        "satvirto taxi",
+                        "mikroavtobusit gadazidva",
+                        "avejis gadazidva iafad"
                     ],
                     "en": [
                         "van rental",
@@ -423,14 +451,20 @@ export const servicesData = [
                         "ტექნიკის ატანა",
                         "რესტორანი",
                         "მძიმე ტვირთი",
-                        "კორპუსი"
+                        "კორპუსი",
+                        "macivris atana",
+                        "teqnikis gadatana",
+                        "musha dgiurad"
                     ],
                     "ru": [
                         "занос техники",
                         "тяжелый груз",
                         "подъем на этаж",
                         "без лифта",
-                        "бытовая техника"
+                        "бытовая техника",
+                        "macivris atana",
+                        "teqnikis gadatana",
+                        "musha dgiurad"
                     ],
                     "en": [
                         "heavy appliance",
@@ -658,14 +692,24 @@ export const servicesData = [
                         "ჟირაფი",
                         "ამწე კალათა",
                         "სართულზე ატანა",
-                        "სამშენებლო ამწე"
+                        "სამშენებლო ამწე",
+                        "masalis atseva",
+                        "jirafi",
+                        "samushene amwe",
+                        "amwe kalata",
+                        "shavi musha"
                     ],
                     "ru": [
                         "подъемник жираф",
                         "доставка на этаж",
                         "грузчики на стройку",
                         "автовышка",
-                        "песок и цемент"
+                        "песок и цемент",
+                        "masalis atseva",
+                        "jirafi",
+                        "samushene amwe",
+                        "amwe kalata",
+                        "shavi musha"
                     ],
                     "en": [
                         "material lifting",
@@ -736,13 +780,19 @@ export const servicesData = [
                         "გენერალური დალაგება",
                         "სამშენებლო ნარჩენები",
                         "მტვრის წმენდა",
-                        "პროფესიონალური"
+                        "პროფესიონალური",
+                        "remontis shemdeg dasuptaveba",
+                        "generaluri dasuptaveba",
+                        "damlagebeli"
                     ],
                     "ru": [
                         "генеральная уборка",
                         "вывоз отходов",
                         "мойка окон после ремонта",
-                        "химия"
+                        "химия",
+                        "remontis shemdeg dasuptaveba",
+                        "generaluri dasuptaveba",
+                        "damlagebeli"
                     ],
                     "en": [
                         "deep cleaning",
@@ -812,13 +862,19 @@ export const servicesData = [
                         "დღიურად",
                         "ეკო-სუფთა",
                         "სტანდარტული დალაგება",
-                        "საიმედო დამლაგებელი"
+                        "საიმედო დამლაგებელი",
+                        "binis dasuptaveba",
+                        "damlagebeli dgiurad",
+                        "santeqnikis gawmenda"
                     ],
                     "ru": [
                         "регулярная",
                         "горничная",
                         "эко уборка",
-                        "клининг на дом"
+                        "клининг на дом",
+                        "binis dasuptaveba",
+                        "damlagebeli dgiurad",
+                        "santeqnikis gawmenda"
                     ],
                     "en": [
                         "regularly",

@@ -22,10 +22,10 @@ for (const [slug, newKeywords] of Object.entries(mapping)) {
     for (const lang of languages) {
         const regex = new RegExp(`(['"]slug['"]:\\s*['"]${slug}['"][\\s\\S]*?['"]seoKeywords['"]:\\s*{[\\s\\S]*?['"]${lang}['"]:\\s*\\[)([\\s\\S]*?)(\\])`, 'g');
         
-        content = content.replace(regex, (match, prefix, currentList, suffix) => {
-            const lines = currentList.split('\n').map(l => l.trim()).filter(Boolean);
-            const existing = lines.map(s => s.replace(/,$/, '').trim().replace(/['"]/g, ''));
-            const toAdd = (newKeywords as string[]).filter(k => !existing.includes(k));
+        content = content.replace(regex, (match: string, prefix: string, currentList: string, suffix: string) => {
+            const lines = currentList.split('\n').map((l: string) => l.trim()).filter(Boolean);
+            const existing = lines.map((s: string) => s.replace(/,$/, '').trim().replace(/['"]/g, ''));
+            const toAdd = (newKeywords as string[]).filter((k: string) => !existing.includes(k));
             
             if (toAdd.length === 0) return match;
             
