@@ -1,6 +1,8 @@
 import fs from 'fs';
+import path from 'path';
 
-let content = fs.readFileSync('src/data/services.ts', 'utf8');
+const filePath = path.join(process.cwd(), 'src/data/services.ts');
+let content = fs.readFileSync(filePath, 'utf8');
 
 const mapping = {
     'moving-service': ['avejis gadatana', 'musha dgiurad', 'avejis gadazidva'],
@@ -15,15 +17,33 @@ const mapping = {
 };
 
 for (const [slug, newKeywords] of Object.entries(mapping)) {
-    const regex = new RegExp(`(slug:\\s*['"]${slug}['"][\\s\\S]*?seoKeywords:\\s*{[\\s\\S]*?ka:\\s*\\[)([\\s\\S]*?)(\\])`);
-    content = content.replace(regex, (match, p1, p2, p3) => {
-        let replacement = p2;
-        if (replacement.trim() !== '' && !replacement.trim().endsWith(',')) {
-            replacement = replacement.replace(/([^\\s]+)(\\s*)$/, '$1,$2');
-        }
-        return p1 + replacement + '\n                        ' + newKeywords.map(k => '"' + k + '"').join(',\n                        ') + '\n                    ' + p3;
-    });
+    const languages = ['ka', 'ru'];
+    
+    for (const lang of languages) {
+        const regex = new RegExp(`(['"]slug['"]:\\s*['"]${slug}['"][\\s\\S]*?['"]seoKeywords['"]:\\s*{[\\s\\S]*?['"]${lang}['"]:\\s*\\[)([\\s\\S]*?)(\\])`, 'g');
+        
+        content = content.replace(regex, (match, prefix, currentList, suffix) => {
+            const lines = currentList.split('\n').map(l => l.trim()).filter(Boolean);
+            const existing = lines.map(s => s.replace(/,$/, '').trim().replace(/['"]/g, ''));
+            const toAdd = (newKeywords as string[]).filter(k => !existing.includes(k));
+            
+            if (toAdd.length === 0) return match;
+            
+            // Rebuild the list properly
+            let baseList = currentList.trimEnd();
+            if (baseList && !baseList.endsWith(',')) {
+                // If it ends with a quote, add a comma
+                if (baseList.endsWith('"') || baseList.endsWith("'")) {
+                    baseList += ',';
+                }
+            }
+            
+            const addedFormatted = toAdd.map(k => `"${k}"`).join(',\n                        ');
+            
+            return `${prefix}${baseList}\n                        ${addedFormatted}\n                    ${suffix}`;
+        });
+    }
 }
 
-fs.writeFileSync('src/data/services.ts', content);
-console.log('Successfully injected transliterated keywords to src/data/services.ts');
+fs.writeFileSync(filePath, content, 'utf8');
+console.log(`Script finished fixing comma issues.`);
