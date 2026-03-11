@@ -35,6 +35,27 @@
 - ✅ Deploy: Vercel auto-deployed via GitHub webhook
 - ✅ Live: https://mushebige.vercel.app
 
+### 🎯 Phase 17.1: BlogCTA Localization Fix
+**Результат:** ✅ **Успешно выполнено**
+
+#### Что было сделано:
+1. **BlogCTA Dynamic Translations** — Убрали hardcoded locale switching
+   - Файл: [src/components/Blog/BlogCTA.tsx](src/components/Blog/BlogCTA.tsx)
+   - Решение: `useTranslations('BlogCTA')` вместо статичного маппинга
+   - Удалили параметр `locale` (уже доступен из next-intl контекста)
+
+2. **Translation Files Updated** — Добавили BlogCTA раздел во все messages файлы
+   - [messages/ru.json](messages/ru.json) — Русский
+   - [messages/ka.json](messages/ka.json) — Грузинский
+   - [messages/en.json](messages/en.json) — Английский
+
+#### Результаты:
+- ✅ Линтер: No errors
+- ✅ Build: Production-ready (27/27 pages, bundle -0.73 kB)
+- ✅ Git: Commit `04bfc0b` pushed to origin/main
+- ✅ Deploy: Vercel auto-deploying
+- ✅ Status: **BlogCTA now respects user's language selection**
+
 ---
 
 ## 📋 **FUTURE PRIORITIES (Phase 15 Remaining)**
