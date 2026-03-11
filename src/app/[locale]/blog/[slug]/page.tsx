@@ -5,6 +5,7 @@ import { Link } from '@/i18n/routing';
 import { blogData } from '@/data/blog';
 import { ArrowLeft, Clock, Calendar } from 'lucide-react';
 import Footer from '@/components/Footer';
+import BlogCTA from '@/components/Blog/BlogCTA';
 
 export function generateStaticParams() {
     return blogData.flatMap((post) => [
@@ -126,6 +127,8 @@ export default async function BlogPostPage({ params: { locale, slug } }: { param
                             return <p key={index} className="mb-8 leading-relaxed text-lg" dangerouslySetInnerHTML={{ __html: parsedHTML }} />;
                         })}
                     </div>
+                    
+                    <BlogCTA locale={locale} />
                 </article>
                 <Footer />
             </main>

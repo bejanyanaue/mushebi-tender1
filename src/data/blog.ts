@@ -277,5 +277,103 @@ export const blogData: BlogPost[] = [
                 "**4. All-in-one with Mushebi.ge:** We provide the right vehicle for your volume and a team of strong movers to haul the bags down and load them quickly, saving you time and effort."
             ]
         }
+    },
+    {
+        id: "6",
+        slug: "best-construction-stores-tbilisi-guide",
+        date: "2026-03-11",
+        readingTime: "7 min",
+        author: {
+            name: "Mushebi.ge Team",
+            avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=256&auto=format&fit=crop",
+            role: {
+                ka: "სერვისის ექსპერტები",
+                ru: "Эксперты сервиса",
+                en: "Service Experts"
+            }
+        },
+        thumbnail: "/images/blog/construction-stores.png",
+        title: {
+            ka: "სამშენებლო მაღაზიები თბილისში: სად ვიყიდოთ მასალები იაფად?",
+            ru: "Лучшие строительные магазины Тбилиси: Где покупать материалы?",
+            en: "Best Construction Stores in Tbilisi: Where to Buy Supplies?"
+        },
+        excerpt: {
+            ka: "Domino, Gorgia თუ ელიავა? გაიგეთ რომელია საუკეთესო სამშენებლო ჰიპერმარკეტი თბილისში და როგორ მოაწყოთ მასალების მიწოდება ბინამდე.",
+            ru: "Domino, Gorgia или Элиава? Узнайте, какой строительный гипермаркет выбрать и как организовать подъем материалов прямо в квартиру.",
+            en: "Domino, Gorgia or Eliava? Find out which hypermarket is best and how to organize lifting of materials directly to your apartment."
+        },
+        content: {
+            ka: [
+                "**1. Domino (დომინო):** ყველაზე დიდი არჩევანი და კომფორტული გარემო. იდეალურია მათთვის, ვინც ეძებს ყველაფერს ერთ სივრცეში, დაწყებული სანტექნიკიდან, დამთავრებული დეკორით.",
+                "**2. Gorgia (გორგია):** ცნობილია დაბალი ფასებით და ხშირი აქციებით. თუ გჭირდებათ ბევრი ცემენტი, ბლოკი ან ფილა, გორგია საუკეთესო არჩევანია.",
+                "**3. ელიავას ბაზრობა:** ტრადიციული ადგილი, სადაც შეგიძლიათ ვაჭრობა. აქ ნახავთ სპეციფიკურ დეტალებს, რომლებსაც ჰიპერმარკეტებში ვერ იპოვით.",
+                "**4. ტრანსპორტირების პრობლემა:** გახსოვდეთ, რომ მაღაზიის მიწოდება მხოლოდ სადარბაზომდეა. მასალების (გიფსოკარდონი, სტიაჟკა) სართულზე ატანა თქვენი საზრუნავია.",
+                "**5. Mushebi.ge-ს დახმარება:** ნუ დაელოდებით, სანამ მასალები ქუჩაში დასველდება. დაგვიკავშირდით და ჩვენი მუშები 30 წუთში იქნებიან ადგილზე ყველაფრის ასატანად."
+            ],
+            ru: [
+                "**1. Domino (Домино):** Огромный выбор и европейский уровень сервиса. Здесь можно найти всё — от лампочек до сантехники мировых брендов.",
+                "**2. Gorgia (Горгия):** Сеть с самыми демократичными ценами. Идеально подходит для закупки черновых материалов (смеси, профили) в больших объемах.",
+                "**3. Элиава (Рынок):** Место для тех, кто любит торговаться и искать редкие запчасти. Здесь можно найти мастеров и узкоспециализированный инструмент.",
+                "**4. Главный нюанс доставки:** Доставка из Domino или Gorgia обычно осуществляется только «до бордюра». Подъем 50 мешков цемента на 8 этаж — это отдельный квест.",
+                "**5. Наше решение:** Не мучайте свою спину. Закажите в **Mushebi.ge** услугу «Подъем стройматериалов». Наши парни приедут ровно к моменту прибытия грузовика из магазина."
+            ],
+            en: [
+                "**1. Domino:** The largest selection and premium service. Great for finding everything from plumbing to decor in one walk.",
+                "**2. Gorgia:** Known for competitive pricing and bulk discounts. If you need a lot of dry mixes or tiles, this is your go-to store.",
+                "**3. Eliava Bazaar:** A traditional market where you can negotiate. Best for finding rare parts and specific local tools.",
+                "**4. The Delivery Trap:** Most stores only deliver to your building's entrance. Carrying 100 drywall sheets to the 10th floor is not included.",
+                "**5. Mushebi.ge to the Rescue:** Don't let your supplies sit on the sidewalk. Order our 'Lifting Service' and our team will be there exactly when the truck arrives."
+            ]
+        }
+    },
+    {
+        id: "7",
+        slug: "ikea-delivery-tbilisi-guide",
+        date: "2026-03-11",
+        readingTime: "5 min",
+        author: {
+            name: "Mushebi.ge Team",
+            avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=256&auto=format&fit=crop",
+            role: {
+                ka: "სერვისის ექსპერტები",
+                ru: "Эксперты сервиса",
+                en: "Service Experts"
+            }
+        },
+        thumbnail: "/images/blog/furniture-delivery.png",
+        title: {
+            ka: "IKEA თბილისში: როგორ ვიყიდოთ და როგორ მოვიტანოთ სახლში?",
+            ru: "IKEA в Тбилиси: Как заказать и доставить мебель без хлопот?",
+            en: "IKEA in Tbilisi: How to Buy and Deliver Furniture Easily?"
+        },
+        excerpt: {
+            ka: "მიუხედავად იმისა, რომ ოფიციალური IKEA არ არის, თბილისში ბევრი გზაა საყვარელი ავეჯის მისაღებად. გაიგეთ, როგორ მოაწყოთ ტრანსპორტირება და აწყობა.",
+            ru: "Хотя официальной ИКЕА в Грузии нет, есть проверенные способы купить шведскую мебель. Узнайте про посредников, доставку и профессиональную сборку.",
+            en: "Even without an official IKEA store, there are many ways to get your favorite furniture in Tbilisi. Learn about resellers, delivery, and assembly."
+        },
+        content: {
+            ka: [
+                "**1. სად ვიყიდოთ?** თბილისში რამდენიმე დიდი გადამყიდველია (მაგალითად, 'Furniture from IKEA'), ასევე შეგიძლიათ გამოიყენოთ გამოწერის სერვისები თურქეთიდან.",
+                "**2. მიწოდების დრო:** თურქეთიდან ჩამოსვლას ჩვეულებრივ 7-დან 14 დღემდე სჭირდება. მოემზადეთ ნივთების მისაღებად წინასწარ.",
+                "**3. ტრანსპორტირება ქალაქში:** როცა თქვენი ყუთები საწყობში ჩამოვა, დაგჭირდებათ სატვირთო ტაქსი მათ სახლში მოსატანად.",
+                "**4. აწყობა (Assembling):** IKEA-ს ავეჯი მარტივი გეჩვენებათ, მაგრამ დიდი კარადების აწყობა დროს და ნერვებს მოითხოვს.",
+                "**5. Mushebi.ge-ს უპირატესობა:** ჩვენი მუშები არა მხოლოდ მოგიტანენ ყუთებს ოთახამდე, არამედ ააწყობენ ნებისმიერ ავეჯს იმავე დღეს. ერთი გამოძახება - სრული სერვისი."
+            ],
+            ru: [
+                "**1. Где покупать?** В Тбилиси работают крупные шоурумы-посредники и службы доставки из IKEA Турция. Вы выбираете на сайте, они привозят.",
+                "**2. Логистика из Турции:** Обычно ожидание занимает от 1 недели. Мебель приходит в разобранном виде в плоских коробках.",
+                "**3. Доставка по городу:** Когда мебель прибудет на склад в Тбилиси, вам предложат местную доставку, которая часто стоит неоправданно дорого.",
+                "**4. Сборка — это искусство:** Инструкции ИКЕА понятны, но для сборки гардеробов ПАКС или кухонь нужны профессиональные инструменты и опыт.",
+                "**5. Mushebi.ge поможет:** Мы предлагаем комплекс: наше грузовое такси заберет мебель со склада, а наши мастера соберут её под ключ. Быстро, аккуратно, в удобное вам время."
+            ],
+            en: [
+                "**1. Where to Buy?** Use local resellers or services that deliver directly from IKEA Turkey. You pick from the catalog, they handle the borders.",
+                "**2. Shipping Times:** Expect 7 to 14 days for delivery from Turkey. The furniture arrives in the famous flat-pack boxes.",
+                "**3. Local Transport:** Once it hits the warehouse in Tbilisi, you need a reliable truck to bring those heavy boxes to your door.",
+                "**4. The Assembly Challenge:** IKEA manuals are great, but assembling a full kitchen or a PAX wardrobe requires power tools and a lot of patience.",
+                "**5. Why Mushebi.ge?** We offer a 'Store-to-Room' service. We pick up your furniture from the warehouse, deliver it to your floor, and assemble it on the spot."
+            ]
+        }
     }
 ];

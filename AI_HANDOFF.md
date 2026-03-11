@@ -7,7 +7,10 @@
 >
 > Этот файл (AI_HANDOFF.md) является **ЕДИНСТВЕННЫМ** источником текущих приоритетов для AI.
 
-## 🚀 Ideas for the NEXT Session (What to improve / NEXT STEPS)
+### ✅ Completed in Phase 16
+- **Indirect Content Strategy:** Created new blog posts for construction stores (Domino/Gorgia/Eliava) and IKEA delivery to capture pre-service search intent.
+- **Conversion Interlinking:** Implemented the `BlogCTA` component to bridge educational content with direct service requests.
+- **Store-Intent SEO:** Injected hypermarket names (Domino, Gorgia, IKEA, Eliava) and specific material keywords into the SEO metadata of core services.
 
 ### Phase 15: Expansion & Performance
 - 🔴 **Dynamic Pricing Engine:** Connect the `competitor-radar.ts` data to the `services.ts` prices to automatically adjust "from GEL" values based on market trends.

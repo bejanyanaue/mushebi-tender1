@@ -11,7 +11,11 @@ export const servicesData = [
         "services": [
             {
                 "slug": "moving-service",
-                "relatedServices": ["daily-workers", "cargo-taxi", "furniture-assembly"],
+                "relatedServices": [
+                    "daily-workers",
+                    "cargo-taxi",
+                    "furniture-assembly"
+                ],
                 "name": {
                     "ka": "ბინის გადაბარგება",
                     "en": "Apartment Moving",
@@ -35,7 +39,9 @@ export const servicesData = [
                         "შეფუთვა",
                         "avejis gadatana",
                         "musha dgiurad",
-                        "avejis gadazidva"
+                        "avejis gadazidva",
+                        "ავეჯის მიწოდება",
+                        "IKEA ტრანსპორტირება"
                     ],
                     "ru": [
                         "с грузчиками",
@@ -45,7 +51,9 @@ export const servicesData = [
                         "срочно",
                         "avejis gadatana",
                         "musha dgiurad",
-                        "avejis gadazidva"
+                        "avejis gadazidva",
+                        "доставка из ИКЕА",
+                        "перевозка мебели из магазинов"
                     ],
                     "en": [
                         "with movers",
@@ -96,7 +104,11 @@ export const servicesData = [
             },
             {
                 "slug": "office-moving",
-                "relatedServices": ["daily-workers", "cargo-taxi", "furniture-assembly"],
+                "relatedServices": [
+                    "daily-workers",
+                    "cargo-taxi",
+                    "furniture-assembly"
+                ],
                 "name": {
                     "ka": "ოფისის გადაბარგება",
                     "en": "Office Moving",
@@ -179,7 +191,9 @@ export const servicesData = [
             },
             {
                 "slug": "daily-workers",
-                "relatedServices": ["cargo-taxi"],
+                "relatedServices": [
+                    "cargo-taxi"
+                ],
                 "name": {
                     "ka": "მუშები და მტვირთავები",
                     "en": "Movers (Daily)",
@@ -263,7 +277,9 @@ export const servicesData = [
             },
             {
                 "slug": "piano-moving",
-                "relatedServices": ["cargo-taxi"],
+                "relatedServices": [
+                    "cargo-taxi"
+                ],
                 "name": {
                     "ka": "პიანინოს გადაზიდვა",
                     "en": "Piano Moving",
@@ -346,7 +362,9 @@ export const servicesData = [
             },
             {
                 "slug": "cargo-taxi",
-                "relatedServices": ["daily-workers"],
+                "relatedServices": [
+                    "daily-workers"
+                ],
                 "name": {
                     "ka": "სატვირთო ტაქსი",
                     "en": "Cargo Taxi",
@@ -431,7 +449,10 @@ export const servicesData = [
             },
             {
                 "slug": "fridge-carry",
-                "relatedServices": ["daily-workers", "cargo-taxi"],
+                "relatedServices": [
+                    "daily-workers",
+                    "cargo-taxi"
+                ],
                 "name": {
                     "ka": "მაცივრის ატანა",
                     "en": "Fridge Delivery",
@@ -514,7 +535,9 @@ export const servicesData = [
             },
             {
                 "slug": "furniture-assembly",
-                "relatedServices": ["moving-service"],
+                "relatedServices": [
+                    "moving-service"
+                ],
                 "name": {
                     "ka": "ავეჯის დაშლა/აწყობა",
                     "en": "Furniture Assembly",
@@ -535,21 +558,29 @@ export const servicesData = [
                         "ხელოსანი",
                         "სამზარეულო",
                         "ინსტრუმენტებით",
-                        "საწოლი"
+                        "საწოლი",
+                        "იკეა",
+                        "IKEA აწყობა",
+                        "ავეჯის აწყობა"
                     ],
                     "ru": [
                         "сборщик мебели",
                         "Шкаф-купе",
                         "сборка Икеа",
                         "установка кухни",
-                        "кровать"
+                        "кровать",
+                        "ИКЕА",
+                        "IKEA сборка",
+                        "сборка мебели"
                     ],
                     "en": [
                         "IKEA assembly",
                         "kitchen installation",
                         "wardrobe building",
                         "bed assembly",
-                        "tools provided"
+                        "tools provided",
+                        "IKEA",
+                        "furniture assembly"
                     ]
                 },
                 "faq": [
@@ -593,7 +624,10 @@ export const servicesData = [
             },
             {
                 "slug": "garbage-removal",
-                "relatedServices": ["after-repair-cleaning", "daily-workers"],
+                "relatedServices": [
+                    "after-repair-cleaning",
+                    "daily-workers"
+                ],
                 "name": {
                     "ka": "სამშენებლო ნაგვის გატანა",
                     "en": "Construction Waste",
@@ -671,7 +705,10 @@ export const servicesData = [
             {
                 "slug": "construction-lifting",
                 "image": "/images/construction.png",
-                "relatedServices": ["garbage-removal", "daily-workers"],
+                "relatedServices": [
+                    "garbage-removal",
+                    "daily-workers"
+                ],
                 "name": {
                     "ka": "სამშენებლო მასალის აწევა",
                     "en": "Construction Lifting",
@@ -697,7 +734,11 @@ export const servicesData = [
                         "jirafi",
                         "samushene amwe",
                         "amwe kalata",
-                        "shavi musha"
+                        "shavi musha",
+                        "დომინო",
+                        "გორგია",
+                        "ელიავა",
+                        "მასალების მიტანა"
                     ],
                     "ru": [
                         "подъемник жираф",
@@ -709,14 +750,22 @@ export const servicesData = [
                         "jirafi",
                         "samushene amwe",
                         "amwe kalata",
-                        "shavi musha"
+                        "shavi musha",
+                        "Домино",
+                        "Горгия",
+                        "Элиава",
+                        "доставка материалов"
                     ],
                     "en": [
                         "material lifting",
                         "giraffe lift",
                         "construction hoist",
                         "stair carry",
-                        "building supplies"
+                        "building supplies",
+                        "Domino",
+                        "Gorgia",
+                        "Eliava",
+                        "material delivery"
                     ]
                 },
                 "faq": [
@@ -760,7 +809,10 @@ export const servicesData = [
         "services": [
             {
                 "slug": "after-repair-cleaning",
-                "relatedServices": ["garbage-removal", "apartment-cleaning"],
+                "relatedServices": [
+                    "garbage-removal",
+                    "apartment-cleaning"
+                ],
                 "name": {
                     "ka": "დალაგება რემონტის შემდეგ",
                     "en": "After Repair Cleaning",
@@ -842,7 +894,9 @@ export const servicesData = [
             },
             {
                 "slug": "apartment-cleaning",
-                "relatedServices": ["after-repair-cleaning"],
+                "relatedServices": [
+                    "after-repair-cleaning"
+                ],
                 "name": {
                     "ka": "ბინის დალაგება",
                     "en": "Apartment Cleaning",
@@ -924,7 +978,9 @@ export const servicesData = [
             },
             {
                 "slug": "office-cleaning",
-                "relatedServices": ["after-repair-cleaning"],
+                "relatedServices": [
+                    "after-repair-cleaning"
+                ],
                 "name": {
                     "ka": "ოფისის დალაგება",
                     "en": "Office Cleaning",
@@ -1001,7 +1057,9 @@ export const servicesData = [
             },
             {
                 "slug": "dry-cleaning",
-                "relatedServices": ["apartment-cleaning"],
+                "relatedServices": [
+                    "apartment-cleaning"
+                ],
                 "name": {
                     "ka": "ქიმწმენდა",
                     "en": "Dry Cleaning",
@@ -1090,7 +1148,10 @@ export const servicesData = [
         "services": [
             {
                 "slug": "plumber",
-                "relatedServices": ["electrician", "air-conditioner"],
+                "relatedServices": [
+                    "electrician",
+                    "air-conditioner"
+                ],
                 "name": {
                     "ka": "სანტექნიკოსი",
                     "en": "Plumber",
@@ -1166,7 +1227,10 @@ export const servicesData = [
             },
             {
                 "slug": "electrician",
-                "relatedServices": ["plumber", "air-conditioner"],
+                "relatedServices": [
+                    "plumber",
+                    "air-conditioner"
+                ],
                 "name": {
                     "ka": "ელექტრიკოსი",
                     "en": "Electrician",
@@ -1243,7 +1307,9 @@ export const servicesData = [
             },
             {
                 "slug": "air-conditioner",
-                "relatedServices": ["electrician"],
+                "relatedServices": [
+                    "electrician"
+                ],
                 "name": {
                     "ka": "კონდიციონერის ხელოსანი",
                     "en": "AC Repair",
