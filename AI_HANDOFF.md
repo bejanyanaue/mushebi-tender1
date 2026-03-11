@@ -13,9 +13,18 @@
 - **Store-Intent SEO:** Injected hypermarket names (Domino, Gorgia, IKEA, Eliava) and specific material keywords into the SEO metadata of core services.
 
 ### Phase 15: Expansion & Performance
-- 🔴 **Dynamic Pricing Engine:** Connect the `competitor-radar.ts` data to the `services.ts` prices to automatically adjust "from GEL" values based on market trends.
+- ❌ **Dynamic Pricing Engine:** ~~Connect competitor-radar.ts~~ **EXCLUDED** — prices are individually selected by operators based on work complexity.
 - 🟡 **Advanced Analytics Implementation:** Enhance `ga-client.ts` to track conversion events (form submissions, click-to-call) more granularly via GTM segments.
 - 🟡 **Local Backlink Strategy:** Draft a list of potential local business directories and forums for manual or automated outreach.
+
+### ✅ Completed in Phase 17 (WhatsApp Optimization)
+- **Direct WhatsApp Integration:** Replaced `LeadForm` modal in `BlogCTA` with direct WhatsApp link (`https://wa.me/995599994875`).
+- **Button Styling:** CTA button now uses official WhatsApp green (#25D366) with embedded WhatsApp icon.
+- **Multi-Channel Contact:** FloatingActions (desktop) + StickyCTA (mobile) + BlogCTA (content) all now feature prominent WhatsApp + Call options.
+- **Lead Flow Simplified:** No form friction — direct messaging to manager for instant conversation.
+- **Dev Server:** ✅ Running on `http://localhost:3000`.
+- **Production Deploy:** ✅ Deployed to Vercel at **https://mushebige.vercel.app**
+  - All changes live: WhatsApp CTA buttons, optimized contact flow across all pages and locales.
 
 ### ✅ Completed in Phase 14
 - **Granular Image Assets:** Generated and linked unique high-quality images for core service categories in `src/data/services.ts`.
