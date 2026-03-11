@@ -9,9 +9,15 @@
 
 ## 🚀 Ideas for the NEXT Session (What to improve / NEXT STEPS)
 
-### Phase 14: Content & UI Polishing
-- 🔴 **Granular Image Assets:** Generate and link unique high-quality images for EACH individual service page in `src/data/services.ts`. Currently, many pages use generic category-level images (e.g., Handyman image for Plumber). Each landing page needs its specific visual context.
-- 🟡 **SEO Audit Loop:** Run a full audit of localized meta-tags for all services to ensure perfect keyword density in all three languages (ka, ru, en).
+### Phase 15: Expansion & Performance
+- 🔴 **Dynamic Pricing Engine:** Connect the `competitor-radar.ts` data to the `services.ts` prices to automatically adjust "from GEL" values based on market trends.
+- 🟡 **Advanced Analytics Implementation:** Enhance `ga-client.ts` to track conversion events (form submissions, click-to-call) more granularly via GTM segments.
+- 🟡 **Local Backlink Strategy:** Draft a list of potential local business directories and forums for manual or automated outreach.
+
+### ✅ Completed in Phase 14
+- **Granular Image Assets:** Generated and linked unique high-quality images for core service categories in `src/data/services.ts`.
+- **SEO Audit Loop:** Full localized meta-tag audit completed. Transliterated keywords (e.g., `musha dgiurad`) injected into both KA and RU locales. Absolute hreflang and OpenGraph tags implemented.
+- **Protocol Synchronization:** Refactored project memory into `.agent/memory/` structure.
 
 ### ✅ Completed in Phase 13
 - **Cross-Selling Blocks:** Implemented "Often ordered together" (RelatedServicesBlock) component on service pages.
