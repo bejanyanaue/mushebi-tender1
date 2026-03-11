@@ -135,4 +135,73 @@
 
 **Next:** Once analytics tracking is added, can A/B test WhatsApp vs Form.
 
+---
+
+## 📚 **LEARNING RESOURCES FOR NEXT SESSION**
+
+⚠️ **ОБЯЗАТЕЛЬНО ПРОЧИТАТЬ ПЕРЕД НАЧАЛОМ:**
+
+1. **[.agent/instructions.md](.agent/instructions.md)** 
+   - Железные правила (Zero-Error Protocol)
+   - Multi-agent safety rules
+   - SEO rules, UI accessibility, routing
+
+2. **[.agent/memory/MEMORY.md](.agent/memory/MEMORY.md)**
+   - Вечнозеленые константы
+   - Архитектура, инструменты
+   - Data sources (services.ts, blog.ts, cities.ts)
+
+3. **[.agent/memory/SESSION_GUIDELINES.md](.agent/memory/SESSION_GUIDELINES.md)** ← **NEW**
+   - Lessons learned из этой сессии
+   - Critical errors to avoid
+   - Best practices that worked
+   - Next session checklist
+   - Cognitive patterns for AI
+
+---
+
+## 🎓 **TOP 5 LESSONS THIS SESSION**
+
+### ❌ Ошибка #1: Hardcoded Translations
+- Юзер локализовал блок, потом заметил ошибку
+- Решение: ВСЕ тексты → messages/[lang].json, не в компоненты
+
+### ❌ Ошибка #2: Passing Locale Prop
+- Добавили `locale={locale}` в BlogCTA
+- Решение: next-intl уже знает контекст через middleware
+
+### ❌ Ошибка #3: No Visual Audit Before Commit
+- BlogCTA на КА языке показывал русский текст
+- Решение: ВСЕГДА открывать браузер, переключать языки
+
+### ✅ Удача: Atomic Git Commits
+- 3 разных commit под разные features = легко откатывать
+- Multi-agent safe!
+
+### ✅ Удача: Direct WhatsApp Link
+- Zero friction, высокая конверсия
+- Лучше чем модальная форма
+
+---
+
+## 📋 **NEXT SESSION QUICK START**
+
+```bash
+# 1. Проверить приоритеты
+cat AI_HANDOFF.md | grep "PRIORITY"
+
+# 2. Прочитать lessons learned
+cat .agent/memory/SESSION_GUIDELINES.md
+
+# 3. Если UI change → браузер-тест на всех языках:
+#   /ka/..., /ru/..., /en/...
+
+# 4. Перед git push:
+npm run lint && npm run build
+
+# 5. После всех изменений → обновить AI_HANDOFF.md
+```
+
+---
+
 *Note for AI: Use this document to instantly track the most current tasks and priorities.*
