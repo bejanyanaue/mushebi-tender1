@@ -2,6 +2,7 @@
 
 import { CheckCircle2, Truck, Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { trackWhatsAppClick } from '@/lib/analytics';
 
 export default function BlogCTA() {
     const t = useTranslations('BlogCTA');
@@ -45,6 +46,7 @@ export default function BlogCTA() {
                     href="https://wa.me/995599994875?text=Hello,%20I%20need%20service%20help"
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackWhatsAppClick('blog')}
                     className="inline-flex items-center gap-4 bg-[#25D366] text-white px-10 py-5 rounded-2xl font-black text-xl hover:bg-[#1faa50] hover:scale-[1.03] active:scale-[0.97] transition-all shadow-xl shadow-emerald-500/20 group"
                 >
                     {t('button')}

@@ -2,6 +2,7 @@
 
 import { Phone } from "lucide-react";
 import { usePathname } from "@/i18n/routing";
+import { trackWhatsAppClick, trackPhoneClick } from "@/lib/analytics";
 
 export default function FloatingActions() {
     const pathname = usePathname();
@@ -10,10 +11,12 @@ export default function FloatingActions() {
     if (pathname.includes('/admin')) return null;
 
     const handleWhatsApp = () => {
+        trackWhatsAppClick('floating');
         window.open('https://wa.me/995599994875?text=Hello,%20I%20need%20help', '_blank');
     };
 
     const handleCall = () => {
+        trackPhoneClick('floating');
         window.location.href = 'tel:+995599994875';
     };
 

@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import Navbar from '@/components/Navbar';
 import FloatingActions from '@/components/FloatingActions';
+import GoogleAnalytics from '@/components/GoogleAnalytics';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
 const notoSansGeorgian = Noto_Sans_Georgian({ subsets: ['georgian'], display: 'swap' });
@@ -57,6 +58,9 @@ export default async function LocaleLayout({
 
     return (
         <html lang={locale}>
+            <head>
+                <GoogleAnalytics />
+            </head>
             <body className={locale === 'ka' ? notoSansGeorgian.className : inter.className}>
                 <NextIntlClientProvider locale={locale} messages={messages}>
                     <Navbar />
