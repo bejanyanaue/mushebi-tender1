@@ -83,5 +83,21 @@
         "benefit_2": "გამოცდილი მუშები",
         "benefit_3": "საუკეთესო ფასი",
         "guarantee": "100%-იანი ხარისხის გარანტია"
+    },
+    "CargoCalculator": {
+        "title": "გამოთვალეთ თქვენი გადაზიდვა",
+        "subtitle": "აირჩიეთ ტრანსპორტი და მუშების რაოდენობა",
+        "vehicle_size": "ტრანსპორტის ზომა",
+        "vehicle_s": "S — მსუბუქი",
+        "vehicle_m": "M — მინივენი",
+        "vehicle_l": "L — გაზელი",
+        "vehicle_xl": "XL — 3 ტონა",
+        "address_from": "საიდან (პუნქტი ა)",
+        "address_to": "სად (პუნქტი ბ)",
+        "movers_count": "გჭირდებათ მუშები?",
+        "movers_label": "{count} ადამ.",
+        "calculate_button": "გამოთვლა და WhatsApp-ით შეკვეთა",
+        "estimated_price": "წინასწარ: {price} ₾-დან",
+        "disclaimer": "საბოლოო ფასს დაადასტურებს ოპერატორი"
     }
 }

@@ -10,8 +10,9 @@
 
 ## 📊 **SESSION SUMMARY (March 11, 2026)**
 
-### 🎯 Основная цель сессии: WhatsApp Lead Optimization
-**Результат:** ✅ **Успешно выполнено**
+### 🎯 Основные цели сессии:
+1. **WhatsApp Lead Optimization** — ✅ **Успешно выполнено**
+2. **Mushebi Cargo Calculator (Yandex Style)** — ✅ **Успешно выполнено**
 
 #### Что было сделано:
 1. **BlogCTA Refactor** — Убрали форму (LeadForm), заменили на direct WhatsApp link
@@ -48,6 +49,34 @@
    - [messages/ru.json](messages/ru.json) — Русский
    - [messages/ka.json](messages/ka.json) — Грузинский
    - [messages/en.json](messages/en.json) — Английский
+
+---
+
+## 🎯 Phase 19: Cargo Calculator (Yandex-Inspired)
+**Статус:** ✅ **Успешно выполнено (11 марта 2026)**
+**Задача:** Внедрить интерактивный калькулятор переезда для повышения конверсии.
+
+#### Что было сделано:
+1. **Компонент `CargoCalculator`** (`src/components/CargoCalculator.tsx`)
+   - Премиальный дизайн: темная тема, стекломорфизм, иконки машин.
+   - Выбор транспорта (S, M, L, XL), ввод адресов А/Б, выбор грузчиков (+/-).
+   - Динамический расчет "Ориентировочной цены".
+
+2. **Интеграция с WhatsApp**
+   - Кнопка "Рассчитать" генерирует готовое сообщение: "Хочу заказать переезд. Транспорт L, 2 грузчика, маршрут А-Б."
+   - Передает все параметры оператору в один клик.
+
+3. **Локализация**
+   - Добавлены переводы во все 3 языка (`messages/*.json`).
+   - Названия машин, плейсхолдеры адресов и лейблы полностью локализованы.
+
+4. **Интеграция на Главную**
+   - Калькулятор добавлен на `HomePage` сразу под Hero-секцией.
+   - Используется отрицательный марджин (`md:-mt-16`) для "наслоения" на фон Hero.
+
+5. **Analytics & Performance**
+   - Событие `whatsapp_click` дополнено источником `calculator`.
+   - Проведен `npm run build`: 27/27 страниц статичны, ошибок нет.
 
 ---
 
@@ -178,6 +207,11 @@ npm run dev
 ---
 
 ## ✅ **COMPLETED PHASES SUMMARY**
+
+### Phase 19 (THIS SESSION): Cargo Calculator
+- Yandex-inspired interactive moving calculator
+- WhatsApp lead automation
+- Full localization (RU, KA, EN)
 
 ### Phase 18 (THIS SESSION): Features Section Localization
 - "Company Guarantee", "Fast Arrival", "Transparent Pricing" на всех языках

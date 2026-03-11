@@ -17,7 +17,7 @@ export function trackEvent(eventName: string, eventData?: Record<string, any>) {
  * Track WhatsApp Click
  * Used in: FloatingActions, BlogCTA, StickyCTA
  */
-export function trackWhatsAppClick(source: 'floating' | 'blog' | 'sticky' | 'service') {
+export function trackWhatsAppClick(source: 'floating' | 'blog' | 'sticky' | 'service' | 'calculator') {
     trackEvent('whatsapp_click', {
         source: source,
         timestamp: new Date().toISOString(),

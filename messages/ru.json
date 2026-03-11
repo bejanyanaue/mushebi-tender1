@@ -83,5 +83,21 @@
         "benefit_2": "Проверенные мастера",
         "benefit_3": "Фиксированные цены",
         "guarantee": "100% Гарантия качества"
+    },
+    "CargoCalculator": {
+        "title": "Рассчитайте ваш переезд",
+        "subtitle": "Выберите транспорт и количество грузчиков",
+        "vehicle_size": "Размер транспорта",
+        "vehicle_s": "S — Легковая",
+        "vehicle_m": "M — Минивэн",
+        "vehicle_l": "L — Газель",
+        "vehicle_xl": "XL — 3 тонны",
+        "address_from": "Откуда (Пункт А)",
+        "address_to": "Куда (Пункт Б)",
+        "movers_count": "Нужны грузчики?",
+        "movers_label": "{count} чел.",
+        "calculate_button": "Рассчитать и заказать в WhatsApp",
+        "estimated_price": "Предварительно: от {price} ₾",
+        "disclaimer": "Итоговая цена подтверждается оператором"
     }
 }

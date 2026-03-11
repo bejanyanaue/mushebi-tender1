@@ -4,6 +4,7 @@ import servicesData from '@/data/services';
 import citiesData from '@/data/cities';
 import districtsData from '@/data/districts';
 import Footer from '@/components/Footer';
+import CargoCalculator from '@/components/CargoCalculator';
 import * as Icons from 'lucide-react';
 
 
@@ -103,6 +104,11 @@ export default async function HomePage({ params: { locale } }: { params: { local
                         <span className="flex items-center gap-2"><Icons.Zap size={16} aria-hidden="true" /> Fast Booking</span>
                     </div>
                 </div>
+            </section>
+
+            {/* Cargo Calculator - Yandex Style */}
+            <section className="container mx-auto max-w-6xl px-4 md:-mt-16 mb-24 relative z-20">
+                <CargoCalculator />
             </section>
 
             {/* Categories Grid - Colorful Style */}

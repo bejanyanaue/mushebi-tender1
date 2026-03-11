@@ -83,5 +83,21 @@
         "benefit_2": "Verified Masters",
         "benefit_3": "Fixed Pricing",
         "guarantee": "100% Quality Assurance"
+    },
+    "CargoCalculator": {
+        "title": "Calculate Your Move",
+        "subtitle": "Choose transport and number of movers",
+        "vehicle_size": "Vehicle Size",
+        "vehicle_s": "S — Passenger",
+        "vehicle_m": "M — Minivan",
+        "vehicle_l": "L — standard Truck",
+        "vehicle_xl": "XL — 3 Tons",
+        "address_from": "From (Point A)",
+        "address_to": "To (Point B)",
+        "movers_count": "Need movers?",
+        "movers_label": "{count} persons",
+        "calculate_button": "Calculate & Book via WhatsApp",
+        "estimated_price": "Estimate: from {price} ₾",
+        "disclaimer": "Final price confirmed by operator"
     }
 }
