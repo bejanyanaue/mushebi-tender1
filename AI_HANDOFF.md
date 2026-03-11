@@ -80,7 +80,70 @@
 
 ---
 
-## 📋 **FUTURE PRIORITIES (Phase 15 Remaining)**
+## 🎯 Phase 15.1: Google Analytics Event Tracking
+**Статус:** ✅ **Успешно выполнено (11 марта 2026)**
+**Задача:** Внедрить отслеживание событий для WhatsApp и Phone кликов
+
+#### Что было сделано:
+1. **Analytics Utility** (`src/lib/analytics.ts`)
+   - Функция `trackWhatsAppClick()` для отслеживания WhatsApp кликов
+   - Функция `trackPhoneClick()` для отслеживания звонков
+   - Будущие функции: `trackServiceView()`, `trackBlogView()`, `trackCTAImpression()`
+
+2. **Google Analytics Component** (`src/components/GoogleAnalytics.tsx`)
+   - Интеграция с `@next/third-parties` для безопасного внедрения GA
+   - Поддержка `NEXT_PUBLIC_GA_ID` переменной окружения
+   - Graceful fallback если GA_ID не установлен
+
+3. **Event Tracking в CTA Компонентах**
+   - FloatingActions: WhatsApp + Phone (floating кнопки справа)
+   - BlogCTA: WhatsApp (в конце статей)
+   - StickyCTA: WhatsApp + Phone (мобильная липкая полоса)
+
+4. **Интеграция в Layout**
+   - GoogleAnalytics компонент добавлен в `<head>` layout
+   - Инжектирует gtag скрипты на все страницы
+
+5. **Документация**
+   - Создан `.agent/GA_SETUP.md` с пошаговыми инструкциями
+   - Шаблон `.env.local.example` для разработчиков
+
+#### События отслеживаемые:
+- `whatsapp_click` — Клик на WhatsApp (source: floating, blog, sticky)
+- `phone_click` — Вызов (source: floating, sticky)
+- Будущие: `service_view`, `blog_view`, `cta_impression`
+
+#### Инструкции для разработчика:
+**ТРЕБУЕТСЯ: Добавить Google Analytics ID в Vercel**
+
+1. Зайти на https://analytics.google.com
+2. Скопировать Property ID (формат: G-XXXXXXXXXX)
+3. На Vercel dashboard: Settings → Environment Variables
+4. Добавить: `NEXT_PUBLIC_GA_ID=G-YOUR_ID_HERE`
+5. Redeploy
+
+**Локальное тестирование:**
+```bash
+# Создать .env.local
+echo "NEXT_PUBLIC_GA_ID=G-YOUR_ID_HERE" > .env.local
+
+# Запустить dev server
+npm run dev
+
+# Проверить: http://localhost:3000/ka
+# Кликнуть WhatsApp → посмотреть Google Analytics Real-time
+```
+
+#### Результаты:
+- ✅ Lint: No errors
+- ✅ Build: 27/27 pages compiled successfully
+- ✅ Git: Commit `5116672` pushed to origin/main
+- ✅ Deploy: Vercel auto-deployment triggered
+- ⏳ Требуется: Добавить GA_ID в переменные окружения на Vercel
+
+---
+
+## 📋 **FUTURE PRIORITIES (Phase 15.2+)**
 
 ### Phase 15: Expansion & Performance
 
@@ -116,10 +179,20 @@
 
 ## ✅ **COMPLETED PHASES SUMMARY**
 
-### Phase 17 (THIS SESSION): WhatsApp Lead Optimization
+### Phase 18 (THIS SESSION): Features Section Localization
+- "Company Guarantee", "Fast Arrival", "Transparent Pricing" на всех языках
+- Messages и компоненты обновлены
+
+### Phase 17-17.1 (THIS SESSION): WhatsApp Lead Optimization
 - Direct WhatsApp integration across all channels
 - Removed form friction for instant lead capture
-- All changes deployed to production
+- BlogCTA localization with next-intl
+
+### Phase 15.1 (THIS SESSION): Google Analytics Event Tracking
+- Event tracking setup for WhatsApp/Phone clicks
+- GoogleAnalytics component and centralized utilities
+- Documentation with setup instructions
+- **PENDING:** User needs to add GA_ID to Vercel environment
 
 ### Phase 16: Indirect Content Strategy
 - Blog posts for construction stores (Domino, Gorgia, IKEA, Eliava)
