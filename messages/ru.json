@@ -92,12 +92,12 @@
         "vehicle_m": "M — Минивэн",
         "vehicle_l": "L — Газель",
         "vehicle_xl": "XL — 3 тонны",
-        "address_from": "Откуда (Пункт А)",
-        "address_to": "Куда (Пункт Б)",
-        "movers_count": "Нужны грузчики?",
+        "address_from": "Откуда",
+        "address_to": "Куда",
+        "movers_count": "Грузчики",
         "movers_label": "{count} чел.",
-        "calculate_button": "Рассчитать и заказать в WhatsApp",
-        "estimated_price": "Предварительно: от {price} ₾",
-        "disclaimer": "Итоговая цена подтверждается оператором"
+        "calculate_button": "Заказать в WhatsApp",
+        "estimated_price": "Примерно: от {price} ₾",
+        "disclaimer": "Цену подтвердит оператор"
     }
 }

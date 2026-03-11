@@ -92,12 +92,12 @@
         "vehicle_m": "M — მინივენი",
         "vehicle_l": "L — გაზელი",
         "vehicle_xl": "XL — 3 ტონა",
-        "address_from": "საიდან (პუნქტი ა)",
-        "address_to": "სად (პუნქტი ბ)",
-        "movers_count": "გჭირდებათ მუშები?",
+        "address_from": "საიდან",
+        "address_to": "სად",
+        "movers_count": "მუშები",
         "movers_label": "{count} ადამ.",
-        "calculate_button": "გამოთვლა და WhatsApp-ით შეკვეთა",
-        "estimated_price": "წინასწარ: {price} ₾-დან",
-        "disclaimer": "საბოლოო ფასს დაადასტურებს ოპერატორი"
+        "calculate_button": "შეკვეთა WhatsApp-ით",
+        "estimated_price": "{price} ₾-დან",
+        "disclaimer": "ფასს დააზუსტებს ოпераტორი"
     }
 }

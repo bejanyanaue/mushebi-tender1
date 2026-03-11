@@ -107,7 +107,7 @@ export default async function HomePage({ params: { locale } }: { params: { local
             </section>
 
             {/* Cargo Calculator - Yandex Style */}
-            <section className="container mx-auto max-w-6xl px-4 md:-mt-16 mb-24 relative z-20">
+            <section className="container mx-auto max-w-6xl px-4 md:-mt-16 mb-16 relative z-20">
                 <CargoCalculator />
             </section>
 

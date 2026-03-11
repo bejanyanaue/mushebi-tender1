@@ -92,12 +92,12 @@
         "vehicle_m": "M — Minivan",
         "vehicle_l": "L — standard Truck",
         "vehicle_xl": "XL — 3 Tons",
-        "address_from": "From (Point A)",
-        "address_to": "To (Point B)",
-        "movers_count": "Need movers?",
-        "movers_label": "{count} persons",
-        "calculate_button": "Calculate & Book via WhatsApp",
-        "estimated_price": "Estimate: from {price} ₾",
-        "disclaimer": "Final price confirmed by operator"
+        "address_from": "From",
+        "address_to": "To",
+        "movers_count": "Movers",
+        "movers_label": "{count} p.",
+        "calculate_button": "Order on WhatsApp",
+        "estimated_price": "Approx: {price} GEL",
+        "disclaimer": "Final price via operator"
     }
 }
