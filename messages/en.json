@@ -68,5 +68,14 @@
         "share_article": "Share this article",
         "back_to_blog": "Back to Blog",
         "min_read": "min read"
+    },
+    "BlogCTA": {
+        "title": "Need help right now?",
+        "description": "Don't waste your time and effort. Our professionals are ready to handle the heavy lifting for you.",
+        "button": "Order Service",
+        "benefit_1": "Fast arrival 24/7",
+        "benefit_2": "Verified Masters",
+        "benefit_3": "Fixed Pricing",
+        "guarantee": "100% Quality Assurance"
     }
 }

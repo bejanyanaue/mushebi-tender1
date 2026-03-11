@@ -128,7 +128,7 @@ export default async function BlogPostPage({ params: { locale, slug } }: { param
                         })}
                     </div>
                     
-                    <BlogCTA locale={locale} />
+                    <BlogCTA />
                 </article>
                 <Footer />
             </main>

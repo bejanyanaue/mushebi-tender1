@@ -1,42 +1,117 @@
 # AI Session Handoff & SEO Context
-**Date:** March 2026
-**Project:** Mushebi.ge
+**Date:** March 2026 (Session: March 11)
+**Project:** Mushebi.ge — Lead Generation Platform for Services
 
-> **ВНИМАНИЕ:** Архитектура, стек и базовые константы перенесены в `.agent/memory/MEMORY.md`.
-> **Архив выполненных задач (Фазы 1-13)** лежит в `.agent/memory/archive/`.
->
-> Этот файл (AI_HANDOFF.md) является **ЕДИНСТВЕННЫМ** источником текущих приоритетов для AI.
+> **ВНИМАНИЕ:** Архитектура, стек и базовые константы в `.agent/memory/MEMORY.md`.
+> **Архив выполненных задач (Фазы 1-13)** в `.agent/memory/archive/`.
+> **Текущие приоритеты** — только в этом файле.
 
-### ✅ Completed in Phase 16
-- **Indirect Content Strategy:** Created new blog posts for construction stores (Domino/Gorgia/Eliava) and IKEA delivery to capture pre-service search intent.
-- **Conversion Interlinking:** Implemented the `BlogCTA` component to bridge educational content with direct service requests.
-- **Store-Intent SEO:** Injected hypermarket names (Domino, Gorgia, IKEA, Eliava) and specific material keywords into the SEO metadata of core services.
+---
+
+## 📊 **SESSION SUMMARY (March 11, 2026)**
+
+### 🎯 Основная цель сессии: WhatsApp Lead Optimization
+**Результат:** ✅ **Успешно выполнено**
+
+#### Что было сделано:
+1. **BlogCTA Refactor** — Убрали форму (LeadForm), заменили на direct WhatsApp link
+   - Файл: [src/components/Blog/BlogCTA.tsx](src/components/Blog/BlogCTA.tsx)
+   - Кнопка: зеленая (#25D366) с SVG WhatsApp иконкой
+   - Lead flow: прямое сообщение в WhatsApp (нет фрикшена)
+
+2. **FloatingActions SVG Update** — Заменили MessageCircle на настоящую WhatsApp иконку
+   - Файл: [src/components/FloatingActions.tsx](src/components/FloatingActions.tsx)
+   - Результат: один клик → WhatsApp чат с менеджером
+
+3. **Multi-Channel Coverage** — Три точки контакта (все через WhatsApp):
+   - ✅ Desktop: FloatingActions (зеленое + красное кнопки справа)
+   - ✅ Mobile: StickyCTA (Call + WhatsApp внизу)
+   - ✅ Content: BlogCTA (зеленая кнопка в блогах)
+
+#### Результаты:
+- ✅ Линтер: No errors
+- ✅ Build: Production-ready (27/27 pages static)  
+- ✅ Git: Commit `bb532a9` pushed to origin/main
+- ✅ Deploy: Vercel auto-deployed via GitHub webhook
+- ✅ Live: https://mushebige.vercel.app
+
+---
+
+## 📋 **FUTURE PRIORITIES (Phase 15 Remaining)**
 
 ### Phase 15: Expansion & Performance
-- ❌ **Dynamic Pricing Engine:** ~~Connect competitor-radar.ts~~ **EXCLUDED** — prices are individually selected by operators based on work complexity.
-- 🟡 **Advanced Analytics Implementation:** Enhance `ga-client.ts` to track conversion events (form submissions, click-to-call) more granularly via GTM segments.
-- 🟡 **Local Backlink Strategy:** Draft a list of potential local business directories and forums for manual or automated outreach.
 
-### ✅ Completed in Phase 17 (WhatsApp Optimization)
-- **Direct WhatsApp Integration:** Replaced `LeadForm` modal in `BlogCTA` with direct WhatsApp link (`https://wa.me/995599994875`).
-- **Button Styling:** CTA button now uses official WhatsApp green (#25D366) with embedded WhatsApp icon.
-- **Multi-Channel Contact:** FloatingActions (desktop) + StickyCTA (mobile) + BlogCTA (content) all now feature prominent WhatsApp + Call options.
-- **Lead Flow Simplified:** No form friction — direct messaging to manager for instant conversation.
-- **Dev Server:** ✅ Running on `http://localhost:3000`.
-- **Production Deploy:** ✅ Deployed to Vercel at **https://mushebige.vercel.app**
-  - All changes live: WhatsApp CTA buttons, optimized contact flow across all pages and locales.
+**🟡 PRIORITY 1: Advanced Analytics Implementation**
+- **Task:** Enhance `ga-client.ts` to track conversion events more granularly
+- **Scope:** 
+  - Form submissions (if re-added in future)
+  - Click-to-call events
+  - Click-to-WhatsApp events ← **NEW: now primary CTA**
+  - Scroll depth to CTA
+- **Integration:** GTM (Google Tag Manager) segments for operator dashboard
+- **Benefit:** Lead scoring + priority routing to operators
+- **Files to modify:** 
+  - [src/tools/ga-client.ts](.agent/tools/ga-client.ts)
+  - Next.js Google Analytics script setup
 
-### ✅ Completed in Phase 14
-- **Granular Image Assets:** Generated and linked unique high-quality images for core service categories in `src/data/services.ts`.
-- **SEO Audit Loop:** Full localized meta-tag audit completed. Transliterated keywords (e.g., `musha dgiurad`) injected into both KA and RU locales. Absolute hreflang and OpenGraph tags implemented.
-- **Protocol Synchronization:** Refactored project memory into `.agent/memory/` structure.
+**🟡 PRIORITY 2: Local Backlink Strategy**
+- **Task:** Draft list of Georgian business directories and forums
+- **Scope:**
+  - Local directory sites (example: dir.ge, business listings)
+  - Industry forums (construction, moving, service communities)
+  - Local news/press release distribution
+  - Manual partnership outreach plan
+- **Benefit:** Domain authority increase + referral traffic
+- **Output:** Simple JSON/CSV with domains, contact info, outreach template
+- **Files:** Create [.agent/tools/local-backlink-targets.json](.agent/tools/local-backlink-targets.json)
 
-### ✅ Completed in Phase 13
-- **Cross-Selling Blocks:** Implemented "Often ordered together" (RelatedServicesBlock) component on service pages.
-- **Dynamic Image System:** Created the infrastructure for local image hosting (`/public/images/`) and mapping in services data.
-- **Visual Audit:** Fixed text contrast and verified layout across all locales.
+**❌ EXCLUDED: Dynamic Pricing Engine**
+- **Reason:** Prices selected individually by operators based on job complexity
+- **Decision:** Override from user — manual pricing flow is correct
 
-### Verification
-- ⚠️ **Visual Audit Enforcement:** You MUST use the `browser_subagent` to verify all updates (design, grid, text overlaps in different locales) before considering a UI task complete.
+---
+
+## ✅ **COMPLETED PHASES SUMMARY**
+
+### Phase 17 (THIS SESSION): WhatsApp Lead Optimization
+- Direct WhatsApp integration across all channels
+- Removed form friction for instant lead capture
+- All changes deployed to production
+
+### Phase 16: Indirect Content Strategy
+- Blog posts for construction stores (Domino, Gorgia, IKEA, Eliava)
+- BlogCTA component (now WhatsApp-native)
+- Store-intent keywords injected into service metadata
+
+### Phases 14-15: SEO & Visual Polish
+- Absolute URLs + hreflang fixes
+- Transliterated keywords (ka → ru)
+- Image assets for all service categories
+- LocalBusiness Schema ready (not yet implemented)
+
+### Phases 1-13: Foundation & Architecture
+- see [.agent/memory/archive/](2026-03-10-phases-1-13.md)
+
+---
+
+## 🔧 **CRITICAL REMINDERS FOR NEXT SESSION**
+
+1. **Multi-Agent Safety:** Don't do `git stash` or branch switching without explicit request
+2. **Build Validation:** ALWAYS run `npm run build` before claiming "done"
+3. **Memory First:** Check .agent/instructions.md for ZERO-ERROR protocol before ANY edit
+4. **Vercel Webhook:** Git push to main → auto-deploy (2-5 min)
+5. **Visual Audit:** After UI changes, use browser to verify all locales + responsive
+
+---
+
+## 📞 **Contact Integration Status**
+
+| Channel | Type | Current | Status |
+|---------|------|---------|--------|
+| WhatsApp | Primary | Direct link + icon | ✅ Live |
+| Phone Call | Secondary | tel: link | ✅ Live |
+| Form (LeadForm) | Backup | Removed Phase 17 | ⏳ Consider re-adding with analytics |
+
+**Next:** Once analytics tracking is added, can A/B test WhatsApp vs Form.
 
 *Note for AI: Use this document to instantly track the most current tasks and priorities.*
