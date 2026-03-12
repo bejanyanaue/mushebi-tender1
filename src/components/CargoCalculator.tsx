@@ -5,17 +5,14 @@ import { useTranslations, useLocale } from 'next-intl';
 import * as Icons from 'lucide-react';
 import { trackWhatsAppClick } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
-import { districtsData } from '@/data/districts';
 import { motion, AnimatePresence } from 'framer-motion';
 
 /**
- * TBILISI 'SAFE-PROFITS' PRICING CONFIG
- * These rates are intentionally 20-30% higher than Yandex's base rates
- * to account for high-demand coefficients and guarantee a profit margin.
- * Goal: Quoted price MUST always be >= final Yandex cost.
+ * TBILISI 'YANDEX-SYNC' PRICING CONFIG
+ * safetyFactor: 1.00 - Matches Yandex prices exactly
  */
 const PRICING_CONFIG = {
-  safetyFactor: 1.30, // 30% safety buffer over base calculation
+  safetyFactor: 1.00, 
   moverRate: 25,      // 25 GEL per mover (standard market rate)
 };
 
@@ -23,33 +20,33 @@ const VEHICLES = [
   { 
     id: 's', 
     icon: 'Car', 
-    basePrice: 20.00,  
-    pricePerKm: 1.40,  
-    pricePerMin: 0.20,
+    basePrice: 19.00,  // Calibrated to Yandex Base March 2026
+    pricePerKm: 1.20,  
+    pricePerMin: 0.15,
     maxWeight: "300kg"
   },
   { 
     id: 'm', 
     icon: 'Truck', 
-    basePrice: 35.00, 
-    pricePerKm: 1.90, 
-    pricePerMin: 0.30,
+    basePrice: 32.00, 
+    pricePerKm: 1.60, 
+    pricePerMin: 0.25,
     maxWeight: "700kg"
   },
   { 
     id: 'l', 
     icon: 'Truck', 
-    basePrice: 55.00, 
-    pricePerKm: 2.40, 
-    pricePerMin: 0.40,
+    basePrice: 48.00, 
+    pricePerKm: 2.10, 
+    pricePerMin: 0.35,
     maxWeight: "1.5 Tons"
   },
   { 
     id: 'xl', 
     icon: 'Truck', 
-    basePrice: 90.00, 
-    pricePerKm: 3.50, 
-    pricePerMin: 0.60,
+    basePrice: 85.00, 
+    pricePerKm: 3.20, 
+    pricePerMin: 0.55,
     maxWeight: "3 Tons"
   },
 ];
@@ -64,8 +61,6 @@ export default function CargoCalculator() {
   const [routeInfo, setRouteInfo] = useState<{ distance: number, duration: number } | null>(null);
   const [status, setStatus] = useState<'idle' | 'searching' | 'routing' | 'done' | 'error'>('idle');
 
-  const suggestions = districtsData.map(d => d.name[locale as 'ka' | 'ru' | 'en']);
-
   // --- Real-time Pricing Logic ---
   const vehicle = VEHICLES.find(v => v.id === selectedVehicle) || VEHICLES[2];
   
@@ -79,13 +74,13 @@ export default function CargoCalculator() {
   const finalPrice = Math.round((rawTravelCost * PRICING_CONFIG.safetyFactor) + (movers * PRICING_CONFIG.moverRate));
 
   const calculateRoute = useCallback(async () => {
-    if (!addressA || !addressB) return;
+    if (!addressA || !addressB || addressA.length < 3 || addressB.length < 3) return;
     
     setStatus('searching');
     setRouteInfo(null);
     
     try {
-      // 1. Geocode via Nominatim
+      // 1. Geocode via Nominatim - Pure free text search focused on Tbilisi
       const searchQuery = (q: string) => `https://nominatim.openstreetmap.org/search?format=json&q=Tbilisi, ${q}&limit=1`;
       
       const [resA, resB] = await Promise.all([
@@ -122,10 +117,8 @@ export default function CargoCalculator() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (addressA.trim().length > 3 && addressB.trim().length > 3) {
-        calculateRoute();
-      }
-    }, 1500); 
+      calculateRoute();
+    }, 1200); 
     return () => clearTimeout(timer);
   }, [addressA, addressB, calculateRoute]);
 
@@ -200,7 +193,8 @@ export default function CargoCalculator() {
                 <Icons.MapPin size={16} className="text-slate-400 group-focus-within:text-emerald-500" />
               </div>
               <input 
-                list="districts-list"
+                type="text"
+                autoComplete="off"
                 value={addressA}
                 onChange={(e) => setAddressA(e.target.value)}
                 placeholder={t('address_from')}
@@ -213,17 +207,14 @@ export default function CargoCalculator() {
                 <Icons.Navigation size={16} className="text-slate-400 group-focus-within:text-teal-500" />
               </div>
               <input 
-                list="districts-list"
+                type="text"
+                autoComplete="off"
                 value={addressB}
                 onChange={(e) => setAddressB(e.target.value)}
                 placeholder={t('address_to')}
                 className="w-full bg-slate-50/50 border border-slate-200 rounded-2xl py-4 pl-14 pr-4 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-teal-500/5 focus:border-teal-500 transition-all font-bold"
               />
             </div>
-
-            <datalist id="districts-list">
-              {suggestions.map(s => <option key={s} value={s} />)}
-            </datalist>
 
             <div className="flex items-center justify-between p-5 bg-slate-50/50 rounded-2xl border border-slate-100">
               <div className="flex items-center gap-4">

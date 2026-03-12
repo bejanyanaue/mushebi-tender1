@@ -167,7 +167,9 @@ export default async function ServicePage({ params }: Props) {
                     {/* Unique service description — critical for indexing */}
                     {service.description && (
                         <p className="text-gray-500 font-medium text-lg leading-relaxed border-l-4 border-emerald-400 pl-5 py-1">
-                            {service.description[locale as 'ka' | 'en' | 'ru']}
+                            {service.description[locale as 'ka' | 'en' | 'ru']
+                                .replace(/{city}|\[city\]/gi, cityName)
+                                .replace(/{service}|\[service\]/gi, serviceName)}
                         </p>
                     )}
 
@@ -261,19 +263,28 @@ export default async function ServicePage({ params }: Props) {
                     <div className="max-w-4xl mx-auto">
                         <h2 className="text-4xl font-black text-gray-900 mb-12 text-center">{t('faq_title')}</h2>
                         <div className="space-y-6">
-                            {service.faq.map((item, i) => (
-                                <details key={i} className="group bg-white border border-gray-100 rounded-[2rem] p-4 shadow-sm hover:shadow-md transition-shadow">
-                                    <summary className="flex cursor-pointer items-center justify-between p-4 font-black text-xl text-gray-900 list-none">
-                                        {item.question[locale as 'ka' | 'ru' | 'en']}
-                                        <span className="w-10 h-10 bg-gray-50 text-emerald-600 rounded-xl flex items-center justify-center group-open:rotate-180 transition-transform shadow-inner">
-                                            <Icons.ChevronDown size={20} />
-                                        </span>
-                                    </summary>
-                                    <div className="px-5 pb-6 pt-2 text-gray-500 font-medium leading-relaxed text-lg">
-                                        {item.answer[locale as 'ka' | 'ru' | 'en']}
-                                    </div>
-                                </details>
-                            ))}
+                            {service.faq.map((item, i) => {
+                                const question = item.question[locale as 'ka' | 'ru' | 'en']
+                                    .replace(/{city}|\[city\]/gi, cityName)
+                                    .replace(/{service}|\[service\]/gi, serviceName);
+                                const answer = item.answer[locale as 'ka' | 'ru' | 'en']
+                                    .replace(/{city}|\[city\]/gi, cityName)
+                                    .replace(/{service}|\[service\]/gi, serviceName);
+                                
+                                return (
+                                    <details key={i} className="group bg-white border border-gray-100 rounded-[2rem] p-4 shadow-sm hover:shadow-md transition-shadow">
+                                        <summary className="flex cursor-pointer items-center justify-between p-4 font-black text-xl text-gray-900 list-none">
+                                            {question}
+                                            <span className="w-10 h-10 bg-gray-50 text-emerald-600 rounded-xl flex items-center justify-center group-open:rotate-180 transition-transform shadow-inner">
+                                                <Icons.ChevronDown size={20} />
+                                            </span>
+                                        </summary>
+                                        <div className="px-5 pb-6 pt-2 text-gray-500 font-medium leading-relaxed text-lg">
+                                            {answer}
+                                        </div>
+                                    </details>
+                                );
+                            })}
                         </div>
                     </div>
                 )}

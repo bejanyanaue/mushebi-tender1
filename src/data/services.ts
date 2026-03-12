@@ -90,14 +90,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ moving-service ჩვენთან?",
-                            "ru": "Почему стоит выбрать moving-service у нас?",
-                            "en": "Why choose our moving-service service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -177,14 +189,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ office-moving ჩვენთან?",
-                            "ru": "Почему стоит выбрать office-moving у нас?",
-                            "en": "Why choose our office-moving service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -263,14 +287,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ daily-workers ჩვენთან?",
-                            "ru": "Почему стоит выбрать daily-workers у нас?",
-                            "en": "Why choose our daily-workers service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -348,14 +384,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ piano-moving ჩვენთან?",
-                            "ru": "Почему стоит выбрать piano-moving у нас?",
-                            "en": "Why choose our piano-moving service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -435,14 +483,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ cargo-taxi ჩვენთან?",
-                            "ru": "Почему стоит выбрать cargo-taxi у нас?",
-                            "en": "Why choose our cargo-taxi service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -521,14 +581,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ fridge-carry ჩვენთან?",
-                            "ru": "Почему стоит выбрать fridge-carry у нас?",
-                            "en": "Why choose our fridge-carry service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -610,14 +682,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ furniture-assembly ჩვენთან?",
-                            "ru": "Почему стоит выбрать furniture-assembly у нас?",
-                            "en": "Why choose our furniture-assembly service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -690,14 +774,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ garbage-removal ჩვენთან?",
-                            "ru": "Почему стоит выбрать garbage-removal у нас?",
-                            "en": "Why choose our garbage-removal service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -792,6 +888,18 @@ export const servicesData = [
                             "ru": "Любые: цемент, песок, блоки, гипсокартон, кафель и сантехнику.",
                             "en": "Any type: cement, sand, blocks, drywall, tiles, and plumbing fixtures."
                         }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
+                        }
                     }
                 ]
             }
@@ -880,14 +988,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ after-repair-cleaning ჩვენთან?",
-                            "ru": "Почему стоит выбрать after-repair-cleaning у нас?",
-                            "en": "Why choose our after-repair-cleaning service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -964,14 +1084,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ apartment-cleaning ჩვენთან?",
-                            "ru": "Почему стоит выбрать apartment-cleaning у нас?",
-                            "en": "Why choose our apartment-cleaning service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -1043,14 +1175,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ office-cleaning ჩვენთან?",
-                            "ru": "Почему стоит выбрать office-cleaning у нас?",
-                            "en": "Why choose our office-cleaning service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -1122,14 +1266,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ dry-cleaning ჩვენთან?",
-                            "ru": "Почему стоит выбрать dry-cleaning у нас?",
-                            "en": "Why choose our dry-cleaning service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -1213,14 +1369,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ plumber ჩვენთან?",
-                            "ru": "Почему стоит выбрать plumber у нас?",
-                            "en": "Why choose our plumber service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -1293,14 +1461,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ electrician ჩვენთან?",
-                            "ru": "Почему стоит выбрать electrician у нас?",
-                            "en": "Why choose our electrician service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]
@@ -1371,14 +1551,26 @@ export const servicesData = [
                     },
                     {
                         "question": {
-                            "ka": "რატომ უნდა ავირჩიოთ air-conditioner ჩვენთან?",
-                            "ru": "Почему стоит выбрать air-conditioner у нас?",
-                            "en": "Why choose our air-conditioner service?"
+                            "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
+                            "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
+                            "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-                            "ru": "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-                            "en": "We offer the highest quality, fast service, and the most competitive prices on the market."
+                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
+                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
+                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
+                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
+                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
+                        },
+                        "answer": {
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
                         }
                     }
                 ]

@@ -14,18 +14,16 @@ function updateServicesDataFile(newServicesData: any) {
 // Function to simulate generating LSI Content / FAQ
 function generateLSIContent(serviceSlug: string) {
     console.log(`🧠 AI Агент генерирует новый LSI-контент для услуги: ${serviceSlug}...`);
-    // В реальном агенте здесь мог бы быть вызов OpenAI API или Gemini API.
-    // Сейчас мы генерируем шаблонный, но уникальный FAQ.
     return {
         question: {
-            ka: `რატომ უნდა ავირჩიოთ ${serviceSlug} ჩვენთან?`,
-            ru: `Почему стоит выбрать ${serviceSlug} у нас?`,
-            en: `Why choose our ${serviceSlug} service?`
+            ka: `რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?`,
+            ru: `Какие преимущества дает {service} в {city} с Mushebi.ge?`,
+            en: `What are the benefits of {service} in {city} with Mushebi.ge?`
         },
         answer: {
-            ka: "ჩვენ გთავაზობთ საუკეთესო ხარისხს, სწრაფ მომსახურებას და კონკურენტულ ფასებს ბაზარზე.",
-            ru: "Мы предлагаем высочайшее качество, быстрое обслуживание и самые конкурентные цены на рынке.",
-            en: "We offer the highest quality, fast service, and the most competitive prices on the market."
+            ka: "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
+            ru: "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
+            en: "Our team in {city} ensures maximum precision and the best service for {service}."
         }
     };
 }
@@ -152,5 +150,6 @@ async function main() {
             console.log('\n✅ CA Loop завершен. Все проверенные URL в порядке или уже расширены.');
         }
     }
+}
 
-    main().catch(console.error);
+main().catch(console.error);
