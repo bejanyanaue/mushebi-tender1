@@ -22,8 +22,13 @@ export default function FloatingActions() {
         window.location.href = 'tel:+995599994875';
     };
 
+    // Detect service pages (pattern: /transport/moving-service/tbilisi = 3+ segments)
+    // On these pages, StickyCTA already shows WhatsApp + Call on mobile
+    const segments = pathname.split('/').filter(Boolean);
+    const isServicePage = segments.length >= 3;
+
     return (
-        <div className="fixed right-4 bottom-24 md:bottom-8 z-40 flex flex-col gap-3">
+        <div className={`fixed right-4 bottom-24 md:bottom-8 z-40 flex flex-col gap-3 ${isServicePage ? 'hidden md:flex' : ''}`}>
             {/* WhatsApp Button */}
             <button
                 onClick={handleWhatsApp}
