@@ -20,31 +20,41 @@ const nextConfig = {
                 destination: '/ka',
                 permanent: true,
             },
-            // Legacy /en/ services mapping
+            // Legacy /services/ mapping to new categories
             {
-                source: '/en/services/post-renovation-cleaning',
-                destination: '/en/cleaning/after-repair-cleaning/tbilisi',
+                source: '/:locale/services/post-renovation-cleaning',
+                destination: '/:locale/cleaning/after-repair-cleaning/tbilisi',
                 permanent: true,
             },
             {
-                source: '/en/services/hourly-movers',
-                destination: '/en/transport/daily-workers/tbilisi',
+                source: '/:locale/services/hourly-movers',
+                destination: '/:locale/transport/daily-workers/tbilisi',
                 permanent: true,
             },
             {
-                source: '/en/services/garbage-removal',
-                destination: '/en/transport/garbage-removal/tbilisi',
-                permanent: true,
-            },
-            // Catch-all legacy services and districts
-            {
-                source: '/en/services/:path*',
-                destination: '/en',
+                source: '/:locale/services/garbage-removal',
+                destination: '/:locale/transport/garbage-removal/tbilisi',
                 permanent: true,
             },
             {
-                source: '/en/districts/:path*',
-                destination: '/en',
+                source: '/:locale/services/moving',
+                destination: '/:locale/transport/moving-service/tbilisi',
+                permanent: true,
+            },
+            {
+                source: '/:locale/services/plumber',
+                destination: '/:locale/repair/plumber/tbilisi',
+                permanent: true,
+            },
+            // Catch-all redirects for any other old paths to avoid 404s
+            {
+                source: '/:locale/services/:path*',
+                destination: '/:locale',
+                permanent: true,
+            },
+            {
+                source: '/:locale/districts/:path*',
+                destination: '/:locale',
                 permanent: true,
             },
         ];
