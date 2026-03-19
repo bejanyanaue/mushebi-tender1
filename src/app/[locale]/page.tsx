@@ -53,15 +53,15 @@ const getCategoryColor = (slug: string) => {
 export async function generateMetadata({ params: { locale } }: { params: { locale: string } }) {
     const meta: Record<string, { title: string; description: string }> = {
         ka: {
-            title: 'მუშები, ხელოსნები და გადაზიდვა თბილისში',
+            title: 'მუშები, ხელოსნები და გადაზიდვა თბილისში | 24/7 | Mushebi.ge',
             description: 'სწრაფი და საიმედო სერვისი თბილისში: მუშები, სანტექნიკი, ელექტრიკოსი, გადაბარგება. გამოძახება 45 წუთში.',
         },
         ru: {
-            title: 'Грузчики, мастера и переезды в Тбилиси',
-            description: 'Надежный сервис услуг в Тбилиси: грузчики, сантехники, электрики, клининг и переезды. Подача за 45 минут.',
+            title: 'Грузчики в Тбилиси | Проверенные мастера 24/7 | Mushebi.ge',
+            description: 'Надежный сервис услуг в Тбилиიси: грузчики, сантехники, электрики, клининг и переезды. Подача за 45 минут.',
         },
         en: {
-            title: 'Movers, Handymen & Cleaning in Tbilisi',
+            title: 'Movers & Handymen in Tbilisi | Fast Arrival 24/7 | Mushebi.ge',
             description: 'English-speaking service in Tbilisi: movers, plumbers, electricians, and cleaning. Arrival in 45 minutes.',
         },
     };

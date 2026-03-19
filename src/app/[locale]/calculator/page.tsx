@@ -14,6 +14,15 @@ export async function generateMetadata({ params }: Props) {
     return {
         title: `${t('title')} - Mushebi.ge`,
         description: t('subtitle'),
+        alternates: {
+            canonical: `https://mushebi.ge/${locale}/calculator`,
+            languages: {
+                ka: 'https://mushebi.ge/ka/calculator',
+                ru: 'https://mushebi.ge/ru/calculator',
+                en: 'https://mushebi.ge/en/calculator',
+                'x-default': 'https://mushebi.ge/ka/calculator',
+            },
+        },
     };
 }
 
