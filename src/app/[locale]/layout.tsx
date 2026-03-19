@@ -14,22 +14,7 @@ const notoSansGeorgian = Noto_Sans_Georgian({ subsets: ['georgian'], display: 's
 export const metadata = {
     metadataBase: new URL('https://mushebi.ge'),
     title: {
-        default: 'Mushebi.ge - Professional Services in Georgia',
-        template: '%s | Mushebi.ge'
-    },
-    description: 'Find trusted masters for cleaning, repair, and transport in Tbilisi and other cities.',
-    openGraph: {
-        title: 'Mushebi.ge - Professional Services',
-        description: 'Cleaning, Repair, Transport. Fixed Prices & Quality Guarantee.',
-        url: 'https://mushebi.ge',
-        siteName: 'Mushebi.ge',
-        locale: 'ka_GE',
-        type: 'website',
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Mushebi.ge',
-        description: 'Professional Services in Georgia',
+        template: '%s | Mushebi.ge',
     },
     robots: {
         index: true,

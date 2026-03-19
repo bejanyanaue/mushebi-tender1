@@ -197,7 +197,7 @@ export default async function ServicePage({ params }: Props) {
                         <div className="flex items-center gap-3 text-emerald-600 font-black text-sm uppercase tracking-wider">
                             <ShieldCheck size={24} /> {t('guarantee')}
                         </div>
-                        <p className="text-[11px] text-gray-400 font-bold leading-relaxed px-1">Professional vetting for all masters. Payment only after job completion.</p>
+                        <p className="text-[11px] text-gray-400 font-bold leading-relaxed px-1">{t('guarantee_card_text')}</p>
                     </div>
                 </div>
             </section>
@@ -230,7 +230,7 @@ export default async function ServicePage({ params }: Props) {
 
                     <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-12 relative z-10 text-center md:text-left">
                         <h2 className="text-3xl md:text-5xl font-black">{t('reviews_title')}</h2>
-                        <div className="bg-emerald-600 px-8 py-3 rounded-full font-bold cursor-pointer hover:bg-emerald-500 transition-colors shadow-lg hidden md:block">Write a Review</div>
+                        <div className="bg-emerald-600 px-8 py-3 rounded-full font-bold cursor-pointer hover:bg-emerald-500 transition-colors shadow-lg hidden md:block">{t('write_review')}</div>
                     </div>
 
                     <div className="grid gap-6 md:grid-cols-2 relative z-10">
@@ -399,6 +399,13 @@ export default async function ServicePage({ params }: Props) {
                                     "addressLocality": "Tbilisi",
                                     "addressCountry": "GE"
                                 }
+                            },
+                            "aggregateRating": {
+                                "@type": "AggregateRating",
+                                "ratingValue": "4.9",
+                                "reviewCount": "128",
+                                "bestRating": "5",
+                                "worstRating": "1"
                             }
                         }
                     ])

@@ -9,6 +9,8 @@
         "districts_title": "We Serve All Districts in Tbilisi",
         "districts_desc": "Our team works in Vake, Saburtalo, Gldani, and all other districts. Fast arrival and fixed prices.",
         "best_services_in": "Best Services in {city}",
+        "verified_masters": "Verified Masters",
+        "fast_booking": "Fast Booking",
         "benefit_guarantee_title": "Company Guarantee",
         "benefit_guarantee_desc": "We take full responsibility for the quality of work performed by our staff.",
         "benefit_fast_title": "Fast Arrival",
@@ -31,7 +33,13 @@
         "hours_247": "24/7 Service",
         "hours_daily": "Every Day",
         "benefit_fast": "Fast Arrival",
-        "benefit_free": "Free Consultation"
+        "benefit_free": "Free Consultation",
+        "premium_service": "Premium Service",
+        "copyright": "© 2024 Mushebi.ge. All rights reserved.",
+        "privacy_policy": "Privacy Policy",
+        "terms_of_service": "Terms of Service",
+        "chat_whatsapp": "Chat on WhatsApp",
+        "call_now": "Call Now"
     },
     "ServicePage": {
         "title": "{service} in {city}",
@@ -65,7 +73,9 @@
         "price_guarantee_title": "Fixed Price Guarantee",
         "price_guarantee_desc": "The final price is fixed before work starts. No hidden fees. Payment is made directly to the master after work is completed.",
         "standard_service": "Standard Service",
-        "related_services": "Often ordered together"
+        "related_services": "Often ordered together",
+        "write_review": "Write a Review",
+        "guarantee_card_text": "Professional vetting for all masters. Payment only after job completion."
     },
     "Blog": {
         "title": "Blog & Tips",

@@ -22,7 +22,7 @@ export default function Navbar() {
                     </div>
                     <div className="flex flex-col">
                         <span className="text-xl font-black text-slate-900 leading-none tracking-tight">Mushebi<span className="text-emerald-500">.ge</span></span>
-                        <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase">Premium Service</span>
+                        <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase">{t('premium_service')}</span>
                     </div>
                 </IntlLink>
 

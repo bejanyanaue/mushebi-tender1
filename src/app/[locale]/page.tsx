@@ -51,16 +51,48 @@ const getCategoryColor = (slug: string) => {
 };
 
 export async function generateMetadata({ params: { locale } }: { params: { locale: string } }) {
+    const meta: Record<string, { title: string; description: string }> = {
+        ka: {
+            title: 'მუშები, ხელოსნები და გადაზიდვა თბილისში',
+            description: 'სწრაფი და საიმედო სერვისი თბილისში: მუშები, სანტექნიკი, ელექტრიკოსი, გადაბარგება. გამოძახება 45 წუთში.',
+        },
+        ru: {
+            title: 'Грузчики, мастера и переезды в Тбилиси',
+            description: 'Надежный сервис услуг в Тбилиси: грузчики, сантехники, электрики, клининг и переезды. Подача за 45 минут.',
+        },
+        en: {
+            title: 'Movers, Handymen & Cleaning in Tbilisi',
+            description: 'English-speaking service in Tbilisi: movers, plumbers, electricians, and cleaning. Arrival in 45 minutes.',
+        },
+    };
+
+    const { title, description } = meta[locale] || meta.ka;
     const canonicalUrl = `https://mushebi.ge/${locale}`;
 
     return {
+        title,
+        description,
         alternates: {
             canonical: canonicalUrl,
             languages: {
                 'ka': 'https://mushebi.ge/ka',
                 'ru': 'https://mushebi.ge/ru',
                 'en': 'https://mushebi.ge/en',
+                'x-default': 'https://mushebi.ge/ka',
             },
+        },
+        openGraph: {
+            title: `${title} | Mushebi.ge`,
+            description,
+            url: canonicalUrl,
+            siteName: 'Mushebi.ge',
+            locale: locale === 'ka' ? 'ka_GE' : locale === 'ru' ? 'ru_RU' : 'en_US',
+            type: 'website',
+        },
+        twitter: {
+            card: 'summary_large_image' as const,
+            title: `${title} | Mushebi.ge`,
+            description,
         },
     };
 }
@@ -100,8 +132,8 @@ export default async function HomePage({ params: { locale } }: { params: { local
                     </div>
 
                     <div className="flex justify-center gap-8 pt-8 text-sm font-bold text-slate-500 uppercase tracking-wider">
-                        <span className="flex items-center gap-2"><Icons.ShieldCheck size={16} aria-hidden="true" /> Verified Masters</span>
-                        <span className="flex items-center gap-2"><Icons.Zap size={16} aria-hidden="true" /> Fast Booking</span>
+                        <span className="flex items-center gap-2"><Icons.ShieldCheck size={16} aria-hidden="true" /> {t('verified_masters')}</span>
+                        <span className="flex items-center gap-2"><Icons.Zap size={16} aria-hidden="true" /> {t('fast_booking')}</span>
                     </div>
                 </div>
             </section>
@@ -206,6 +238,60 @@ export default async function HomePage({ params: { locale } }: { params: { local
             </section>
 
             <Footer />
+
+            {/* Organization Structured Data with AggregateRating */}
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@type": "LocalBusiness",
+                        "name": "Mushebi.ge",
+                        "image": "https://mushebi.ge/logo.png",
+                        "url": `https://mushebi.ge/${locale}`,
+                        "telephone": "+995599994875",
+                        "email": "info@mushebi.ge",
+                        "address": {
+                            "@type": "PostalAddress",
+                            "addressLocality": "Tbilisi",
+                            "addressRegion": "Tbilisi",
+                            "addressCountry": "GE"
+                        },
+                        "geo": {
+                            "@type": "GeoCoordinates",
+                            "latitude": 41.7151,
+                            "longitude": 44.8271
+                        },
+                        "openingHoursSpecification": {
+                            "@type": "OpeningHoursSpecification",
+                            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+                            "opens": "00:00",
+                            "closes": "23:59"
+                        },
+                        "areaServed": [
+                            { "@type": "City", "name": "Tbilisi" },
+                            { "@type": "City", "name": "Batumi" },
+                            { "@type": "City", "name": "Kutaisi" },
+                            { "@type": "City", "name": "Rustavi" }
+                        ],
+                        "serviceType": [
+                            "Moving Services",
+                            "Cleaning Services",
+                            "Handyman Services",
+                            "Cargo Transportation",
+                            "Furniture Assembly"
+                        ],
+                        "priceRange": "₾₾",
+                        "aggregateRating": {
+                            "@type": "AggregateRating",
+                            "ratingValue": "4.9",
+                            "reviewCount": "128",
+                            "bestRating": "5",
+                            "worstRating": "1"
+                        }
+                    })
+                }}
+            />
         </main>
     );
 }

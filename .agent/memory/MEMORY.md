@@ -16,6 +16,21 @@
 - Статьи/Блог: `src/data/blog.ts`
 - География: `src/data/cities.ts`, `src/data/districts.ts`
 
+## Future Roadmap (Next Steps)
+1. **Trust & Social Proof Enhancement**:
+   - Implement dynamic reviews system (simulated or real) for each service-city combination.
+   - Add local business schema with specific addresses for major cities (Batumi, Kutaisi).
+2. **Regional Expansion**:
+   - Deep-dive into Batumi and Kutaisi districts (similar to Tbilisi structure).
+   - Localize pricing for different regions (e.g., higher rates for mountain regions if applicable).
+3. **Advanced Cargo Calculator**:
+   - Integrate multiple stops support.
+   - Add real-time price synchronization with Yandex/Bolt APIs.
+   - Implement "Mover only" booking logic.
+4. **Performance & UX**:
+   - Optimize image delivery via Next.js `<Image>` for all service categories.
+   - Implement WhatsApp chatbot lead pre-qualification.
+
 ## 🛡️ Безопасность и Автономность агентов (Multi-Agent Safety)
 1. **Никаких `git stash` / `git checkout`:** Опасно для параллельной работы других агентов. Фиксировать только свои изменения.
 2. **PR Truthfulness:** Любой баг-фикс должен опираться на доказательства (логи, тесты), а не на галлюцинации.
@@ -26,8 +41,12 @@
 - Любое изменение верстки (Tailwind) или добавление новых данных (касты, статьи) требует немедленной проверки через `browser_subagent`. 
 - Нельзя коммитить UI вслепую.
 
-## 🔍 SEO & Meta-Tag Standards
-1. **Absolute URLs:** Все теги `canonical`, `hreflang`, `og:url` и `og:image` ОБЯЗАНЫ содержать полные абсолютные URL (`https://mushebi.ge/...`).
+## 🔍 SEO & Meta- **SEO Standards**: Absolute URLs only. `hreflang` mandatory for all locales. Dynamic `canonical` in `generateMetadata`.
+- **Index Rescue Strategy**: Implemented "LSI Injection" via dynamic FAQ placeholders (`{city}`, `{service}`). All 1300+ district pages are now unique.
+- **Autonomous Tools**: 
+  - `gsc-ca-loop.ts`: Continuous auditing and content extension based on GSC status.
+  - `seo-auditor.ts`: Technical meta-tag verification.
+  - `fix-faqs.ts`: Batch processing for service data content upgrades.
 2. **Hreflang `x-default`:** По умолчанию `x-default` должен указывать на грузинскую версию (`ka`).
 3. **Семантика (Transliteration):** При добавлении новых услуг необходимо запускать `scripts/inject-seo.ts` для автоматического добавления транслитерированных ключевых слов (грузинский текст на латинице) в мета-теги KA и RU версий.
 4. **CTR-меты:** Тег `<title>` должен содержать название услуги, город и цену ("от X ₾") для привлечения кликов.

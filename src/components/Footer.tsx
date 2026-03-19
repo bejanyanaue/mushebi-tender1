@@ -92,10 +92,10 @@ export default function Footer() {
                 </div>
 
                 <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm font-medium text-slate-500">
-                    <div>© 2024 Mushebi.ge. All rights reserved.</div>
+                    <div>{t('copyright')}</div>
                     <div className="flex gap-6">
-                        <a href="#" className="hover:text-white transition">Privacy Policy</a>
-                        <a href="#" className="hover:text-white transition">Terms of Service</a>
+                        <a href="#" className="hover:text-white transition">{t('privacy_policy')}</a>
+                        <a href="#" className="hover:text-white transition">{t('terms_of_service')}</a>
                     </div>
                 </div>
             </div>
