@@ -26,66 +26,65 @@ export const servicesData = [
                     "high": 800
                 },
                 "description": {
-                    "ka": "ჩვენ ვასრულებთ ბინის გადაბარგებას სწრაფად და ფიქსირებული ფასით. გამოცდილი მუშები — ავეჯის შეფუთვა, დაშლა-აწყობა, ბინიდან ბინამდე სრული სერვისი.",
-                    "ru": "Квартирный переезд с опытными грузчиками. Фиксированная цена, аккуратная упаковка, сборка и разборка мебели. Русскоязычные специалисты.",
-                    "en": "Professional apartment moving service. Fixed price, experienced movers, furniture wrapping, full disassembly and reassembly included."
+                    "ka": "გადაბარგება ყოველთვის სტრესია — ავეჯი უნდა დაიშალოს, ნივთები შეიფუთოს, ყველაფერი ჩამოიტანოს სართულებიდან და უსაფრთხოდ მიაღწიოს ახალ მისამართზე. მარტო რომ აკეთებთ, ეს რამდენიმე დღე მიდის. ჩვენთან კი ყველაფერი სხვაგვარადაა — გამოცდილი მუშების ბრიგადა თავად დაშლის ავეჯს, შეფუთავს ნივთებს, ფრთხილად ჩამოიტანს მანქანამდე და ახალ ბინაში ყველაფერს თავიდან ააწყობს. ფასი ფიქსირებულია — 100₾-დან, არანაირი დამატებითი გადასახადი.",
+                    "ru": "Переезд всегда означает хаос, нервы и страх, что что-нибудь разобьют. Мы берём всё на себя: опытная бригада приедет за 45 минут, сама разберёт мебель, упакует вещи в защитные материалы, спустит с любого этажа, перевезёт и соберёт заново на новом месте. Цена фиксированная — от 100₾ за весь переезд, без скрытых наценок.",
+                    "en": "Moving apartments in Tbilisi can be overwhelming, especially when you do not speak Georgian. Our English-speaking crew arrives in 45 minutes with tools, packing materials and the right-size vehicle. They disassemble your furniture, wrap everything in protective film, carry it down from any floor, drive it to your new address and reassemble it exactly where you want it. Fixed price from 100 GEL — no hidden fees."
                 },
                 "seoKeywords": {
                     "ka": [
-                        "ავეჯის გადატანა",
-                        "მუშები",
-                        "იაფად",
-                        "სწრაფად",
-                        "შეფუთვა",
-                        "avejis gadatana",
-                        "musha dgiurad",
-                        "avejis gadazidva",
-                        "ავეჯის მიწოდება",
-                        "IKEA ტრანსპორტირება"
+                        "ბინის გადაბარგება თბილისი",
+                        "ავეჯის გადატანა თბილისი",
+                        "გადაზიდვის სერვისი",
+                        "მუშები გადასაბარგებლად"
                     ],
                     "ru": [
-                        "с грузчиками",
-                        "под ключ",
-                        "недорого",
-                        "упаковка мебели",
-                        "срочно",
-                        "avejis gadatana",
-                        "musha dgiurad",
-                        "avejis gadazidva",
-                        "доставка из ИКЕА",
-                        "перевозка мебели из магазинов"
+                        "квартирный переезд Тбилиси",
+                        "переезд с грузчиками Тбилиси",
+                        "перевозка мебели Тбилиси",
+                        "грузчики для переезда"
                     ],
                     "en": [
-                        "with movers",
-                        "packing included",
-                        "cheap",
-                        "same day",
-                        "furniture moving"
+                        "apartment moving Tbilisi",
+                        "moving service Tbilisi English",
+                        "furniture movers Tbilisi",
+                        "English-speaking movers Georgia"
                     ]
                 },
                 "faq": [
                     {
                         "question": {
-                            "ka": "შედის თუ არა ფასში ავეჯის დაშლა-აწყობა?",
+                            "ka": "შედის თუ არა ფასში ავეჯის დაშლა და აწყობა?",
                             "ru": "Входит ли в цену разборка и сборка мебели?",
-                            "en": "Does the price include furniture disassembly and assembly?"
+                            "en": "Does the price include furniture disassembly and reassembly?"
                         },
                         "answer": {
-                            "ka": "დიახ, ჩვენი მუშები უზრუნველყოფენ ავეჯის სრულ დაშლა-აწყობას დამატებითი გადასახადის გარეშე.",
-                            "ru": "Да, наши грузчики полностью разбирают и собирают мебель без дополнительных доплат.",
-                            "en": "Yes, our movers fully disassemble and reassemble furniture at no extra cost."
+                            "ka": "დიახ — ჩვენი მუშები თავად დაშლიან ავეჯს ძველ ბინაში და თავიდან ააწყობენ ახალ მისამართზე, დამატებითი გადასახადის გარეშე.",
+                            "ru": "Да — наши грузчики полностью разбирают мебель в старой квартире и собирают на новом месте без каких-либо доплат.",
+                            "en": "Yes — our movers fully disassemble furniture at your old place and reassemble it at the new address at no extra cost."
                         }
                     },
                     {
                         "question": {
-                            "ka": "როგორ ხდება ნივთების შეფუთვა?",
-                            "ru": "Как происходит упаковка вещей?",
-                            "en": "How are items packed?"
+                            "ka": "როგორ ხდება მსხვრევადი ნივთების შეფუთვა?",
+                            "ru": "Как вы упаковываете хрупкие вещи?",
+                            "en": "How do you pack fragile items?"
                         },
                         "answer": {
-                            "ka": "ვიყენებთ ბუშტუკებიან შესაფუთს, მუყაოს ყუთებს და დამცავ ფირებს მაქსიმალური უსაფრთხოებისთვის.",
-                            "ru": "Мы используем пузырчатую пленку, картонные коробки и стрейч-пленку для максимальной защиты мебели и техники.",
-                            "en": "We use bubble wrap, cardboard boxes, and stretch film for maximum protection of furniture and appliances."
+                            "ka": "ვიყენებთ ბუშტუკებიან შესაფუთს, მუყაოს ყუთებს და დამცავ ფირებს. ჭურჭელი, სარკეები და ტექნიკა ცალ-ცალკე იფუთება მაქსიმალური დაცვისთვის.",
+                            "ru": "Мы используем пузырчатую плёнку, картонные коробки и стрейч-плёнку. Посуда, зеркала и техника упаковываются отдельно для максимальной защиты.",
+                            "en": "We use bubble wrap, cardboard boxes and stretch film. Dishes, mirrors and electronics are each wrapped individually for maximum protection."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რა ხდება თუ ლიფტი არ მუშაობს ან საერთოდ არ არის?",
+                            "ru": "Что если в доме нет лифта или он не работает?",
+                            "en": "What if there is no elevator or it is out of service?"
+                        },
+                        "answer": {
+                            "ka": "ეს პრობლემა არ არის — ჩვენი მუშები ავიტანთ და ჩამოიტანენ ნივთებს ნებისმიერი სართულიდან კიბეებით, დამატებითი გადასახადის გარეშე.",
+                            "ru": "Не проблема — наши грузчики поднимут и спустят вещи по лестнице с любого этажа без доплаты. Это уже включено в стоимость.",
+                            "en": "Not a problem — our movers carry everything up and down the stairs from any floor at no additional charge. It is already included in the price."
                         }
                     },
                     {
@@ -95,21 +94,9 @@ export const servicesData = [
                             "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
-                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
-                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
-                        }
-                    },
-                    {
-                        "question": {
-                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
-                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
-                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
-                        },
-                        "answer": {
-                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
-                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
-                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს სწრაფ მისვლას, ფიქსირებულ ფასებს და სრულ სერვისს — ძველი ბინიდან ახალ ბინამდე, ყველაფერს ჩვენ ვაკეთებთ.",
+                            "ru": "Наша команда в {city} гарантирует быстрый выезд, фиксированную цену и полный цикл переезда — от старой квартиры до расставленной мебели в новой.",
+                            "en": "Our team in {city} guarantees fast arrival, a fixed upfront price, and a complete door-to-door service — from your old apartment to fully assembled furniture in the new one."
                         }
                     }
                 ]
@@ -220,44 +207,36 @@ export const servicesData = [
                 ],
                 "name": {
                     "ka": "მუშები და მტვირთავები",
-                    "en": "Movers (Daily)",
-                    "ru": "Грузчики (Часовая)"
+                    "en": "Movers and Laborers",
+                    "ru": "Грузчики и разнорабочие"
                 },
                 "price_range": {
                     "low": 20,
                     "high": 50
                 },
                 "description": {
-                    "ka": "პროფესიონალი მუშები და მტვირთავები თბილისში 20₾-დან. გამოძახება 30-45 წუთში. ნებისმიერი ფიზიკური სამუშაო, ავეჯის გადატანა, სამშენებლო მასალების ატანა.",
-                    "ru": "Грузчики на час или день в Тбилиси. Цена от 20₾. Срочный выезд за 30-45 минут. Помощь с переездом, вывоз мусора, подъем стройматериалов.",
-                    "en": "Professional movers and laborers in Tbilisi from 20 GEL. 45-min urgent arrival. Any physical task, furniture moving, or construction material lifting."
+                    "ka": "სამშენებლო მასალა მეხუთე სართულზე უნდა ატანო, ფურგონი უნდა დაიტვირთოს, პიანინო უნდა ჩამოიტანო ან ძველი ავეჯი გადასატანია — მაგრამ მარტო ვერ გაუმკლავდები. ძლიერი, საიმედო და ფხიზელი ბიჭები ჩამოვლენ 45 წუთში ნებისმიერ უბანში. ფასი იწყება 20₾-დან ერთ მუშაზე საათში. მოგვწერეთ რა სამუშაოა — წუთებში გეტყვით ზუსტ ფასს.",
+                    "ru": "Нужно поднять стройматериалы на пятый этаж без лифта, разгрузить фуру, перенести пианино или вытащить старый шкаф — крепкие, трезвые и проверенные ребята приедут за 45 минут в любой район Тбилиси. Цена от 20₾ в час за грузчика. Напишите задачу — назовём точную стоимость за пару минут.",
+                    "en": "Need construction materials carried up five floors with no elevator, a truck unloaded, a piano moved or heavy furniture hauled out? Strong, reliable English-speaking guys arrive in 45 minutes to any Tbilisi district. From 20 GEL per hour per person. Message us your task — we quote an exact price in minutes."
                 },
                 "seoKeywords": {
                     "ka": [
-                        "საათობრივად",
-                        "მტვირთავები",
-                        "ფიზიკური სამუშაო",
-                        "გამოძახებით",
-                        "შავი მუშა",
-                        "დამხმარე მუშა",
-                        "musha dgiurad",
-                        "mushagvesachiroeba",
-                        "damxmare musha"
+                        "მუშების გამოძახება თბილისი",
+                        "მტვირთავები თბილისი",
+                        "მუშები საათობრივად",
+                        "მუშა გამოძახებით თბილისი"
                     ],
                     "ru": [
-                        "на час",
-                        "разнорабочие",
-                        "подъем стройматериалов",
-                        "срочный выезд",
-                        "musha dgiurad",
-                        "mushagvesachiroeba",
-                        "damxmare musha"
+                        "грузчики Тбилиси",
+                        "грузчики на час Тбилиси",
+                        "разнорабочие Тбилиси",
+                        "услуги грузчиков Тбилиси"
                     ],
                     "en": [
-                        "hourly rate",
-                        "laborers",
-                        "heavy lifting",
-                        "short notice"
+                        "movers Tbilisi hourly",
+                        "laborers Tbilisi English-speaking",
+                        "heavy lifting Tbilisi",
+                        "hire movers Tbilisi"
                     ]
                 },
                 "faq": [
@@ -268,21 +247,33 @@ export const servicesData = [
                             "en": "What is the minimum booking time?"
                         },
                         "answer": {
-                            "ka": "მინიმალური გამოძახება არის 2 საათი ერთ მუშაზე.",
-                            "ru": "Минимальный заказ составляет 2 часа на одного грузчика.",
-                            "en": "The minimum booking time is 2 hours per mover."
+                            "ka": "მინიმალური გამოძახება არის 2 საათი ერთ მუშაზე. ტარიფი შეთანხმდება წინასწარ — ადგილზე ფასი არ იცვლება.",
+                            "ru": "Минимальный заказ составляет 2 часа на одного грузчика. Тариф согласуется заранее — на месте цена не меняется.",
+                            "en": "The minimum booking is 2 hours per person. The rate is agreed upfront — no changes on site."
                         }
                     },
                     {
                         "question": {
-                            "ka": "იწევენ თუ არა მძიმე ტვირთს სართულებზე?",
-                            "ru": "Поднимают ли грузчики тяжелые грузы по этажам?",
-                            "en": "Do movers carry heavy loads up the stairs?"
+                            "ka": "აიტანენ თუ არა მძიმე ტვირთს სართულებზე ლიფტის გარეშე?",
+                            "ru": "Поднимают ли грузчики тяжёлые грузы пешком на этаж?",
+                            "en": "Do your movers carry heavy loads up the stairs without an elevator?"
                         },
                         "answer": {
-                            "ka": "დიახ, ჩვენი მუშები აიტანენ სამშენებლო მასალებს და ავეჯს ნებისმიერ სართულზე ლიფტის გარეშეც.",
-                            "ru": "Да, мы поднимаем стройматериалы, пианино и тяжелую мебель на любой этаж даже без лифта.",
-                            "en": "Yes, we carry construction materials, pianos, and heavy furniture to any floor even without an elevator."
+                            "ka": "დიახ — სამშენებლო მასალას, ავეჯს, პიანინოს, სეიფს ხელით ავიტანთ ნებისმიერ სართულზე. ეტაჟობის დამატებითი გადასახადი არ არის — ყველაფერი ტარიფში შედის.",
+                            "ru": "Да — стройматериалы, мебель, пианино, сейфы и станки поднимаем пешком на любой этаж. Доплаты за этажность нет — всё включено в тариф.",
+                            "en": "Yes — construction materials, furniture, pianos, safes, and machinery are carried by hand to any floor. There is no surcharge for stairs — it is all included in the rate."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "როგორ ხდება ფასის განსაზღვრა?",
+                            "ru": "Как рассчитывается стоимость?",
+                            "en": "How is the price calculated?"
+                        },
+                        "answer": {
+                            "ka": "მოგვწერეთ რა სამუშაოა, მისამართი და რამდენი ადამიანი გჭირდებათ — წუთებში გეტყვით ზუსტ ფასს. ტარიფი შეთანხმდება წინასწარ, ადგილზე არ იცვლება.",
+                            "ru": "Напишите нам задачу, адрес и примерное количество людей — назовём точную цену за пару минут. Тариф согласуется заранее, на месте не меняется.",
+                            "en": "Message us with the task, address, and how many people you need — we reply with an exact price in minutes. The rate is confirmed upfront and does not change on site."
                         }
                     },
                     {
@@ -292,21 +283,9 @@ export const servicesData = [
                             "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
-                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
-                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
-                        }
-                    },
-                    {
-                        "question": {
-                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
-                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
-                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
-                        },
-                        "answer": {
-                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
-                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
-                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
+                            "ka": "ჩვენი ბიჭები {city}-ში ჩამოვლენ 45 წუთში — ძლიერი, ფხიზელი და საიმედო. ტარიფი წინასწარ შეთანხმებულია, ადგილზე ფასი არ იცვლება.",
+                            "ru": "Наши ребята в {city} приедут за 45 минут — крепкие, трезвые и проверенные. Тариф согласован заранее, на месте ничего не добавляется.",
+                            "en": "Our team in {city} arrives in 45 minutes — strong, reliable, and English-speaking. The rate is agreed upfront with no additions on site."
                         }
                     }
                 ]
@@ -714,62 +693,73 @@ export const servicesData = [
                 ],
                 "name": {
                     "ka": "სამშენებლო ნაგვის გატანა",
-                    "en": "Construction Waste",
-                    "ru": "Вывоз строймусора"
+                    "en": "Construction Waste Removal",
+                    "ru": "Вывоз строительного мусора"
                 },
                 "price_range": {
                     "low": 80,
                     "high": 250
                 },
                 "description": {
-                    "ka": "სამშენებლო ნარჩენების, ძველი ავეჯის, ნებისმიერი ნაგვის გატანა. სწრაფი მოსვლა, ნებისმიერი მოცულობა, ნაგვის ადგილამდე მიტანა.",
-                    "ru": "Вывоз строительного мусора, старой мебели, любых отходов в Тбилиси. Быстрый выезд, любой объем, до полигона.",
-                    "en": "Construction waste, old furniture and debris removal in Tbilisi. Fast arrival, any volume, full service."
+                    "ka": "რემონტი დასრულდა, მაგრამ ბინა გადავსებულია ნამსხვრევებით, ძველი ავეჯით, ბეტონის ნაშთებითა და ნაგვის ტომრებით. ჩვენი ბრიგადა ჩამოვა 45 წუთში, ჩამოიტანს ნაგავს ნებისმიერი სართულიდან, ჩაატვირთავს მანქანაში და წაიღებს ოფიციალურ პოლიგონზე. ფასი ფიქსირებულია — 80₾-დან.",
+                    "ru": "Ремонт позади, а квартира завалена битой плиткой, обломками штукатурки и мешками с мусором. Бригада приедет за 45 минут, сама упакует всё в мешки, вынесет с любого этажа и увезёт на официальный полигон. Цена фиксированная — от 80₾, никаких доплат.",
+                    "en": "Renovation done but the flat is buried under rubble? Our English-speaking crew arrives in 45 minutes, carries everything down from any floor, loads it themselves and hauls it to an official disposal site. Fixed price from 80 GEL — no hidden fees."
                 },
                 "seoKeywords": {
                     "ka": [
-                        "ძველი ავეჯი",
-                        "ნარჩენები",
-                        "გასუფთავება",
-                        "მუშებით"
+                        "სამშენებლო ნაგვის გატანა თბილისი",
+                        "ნაგვის გატანა სახლიდან",
+                        "ძველი ავეჯის გატანა",
+                        "ნარჩენების გატანა თბილისი"
                     ],
                     "ru": [
-                        "старая мебель",
-                        "утилизация",
-                        "очистка квартиры",
-                        "хлам",
-                        "после ремонта"
+                        "вывоз строительного мусора Тбилиси",
+                        "вывоз мусора после ремонта",
+                        "вывоз старой мебели Тбилиси",
+                        "грузчики вынести мусор"
                     ],
                     "en": [
-                        "old furniture",
-                        "junk removal",
-                        "clearing out",
-                        "landfill"
+                        "construction waste removal Tbilisi",
+                        "junk removal Tbilisi",
+                        "debris removal service Georgia",
+                        "English-speaking movers Tbilisi"
                     ]
                 },
                 "faq": [
                     {
                         "question": {
-                            "ka": "გამოგაქვთ თუ არა ნაგავი ბინიდან?",
-                            "ru": "Выносят ли грузчики мусор из квартиры?",
-                            "en": "Do movers take the trash out from the apartment?"
+                            "ka": "გამოგაქვთ თუ არა ნაგავი ბინიდან დამოუკიდებლად?",
+                            "ru": "Сами ли грузчики выносят мусор из квартиры?",
+                            "en": "Does your team carry the waste out from the apartment themselves?"
                         },
                         "answer": {
-                            "ka": "დიახ, ჩვენი მუშები თავად ჩამოიტანენ ნაგავს ნებისმიერი სართულიდან.",
-                            "ru": "Да, грузчики сами соберут в мешки и спустят весь строительный мусор.",
-                            "en": "Yes, our movers will collect in bags and carry down all construction debris."
+                            "ka": "დიახ — ჩვენ ყველაფერს თავად ვალაგებთ ტომრებში და ვჩამოგვაქვს ნებისმიერი სართულიდან. თქვენ არაფრის გაკეთება არ გჭირდებათ.",
+                            "ru": "Да — мы сами упакуем всё в мешки и спустим с любого этажа. Вам вообще ничего не нужно делать.",
+                            "en": "Yes — we bag everything ourselves and carry it down from any floor. You do not need to lift a finger."
                         }
                     },
                     {
                         "question": {
-                            "ka": "სად მიგაქვთ სამშენებლო ნაგავი?",
-                            "ru": "Куда вы отвозите строительный мусор?",
-                            "en": "Where do you dispose of the waste?"
+                            "ka": "სად მიგაქვთ სამშენებლო ნაგავი — ოფიციალურ პოლიგონზე?",
+                            "ru": "Куда вывозится мусор — на официальный полигон?",
+                            "en": "Where does the waste go — to an official dumping site?"
                         },
                         "answer": {
-                            "ka": "ნაგავი მიგვაქვს სპეციალურ სანაგვე პოლიგონზე.",
-                            "ru": "Мы вывозим мусор на официальный муниципальный полигон утилизации.",
-                            "en": "We haul the waste to an official municipal dumping ground."
+                            "ka": "დიახ, ყველა ნარჩენი მიჰყავს მუნიციპალურ სანაგვე პოლიგონზე. ჩვენ ვიცავთ ქალაქის ეკოლოგიურ სტანდარტებს.",
+                            "ru": "Да, весь мусор вывозится на официальный муниципальный полигон в соответствии с городскими экологическими нормами.",
+                            "en": "Yes, all waste is taken to the official municipal disposal site in compliance with city environmental standards."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "გაგაქვთ მხოლოდ სამშენებლო ნარჩენები თუ ძველი ავეჯიც?",
+                            "ru": "Вывозите только строительный мусор или старую мебель тоже?",
+                            "en": "Do you remove only construction debris, or old furniture as well?"
+                        },
+                        "answer": {
+                            "ka": "გავიტანთ ყველაფერს: სამშენებლო ნარჩენებს, ძველ ავეჯს, ოჯახურ ნაგავს და ნებისმიერ სხვა ნივთს.",
+                            "ru": "Мы вывозим всё: строительный мусор, старую мебель, крупногабаритный хлам и бытовые отходы в мешках.",
+                            "en": "We remove everything: construction debris, old furniture, bulky items, and any other waste you need cleared."
                         }
                     },
                     {
@@ -779,21 +769,9 @@ export const servicesData = [
                             "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
-                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
-                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
-                        }
-                    },
-                    {
-                        "question": {
-                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
-                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
-                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
-                        },
-                        "answer": {
-                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
-                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
-                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
+                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს სწრაფ მისვლას, ფიქსირებულ ფასებს და გარანტიას — ნაგავი გავიტანთ ბოლომდე, ნაშთი არ დარჩება.",
+                            "ru": "Наша команда в {city} гарантирует быстрый выезд, фиксированную цену и полный вывоз — без остатка, без доплат и без стресса.",
+                            "en": "Our team in {city} guarantees fast arrival, a fixed upfront price, and a full clean-out — nothing left behind, no surprise costs."
                         }
                     }
                 ]
@@ -923,7 +901,7 @@ export const servicesData = [
                 ],
                 "name": {
                     "ka": "დალაგება რემონტის შემდეგ",
-                    "en": "After Repair Cleaning",
+                    "en": "Post-Renovation Cleaning",
                     "ru": "Уборка после ремонта"
                 },
                 "price_range": {
@@ -931,59 +909,65 @@ export const servicesData = [
                     "high": 400
                 },
                 "description": {
-                    "ka": "პროფესიონალური დასუფთავება რემონტის შემდეგ — მტვერი, ცემენტი, საღებავი, სამშენებლო ნარჩენები. ბინა ან სახლი ბლისკვამდე.",
-                    "ru": "Профессиональная уборка после ремонта: пыль, цемент, краска, строительные отходы. Химические средства, любая площадь.",
-                    "en": "Post-renovation deep cleaning: dust, cement, paint and debris removed. Chemical-grade cleaning products, any size."
+                    "ka": "რემონტი დასრულდა, მაგრამ ბინაში ცხოვრება ჯერ შეუძლებელია — კედლები მტვრიანია, იატაკზე ცემენტის ლაქებია, ფანჯრებზე საღებავის კვალი დარჩა. ჩვენი გუნდი ჩამოვა საკუთარი სამშენებლო მტვერსასრუტებით, სტრემიანკებით და პროფესიონალური ქიმიით — მოვაცილებთ ცემენტს, საღებავს, გრუნტს, წებოს და სკოჩის კვალს. გამოგვიგზავნეთ ფოტო — ფასს ორ წუთში გეტყვით.",
+                    "ru": "Ремонт закончен, а жить в квартире пока невозможно — стены в пыли, на полу пятна цемента, на окнах следы краски и скотча. Мы приезжаем со своими строительными пылесосами, стремянками и профессиональной химией — отмываем краску, цемент, грунтовку, клей и скотч с любых поверхностей. Скиньте фото в WhatsApp — назовём цену за две минуты, никаких накруток на месте.",
+                    "en": "Renovation done but the apartment is far from livable? Our English-speaking team arrives with industrial vacuums, step ladders and professional chemicals. We strip paint, cement, primer, glue and tape residue from every surface. Send us photos on WhatsApp — get a fixed quote in two minutes, nothing added on site."
                 },
                 "seoKeywords": {
                     "ka": [
-                        "გენერალური დალაგება",
-                        "სამშენებლო ნარჩენები",
-                        "მტვრის წმენდა",
-                        "პროფესიონალური",
-                        "remontis shemdeg dasuptaveba",
-                        "generaluri dasuptaveba",
-                        "damlagebeli"
+                        "რემონტის შემდგომი დალაგება თბილისი",
+                        "გენერალური დალაგება თბილისი",
+                        "სამშენებლო მტვრის წმენდა",
+                        "დალაგება რემონტის შემდეგ"
                     ],
                     "ru": [
-                        "генеральная уборка",
-                        "вывоз отходов",
-                        "мойка окон после ремонта",
-                        "химия",
-                        "remontis shemdeg dasuptaveba",
-                        "generaluri dasuptaveba",
-                        "damlagebeli"
+                        "уборка после ремонта Тбилиси",
+                        "генеральная уборка после ремонта",
+                        "клининг после ремонта Тбилиси",
+                        "уборка строительной пыли"
                     ],
                     "en": [
-                        "deep cleaning",
-                        "construction dust",
-                        "window washing",
-                        "chemical cleaning"
+                        "post-construction cleaning Tbilisi",
+                        "after renovation cleaning Tbilisi",
+                        "deep cleaning service Georgia",
+                        "English-speaking cleaners Tbilisi"
                     ]
                 },
                 "faq": [
                     {
                         "question": {
-                            "ka": "შედის თუ არა ფანჯრების წმენდა რემონტის შემდეგ დალაგებაში?",
-                            "ru": "Входит ли мойка окон в уборку после ремонта?",
-                            "en": "Is window cleaning included in the post-repair cleaning?"
+                            "ka": "შედის თუ არა ფანჯრების გაწმენდა მომსახურებაში?",
+                            "ru": "Входит ли мойка окон в услугу?",
+                            "en": "Is window cleaning included in the service?"
                         },
                         "answer": {
-                            "ka": "დიახ, სტანდარტულ პაკეტში შედის ფანჯრებისა და ჩარჩოების სრული გაწმენდა საღებავისა და ცემენტისგან.",
-                            "ru": "Да, стандартный пакет включает полную очистку окон и рам от следов цемента, скотча и краски.",
-                            "en": "Yes, the standard package includes full cleaning of windows and frames from cement, tape, and paint marks."
+                            "ka": "დიახ — სტანდარტულ მომსახურებაში შედის ფანჯრების, ჩარჩოების, რაფებისა და აივნის კარების სრული გაწმენდა საღებავისა და ცემენტისგან.",
+                            "ru": "Да — стандартная услуга включает полную очистку стёкол, рам, подоконников и балконных дверей от следов краски, цемента и скотча.",
+                            "en": "Yes — the standard service includes full cleaning of glass, frames, sills, and balcony doors from paint, cement, and tape residue."
                         }
                     },
                     {
                         "question": {
-                            "ka": "რა ქიმიურ საშუალებებს იყენებთ?",
-                            "ru": "Какую химию вы используете?",
-                            "en": "What chemical solutions do you use?"
+                            "ka": "რა ტექნიკას და ქიმიას იყენებთ?",
+                            "ru": "Какую технику и химию вы используете?",
+                            "en": "What equipment and chemicals do you use?"
                         },
                         "answer": {
-                            "ka": "ვიყენებთ მხოლოდ ევროპული წარმოების, სერტიფიცირებულ და ძლიერმოქმედ საშუალებებს (მაგალითად: Kärcher).",
-                            "ru": "Мы используем только сертифицированную профессиональную химию (Kärcher, Kiehl), которая не повреждает поверхности.",
-                            "en": "We use only certified professional chemistry (Kärcher, Kiehl) that does not damage surfaces."
+                            "ka": "მოგვაქვს სამშენებლო მტვერსასრუტები, სტრემიანკები და სერტიფიცირებული ევროპული ქიმია, რომელიც აცილებს ცემენტს, საღებავსა და გრუნტს ზედაპირის დაზიანების გარეშე.",
+                            "ru": "Мы привозим строительные пылесосы, стремянки и сертифицированную профессиональную химию, которая снимает цемент, краску и грунтовку без повреждения поверхностей.",
+                            "en": "We bring industrial construction vacuums, step ladders, and certified professional chemicals that remove cement, paint, and primer without damaging surfaces."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "როგორ ხდება ფასის გაგება?",
+                            "ru": "Как узнать точную цену?",
+                            "en": "How do I get an exact price?"
+                        },
+                        "answer": {
+                            "ka": "გამოგვიგზავნეთ ბინის ფოტო ან მოკლე ვიდეო და მისამართი — ორ წუთში გეტყვით ზუსტ თანხას. რაც შევთანხმდებით, იმას გადაიხდით, ადგილზე ფასი არ იცვლება.",
+                            "ru": "Скиньте фото или короткое видео квартиры и адрес в WhatsApp — назовём точную сумму за две минуты. Сколько согласуем, столько и заплатите, на месте цена не меняется.",
+                            "en": "Send us a few photos or a short video of your apartment along with the address on WhatsApp. We reply with an exact quote in under two minutes. The agreed price is final — nothing changes on site."
                         }
                     },
                     {
@@ -993,21 +977,9 @@ export const servicesData = [
                             "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
-                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
-                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
-                        }
-                    },
-                    {
-                        "question": {
-                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
-                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
-                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
-                        },
-                        "answer": {
-                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
-                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
-                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
+                            "ka": "ჩვენი გუნდი {city}-ში ჩამოვა საკუთარი ტექნიკით და ქიმიით, გაასუფთავებს ბინას ბრწყინვალე მდგომარეობამდე და ფასს წინასწარ შეგითანხმებთ — ადგილზე გადახდა არ იცვლება.",
+                            "ru": "Наша команда в {city} приедет со своей техникой и химией, отмоет квартиру до блеска и согласует цену заранее — на месте сумма не меняется.",
+                            "en": "Our team in {city} arrives with their own equipment and chemicals, cleans the apartment to a spotless finish, and agrees on the price upfront — no changes once we are on site."
                         }
                     }
                 ]
@@ -1318,53 +1290,65 @@ export const servicesData = [
                     "high": 250
                 },
                 "description": {
-                    "ka": "სანტექნიკოსი გამოძახებით — ონკანი, მილები, სველი წერტილი, ბოილერი. სასწრაფო გამოძახება ნებისმიერ დროს, ფიქსირებული ფასი.",
-                    "ru": "Сантехник в Тбилиси: краны, трубы, санузел, бойлер. Русскоязычный мастер. Экстренный вызов 24/7, фиксированная цена.",
-                    "en": "Licensed plumber: taps, pipes, bathroom, boiler repairs. Emergency call 24/7, fixed price, fast arrival."
+                    "ka": "მილი გახეთქა, ნიჟარა გაიჭედა, ონკანიდან წყალი წვეთავს ან ბოილერი არ ათბობს — ჩვენი სანტექნიკოსი ჩამოვა 45 წუთში ნებისმიერ უბანში, სრული პროფესიონალური ინსტრუმენტით. ფასს წინასწარ გეტყვით — ადგილზე თანხა არ იცვლება. აღწერეთ პრობლემა ან გამოგვიგზავნეთ ვიდეო — წუთებში გეტყვით ღირებულებას.",
+                    "ru": "Прорвало трубу, забилась канализация, потёк кран или сломался бойлер — наш сантехник приедет за 45 минут в любой район Тбилиси с полным набором инструментов. Точную стоимость называем до начала работ — опишите проблему или скиньте видео в WhatsApp, ответим за пару минут.",
+                    "en": "Burst pipe, clogged drain, leaking tap or broken boiler — our English-speaking plumber arrives in 45 minutes to any Tbilisi district with a full professional toolkit. We quote the exact price before work begins. Describe your issue or send a video on WhatsApp — we reply in minutes."
                 },
                 "seoKeywords": {
                     "ka": [
-                        "კანალიზაციის გაწმენდა",
-                        "ონკანის შეკეთება",
-                        "24/7"
+                        "სანტექნიკოსი თბილისი",
+                        "სანტექნიკოსი გამოძახებით",
+                        "მილების შეკეთება თბილისი",
+                        "კანალიზაციის გაწმენდა თბილისი"
                     ],
                     "ru": [
-                        "вызов на дом",
-                        "срочно",
-                        "ремонт труб",
-                        "чистка канализации",
-                        "круглосуточно"
+                        "вызов сантехника Тбилиси",
+                        "сантехник на дом Тбилиси",
+                        "ремонт труб Тбилиси",
+                        "чистка канализации Тбилиси"
                     ],
                     "en": [
-                        "emergency",
-                        "24/7",
-                        "pipe leak",
-                        "drain cleaning"
+                        "plumber Tbilisi English-speaking",
+                        "emergency plumber Tbilisi",
+                        "pipe repair Tbilisi",
+                        "drain cleaning Tbilisi"
                     ]
                 },
                 "faq": [
                     {
                         "question": {
-                            "ka": "მუშაობთ თუ არა ღამით ავარიულ სიტუაციებში?",
-                            "ru": "Выезжаете ли вы ночью при аварии?",
-                            "en": "Do you respond to night emergencies?"
+                            "ka": "მუშაობთ თუ არა ღამით და დასვენების დღეებში?",
+                            "ru": "Выезжаете ли вы ночью и в выходные?",
+                            "en": "Do you respond to emergencies at night and on weekends?"
                         },
                         "answer": {
-                            "ka": "დიახ, ჩვენი საავარიო ჯგუფი მუშაობს 24/7 მილების გახეთქვის და სხვა სასწრაფო პრობლემების დროს.",
-                            "ru": "Да, наша дежурная бригада выезжает круглосуточно на прорывы труб и срочные засоры.",
-                            "en": "Yes, our emergency team works 24/7 for pipe bursts and urgent clogs."
+                            "ka": "დიახ — ჩვენი საავარიო ჯგუფი მუშაობს ღამისითაც და დასვენების დღეებშიც. მილის გახეთქვა, გაჭედვა და სხვა სასწრაფო პრობლემები ნებისმიერ დროს გამოგვიძახეთ.",
+                            "ru": "Да — наша аварийная бригада работает круглосуточно, включая ночи, выходные и праздники. Прорыв трубы, засор и другие срочные проблемы решаем в любое время.",
+                            "en": "Yes — our emergency team operates around the clock, including nights, weekends, and public holidays. Pipe bursts, clogs, and other urgent issues are handled any time."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "როგორ ხდება ფასის განსაზღვრა?",
+                            "ru": "Как определяется стоимость работ?",
+                            "en": "How is the price determined?"
+                        },
+                        "answer": {
+                            "ka": "აღწერეთ პრობლემა ან გამოგვიგზავნეთ ვიდეო — წინასწარ გეტყვით სავარაუდო ფასს. ადგილზე, დიაგნოსტიკის შემდეგ, გეტყვით ზუსტ თანხას. სამუშაო მხოლოდ თქვენი თანხმობის შემდეგ დაიწყება — ფასი არ იცვლება.",
+                            "ru": "Опишите проблему или скиньте видео в WhatsApp — назовём предварительную цену. На месте, после диагностики, подтвердим точную сумму. Работа начнётся только после вашего согласия — никаких доплат в процессе.",
+                            "en": "Describe the issue or send a video on WhatsApp — we give a preliminary estimate. On site, after a quick diagnostic, we confirm the exact amount. Work begins only after you approve — no charges are added during or after."
                         }
                     },
                     {
                         "question": {
                             "ka": "იძლევით თუ არა გარანტიას შესრულებულ სამუშაოზე?",
-                            "ru": "Даете ли вы гарантию на работу?",
-                            "en": "Do you provide a warranty for your work?"
+                            "ru": "Даёте ли вы гарантию на выполненную работу?",
+                            "en": "Do you provide a warranty on completed work?"
                         },
                         "answer": {
-                            "ka": "დიახ, ყველა სანტექნიკურ სამუშაოზე გაიცემა 1 წლიანი გარანტია.",
-                            "ru": "Да, на все виды проведенных сантехнических работ предоставляется гарантия.",
-                            "en": "Yes, we provide a warranty for all types of plumbing work performed."
+                            "ka": "დიახ — ყველა შესრულებულ სანტექნიკურ სამუშაოზე ვიძლევით გარანტიას. თუ პრობლემა განმეორდა საგარანტიო პერიოდში, გამოვასწორებთ უფასოდ.",
+                            "ru": "Да — на все выполненные сантехнические работы предоставляется гарантия. Если проблема повторится в гарантийный период, устраним бесплатно.",
+                            "en": "Yes — all completed plumbing work comes with a warranty. If the issue recurs within the warranty period, we fix it free of charge."
                         }
                     },
                     {
@@ -1374,21 +1358,9 @@ export const servicesData = [
                             "en": "Why choose our {service} in {city}?"
                         },
                         "answer": {
-                            "ka": "ჩვენი გუნდი უზრუნველყოფს სწრაფ რეაგირებას {city}-ში, ფიქსირებულ ფასებს და პროфессионаალურ მიდგომას ნებისმიერი სირთულის დავალებაზე.",
-                            "ru": "Наша команда обеспечивает быстрый выезд в {city}, фиксированные цены и профессиональный подход к задачам любой сложности.",
-                            "en": "Our team ensures fast response in {city}, fixed pricing, and a professional approach to tasks of any complexity."
-                        }
-                    },
-                    {
-                        "question": {
-                            "ka": "რატომ არის ხელსაყრელი {service} {city}-ში Mushebi.ge-სთან?",
-                            "ru": "Какие преимущества дает {service} в {city} с Mushebi.ge?",
-                            "en": "What are the benefits of {service} in {city} with Mushebi.ge?"
-                        },
-                        "answer": {
-                            "ka": "ჩვენი გუნდი {city}-ში უზრუნველყოფს მაქსიმალურ სიზუსტეს და სერვისს {service} მიმართულებით.",
-                            "ru": "Наша команда в {city} обеспечивает максимальную точность и лучший сервис по направлению {service}.",
-                            "en": "Our team in {city} ensures maximum precision and the best service for {service}."
+                            "ka": "ჩვენი სანტექნიკოსი {city}-ში ჩამოვა 45 წუთში სრული ინსტრუმენტით, ფასს წინასწარ გეტყვით და სამუშაოზე გარანტიას მოგცემთ — ადგილზე ფასი არ იცვლება.",
+                            "ru": "Наш сантехник в {city} приедет за 45 минут с полным набором инструментов, назовёт цену до начала работ и даст гарантию — никаких доплат на месте.",
+                            "en": "Our plumber in {city} arrives in 45 minutes with a full toolkit, quotes the price before starting, and provides a warranty — no surprise charges on site."
                         }
                     }
                 ]
