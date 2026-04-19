@@ -10,7 +10,7 @@ import ServicePageClient from '@/components/ServicePageClient';
 import RelatedServicesBlock from '@/components/ServicePage/RelatedServicesBlock';
 import { Link } from '@/i18n/routing';
 import * as Icons from 'lucide-react';
-import { ShieldCheck, Star, MapPin, ArrowLeft, Clock } from 'lucide-react';
+import { ShieldCheck, Star, MapPin, ArrowLeft, Clock, CheckCircle2 } from 'lucide-react';
 
 type Props = {
     params: Promise<{ locale: string; slug: string[] }>;
@@ -198,6 +198,76 @@ export default async function ServicePage({ params }: Props) {
     const h1Main = h1Override?.main ?? serviceName;
     const h1Sub = h1Override?.sub ?? defaultSub;
 
+    // Динамический CTA — текст зависит от типа услуги
+    const ctaLookup: Record<string, string> = {
+        'ru:plumber':               'Вызвать мастера сейчас',
+        'ru:electrician':           'Вызвать мастера сейчас',
+        'ru:air-conditioner':       'Вызвать мастера сейчас',
+        'ru:moving-service':        'Получить расчет в WhatsApp',
+        'ru:office-moving':         'Получить расчет в WhatsApp',
+        'ru:daily-workers':         'Заказать грузчиков',
+        'ru:piano-moving':          'Заказать такелаж',
+        'ru:cargo-taxi':            'Вызвать машину',
+        'ru:garbage-removal':       'Вызвать бригаду',
+        'ru:fridge-carry':          'Вызвать такелажников',
+        'ru:furniture-assembly':    'Заказать сборщика',
+        'ru:after-repair-cleaning': 'Узнать свободные даты',
+        'ru:apartment-cleaning':    'Узнать свободные даты',
+        'ru:office-cleaning':       'Узнать свободные даты',
+        'en:plumber':               'Call a Plumber Now',
+        'en:electrician':           'Call an Electrician Now',
+        'en:air-conditioner':       'Book a Technician Now',
+        'en:moving-service':        'Get a Moving Quote',
+        'en:office-moving':         'Get an Office Moving Quote',
+        'en:daily-workers':         'Book Hourly Workers',
+        'en:piano-moving':          'Book Piano Movers',
+        'en:cargo-taxi':            'Book a Cargo Taxi',
+        'en:garbage-removal':       'Book a Crew',
+        'en:fridge-carry':          'Book Appliance Movers',
+        'en:furniture-assembly':    'Book an Assembler',
+        'en:after-repair-cleaning': 'Check Available Slots',
+        'en:apartment-cleaning':    'Check Available Slots',
+        'en:office-cleaning':       'Check Available Slots',
+    };
+
+    // Траст-буллеты — 3 конкретных факта под H1
+    const bulletsLookup: Record<string, string[]> = {
+        'ru:moving-service':        ['Разборка/сборка включена', 'Упаковка плёнкой и коробками', 'Фиксированная цена'],
+        'en:moving-service':        ['Furniture disassembly included', 'Wrapping & packing provided', 'Fixed price — no surprises'],
+        'ru:office-moving':         ['Перевозим оргтехнику', 'Вечерний и ночной выезд', 'Фиксированная цена'],
+        'en:office-moving':         ['IT equipment handled', 'Evening & night moves available', 'Fixed price quote'],
+        'ru:daily-workers':         ['Платите только за часы', 'От 1 до 4 грузчиков', 'Выезд за 45 мин'],
+        'en:daily-workers':         ['Pay only for hours worked', '1 to 4 workers available', '45-min arrival'],
+        'ru:piano-moving':          ['Специальные ремни', 'Защитные одеяла', 'Любой этаж без лифта'],
+        'en:piano-moving':          ['Piano straps & blankets', 'Grand & upright pianos', 'Any floor, no elevator needed'],
+        'ru:cargo-taxi':            ['Мини-вен, Газель, 3 тонны', 'Грузчики по запросу', 'Работаем 24/7'],
+        'en:cargo-taxi':            ['Minivan, box truck, 3-ton', 'Movers on request', 'Available 24/7'],
+        'ru:fridge-carry':          ['Любой этаж без лифта', 'Такелажное оборудование', 'Без царапин'],
+        'en:fridge-carry':          ['Any floor — no elevator', 'Professional rigging gear', 'No scratches guarantee'],
+        'ru:garbage-removal':       ['Загружаем и вывозим сами', 'Официальный полигон', 'Любой этаж'],
+        'en:garbage-removal':       ['We load & haul everything', 'Licensed disposal site', 'Any floor'],
+        'ru:furniture-assembly':    ['Свои инструменты', 'IKEA и все бренды', 'Гарантия на сборку'],
+        'en:furniture-assembly':    ['Tools provided', 'IKEA & all major brands', 'Assembly guaranteed'],
+        'ru:after-repair-cleaning': ['Своя химия и инвентарь', 'Убираем строительную пыль', 'Готово к заселению'],
+        'en:after-repair-cleaning': ['Supplies included', 'Construction dust removed', 'Move-in ready finish'],
+        'ru:apartment-cleaning':    ['Своя химия и инвентарь', 'Приедем в удобное время', 'Гарантия результата'],
+        'en:apartment-cleaning':    ['Supplies included', 'We come at your convenience', 'Satisfaction guaranteed'],
+        'ru:office-cleaning':       ['Ранний и вечерний выезд', 'Своя химия', 'Разово или по графику'],
+        'en:office-cleaning':       ['Early & late shifts', 'Supplies included', 'One-off or recurring'],
+        'ru:plumber':               ['Срочный выезд за 45 мин', 'Все виды сантехники', 'Гарантия на работу'],
+        'en:plumber':               ['Emergency 45-min arrival', 'All plumbing types', 'Work guaranteed'],
+        'ru:electrician':           ['Срочный выезд за 45 мин', 'Безопасный монтаж', 'Все виды проводки'],
+        'en:electrician':           ['Emergency 45-min arrival', 'Safe certified wiring', 'All electrical work'],
+        'ru:air-conditioner':       ['Монтаж и ремонт', 'Все марки кондиционеров', 'Гарантия 12 месяцев'],
+        'en:air-conditioner':       ['Installation & repair', 'All AC brands', '12-month warranty'],
+    };
+
+    const serviceKey = `${locale}:${serviceSlug}`;
+    const isUrgent = ['plumber', 'electrician', 'air-conditioner'].includes(serviceSlug);
+    const defaultCtaText = locale === 'ru' ? 'Написать в WhatsApp' : locale === 'ka' ? 'დაწერა WhatsApp-ში' : 'Book via WhatsApp';
+    const ctaText = ctaLookup[serviceKey] ?? defaultCtaText;
+    const bullets = bulletsLookup[serviceKey] ?? null;
+
     return (
         <main className="min-h-screen bg-[#FDFDFD] pb-24 md:pb-12">
             {/* Navigation Breadcrumb */}
@@ -242,8 +312,19 @@ export default async function ServicePage({ params }: Props) {
                         </p>
                     )}
 
+                    {bullets && (
+                        <ul className="flex flex-col gap-2.5" aria-label="Service highlights">
+                            {bullets.map((b, i) => (
+                                <li key={i} className="flex items-center gap-2.5 text-gray-700 font-semibold text-base">
+                                    <CheckCircle2 size={18} className="text-emerald-500 shrink-0" aria-hidden="true" />
+                                    {b}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+
                     <div className="pt-4">
-                        <ServicePageClient />
+                        <ServicePageClient ctaText={ctaText} isUrgent={isUrgent} />
                     </div>
                 </div>
 
