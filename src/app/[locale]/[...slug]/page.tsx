@@ -159,6 +159,40 @@ export default async function ServicePage({ params }: Props) {
     const serviceName = service.name[locale as 'ka' | 'en' | 'ru'];
     const cityName = city.name[locale as 'ka' | 'en' | 'ru'];
 
+    // Психологически заряженные H1 для ключевых запросов с 0-CTR
+    const h1Main =
+        locale === 'en' && (serviceSlug === 'moving-service' || serviceSlug === 'office-moving')
+            ? 'Top-Rated Moving Company'
+            : locale === 'en' && serviceSlug === 'piano-moving'
+                ? 'Piano Moving Specialists'
+                : locale === 'en' && serviceSlug === 'garbage-removal'
+                    ? 'Junk & Debris Removal'
+                    : locale === 'en' && serviceSlug === 'furniture-assembly'
+                        ? 'Furniture Assembly & Installation'
+                        : locale === 'ru' && serviceSlug === 'daily-workers'
+                            ? `Грузчики от ${service.price_range?.low}₾/час`
+                            : locale === 'ru' && serviceSlug === 'moving-service'
+                                ? 'Переезд 4.9★'
+                                : locale === 'ru' && serviceSlug === 'piano-moving'
+                                    ? 'Такелаж пианино'
+                                    : serviceName;
+
+    // Строка 2 H1 — добавляем hook для критических страниц
+    const h1Sub =
+        locale === 'en' && serviceSlug === 'moving-service'
+            ? `in ${cityName} — 247 Moves Done`
+            : locale === 'en' && serviceSlug === 'piano-moving'
+                ? `in ${cityName} — Straps & Blankets`
+                : locale === 'ru' && serviceSlug === 'daily-workers'
+                    ? `в ${cityName} — платите за часы`
+                    : locale === 'ru' && serviceSlug === 'piano-moving'
+                        ? `в ${cityName} — ремни, одеяла, защита`
+                        : locale === 'ru'
+                            ? `в ${cityName}`
+                            : locale === 'ka'
+                                ? `— ${cityName}`
+                                : `in ${cityName}`;
+
     return (
         <main className="min-h-screen bg-[#FDFDFD] pb-24 md:pb-12">
             {/* Navigation Breadcrumb */}
@@ -179,7 +213,7 @@ export default async function ServicePage({ params }: Props) {
                         {t('delivery')}
                     </div>
                     <h1 className="text-5xl md:text-7xl font-[900] text-gray-900 leading-[1.1] tracking-tight">
-                        {serviceName} <br /> <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">{locale === 'ru' ? `в ${cityName}` : locale === 'ka' ? `— ${cityName}` : `in ${cityName}`}</span>
+                        {h1Main} <br /> <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">{h1Sub}</span>
                     </h1>
                     <div className="flex items-center gap-6 text-gray-500 font-bold">
                         <div className="flex items-center gap-1.5 text-yellow-500">
