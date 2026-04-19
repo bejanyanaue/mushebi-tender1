@@ -269,7 +269,7 @@ export default async function ServicePage({ params }: Props) {
     const bullets = bulletsLookup[serviceKey] ?? null;
 
     return (
-        <main className="min-h-screen bg-[#FDFDFD] pb-24 md:pb-12">
+        <main className="min-h-screen bg-[#FDFDFD] pb-[140px] md:pb-12">
             {/* Navigation Breadcrumb */}
             <nav className="container mx-auto px-4 py-8 max-w-6xl" aria-label="Breadcrumb">
                 <Link href="/" className="text-gray-500 hover:text-emerald-700 flex items-center gap-2 text-sm font-bold transition-all hover:-translate-x-1 inline-flex">
