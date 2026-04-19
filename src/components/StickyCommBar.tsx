@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "@/i18n/routing";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { trackEvent } from "@/lib/analytics";
+
+const PHONE = "995599994875";
 
 // Telegram SVG icon
 function TelegramIcon({ className }: { className?: string }) {
@@ -26,6 +28,7 @@ function WhatsAppIcon({ className }: { className?: string }) {
 export default function StickyCommBar() {
     const pathname = usePathname();
     const t = useTranslations("StickyBar");
+    const locale = useLocale();
     const [visible, setVisible] = useState(true);
     // Keyboard open detection: hide bar so it doesn't fight the keyboard on Android Chrome
     const [keyboardOpen, setKeyboardOpen] = useState(false);
@@ -68,28 +71,24 @@ export default function StickyCommBar() {
     }, []);
 
     const handleCall = () => {
-        trackEvent("click_call", { source: "sticky_bar" });
-        window.location.href = "tel:+995599994875";
+        trackEvent("click_call", { source: "sticky_bar", locale });
+        window.location.href = `tel:+${PHONE}`;
     };
 
     const handleWhatsApp = () => {
-        trackEvent("click_whatsapp", { source: "sticky_bar" });
-        window.open("https://wa.me/995599994875?text=Hello,%20I%20need%20help", "_blank", "noopener,noreferrer");
+        trackEvent("click_whatsapp", { source: "sticky_bar", locale });
+        window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent("Hello, I need help")}`, "_blank", "noopener,noreferrer");
     };
 
     const handleTelegram = () => {
-        trackEvent("click_telegram", { source: "sticky_bar" });
+        trackEvent("click_telegram", { source: "sticky_bar", locale });
         window.open("https://t.me/mushebi_ge", "_blank", "noopener,noreferrer");
     };
 
     const handleRequest = () => {
-        trackEvent("click_request", { source: "sticky_bar" });
-        const form = document.getElementById("lead-form");
-        if (form) {
-            form.scrollIntoView({ behavior: "smooth", block: "center" });
-        } else {
-            window.open("https://wa.me/995599994875?text=%E1%83%92%E1%83%90%E1%83%9B%E1%83%90%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%91%E1%83%90%2C%20%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90%20%E1%83%A4%E1%83%90%E1%83%A1%E1%83%98%E1%83%A1%20%E1%83%92%E1%83%90%E1%83%92%E1%83%94%E1%83%91%E1%83%90", "_blank", "noopener,noreferrer");
-        }
+        trackEvent("contact_whatsapp_calc", { source: "sticky_bar", locale });
+        const waText = encodeURIComponent(t("wa_message"));
+        window.open(`https://wa.me/${PHONE}?text=${waText}`, "_blank", "noopener,noreferrer");
     };
 
     const hidden = !visible || keyboardOpen;
@@ -178,26 +177,27 @@ export default function StickyCommBar() {
                     </span>
                 </button>
 
-                {/* ── GET PRICE ── white on emerald-700 = 4.85:1 (AA); wider flex */}
+                {/* ── GET PRICE via WhatsApp ── white on emerald-700 = 4.85:1 (AA); wider flex */}
                 <button
                     onClick={handleRequest}
                     aria-label={t("request")}
                     className={[
-                        "flex flex-col items-center justify-center gap-0.5",
-                        "min-w-[44px] min-h-[52px] flex-[1.7] rounded-xl px-2",
+                        "flex flex-col items-center justify-center gap-0",
+                        "min-w-[44px] min-h-[52px] flex-[1.7] rounded-xl px-2 py-1",
                         "bg-emerald-700 dark:bg-emerald-600",
                         "active:bg-emerald-800 active:scale-95",
                         "transition-all duration-150",
                         "shadow-lg shadow-emerald-700/25",
                     ].join(" ")}
                 >
-                    <svg viewBox="0 0 24 24" className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
-                        <rect x="9" y="3" width="6" height="4" rx="1" />
-                        <path d="M9 12h6M9 16h4" />
-                    </svg>
-                    <span className="text-[10px] [@media(max-width:375px)]:text-[9px] font-bold text-white leading-tight text-center">
-                        {t("request")}
+                    <div className="flex items-center gap-1">
+                        <WhatsAppIcon className="w-4 h-4 text-white" />
+                        <span className="text-[10px] [@media(max-width:375px)]:text-[9px] font-bold text-white leading-tight">
+                            {t("request")}
+                        </span>
+                    </div>
+                    <span className="text-[8px] [@media(max-width:375px)]:hidden text-white/80 leading-tight text-center mt-0.5">
+                        {t("request_hint")}
                     </span>
                 </button>
             </div>
