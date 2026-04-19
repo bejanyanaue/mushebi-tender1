@@ -1,3 +1,5 @@
+export const runtime = 'edge';
+
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { Inter, Noto_Sans_Georgian } from 'next/font/google';

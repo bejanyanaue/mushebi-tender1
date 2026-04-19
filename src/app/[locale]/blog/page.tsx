@@ -1,3 +1,5 @@
+export const runtime = 'edge';
+
 import { setRequestLocale } from 'next-intl/server';
 import { getTranslations } from 'next-intl/server';
 import { blogData } from '@/data/blog';

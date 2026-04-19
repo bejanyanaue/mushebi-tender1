@@ -1,3 +1,5 @@
+export const runtime = 'edge';
+
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import CargoCalculator from '@/components/CargoCalculator';
 import { Link } from '@/i18n/routing';
