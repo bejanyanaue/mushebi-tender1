@@ -26,11 +26,31 @@ export function trackWhatsAppClick(source: 'floating' | 'blog' | 'sticky' | 'ser
 
 /**
  * Track Phone Call Click
- * Used in: FloatingActions, StickyCTA
+ * Used in: FloatingActions, StickyCTA, StickyCommBar
  */
 export function trackPhoneClick(source: 'floating' | 'sticky') {
     trackEvent('phone_click', {
         source: source,
+        timestamp: new Date().toISOString(),
+    });
+}
+
+/**
+ * Track Telegram Click
+ */
+export function trackTelegramClick(source: 'sticky_bar') {
+    trackEvent('click_telegram', {
+        source,
+        timestamp: new Date().toISOString(),
+    });
+}
+
+/**
+ * Track price request click (Get Price CTA)
+ */
+export function trackRequestClick(source: 'sticky_bar') {
+    trackEvent('click_request', {
+        source,
         timestamp: new Date().toISOString(),
     });
 }

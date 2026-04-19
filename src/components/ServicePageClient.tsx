@@ -1,12 +1,8 @@
 "use client";
 
-import StickyCTA from "@/components/ServicePage/StickyCTA";
-
 export default function ServicePageClient() {
     return (
         <>
-            <StickyCTA />
-
             {/* Desktop Fixed CTA */}
             <div className="hidden md:block">
                 <a

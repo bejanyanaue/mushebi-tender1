@@ -95,6 +95,13 @@
         "benefit_3": "Fixed Pricing",
         "guarantee": "100% Quality Assurance"
     },
+    "StickyBar": {
+        "aria_label": "Quick contact bar",
+        "call": "Call",
+        "whatsapp": "WhatsApp",
+        "telegram": "Telegram",
+        "request": "Get Price"
+    },
     "CargoCalculator": {
         "title": "Calculate Your Move",
         "subtitle": "Choose transport and number of movers",

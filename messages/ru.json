@@ -95,6 +95,13 @@
         "benefit_3": "Фиксированные цены",
         "guarantee": "100% Гарантия качества"
     },
+    "StickyBar": {
+        "aria_label": "Панель быстрой связи",
+        "call": "Звонок",
+        "whatsapp": "Написать в WhatsApp",
+        "telegram": "Написать в Telegram",
+        "request": "Узнать цену"
+    },
     "CargoCalculator": {
         "title": "Рассчитайте ваш переезд",
         "subtitle": "Выберите транспорт и количество грузчиков",

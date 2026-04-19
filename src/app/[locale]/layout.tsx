@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import Navbar from '@/components/Navbar';
 import FloatingActions from '@/components/FloatingActions';
+import StickyCommBar from '@/components/StickyCommBar';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
@@ -53,6 +54,7 @@ export default async function LocaleLayout({
                     <Navbar />
                     {children}
                     <FloatingActions />
+                    <StickyCommBar />
                 </NextIntlClientProvider>
             </body>
         </html>

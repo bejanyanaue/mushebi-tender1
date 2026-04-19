@@ -97,6 +97,13 @@
         "benefit_3": "საუკეთესო ფასი",
         "guarantee": "100%-იანი ხარისხის გარანტია"
     },
+    "StickyBar": {
+        "aria_label": "სწრაფი კომუნიკაციის პანელი",
+        "call": "ზარი",
+        "whatsapp": "WhatsApp-ზე წერა",
+        "telegram": "Telegram-ში წერა",
+        "request": "ფასის გაგება"
+    },
     "CargoCalculator": {
         "title": "გამოთვალეთ თქვენი გადაზიდვა",
         "subtitle": "აირჩიეთ ტრანსპორტი და მუშების რაოდენობა",
