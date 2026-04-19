@@ -4,7 +4,8 @@ import { blogData } from '@/data/blog';
 import BlogCard from '@/components/Blog/BlogCard';
 import Footer from '@/components/Footer';
 
-export async function generateMetadata({ params: { locale } }: { params: { locale: string } }) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+    const { locale } = await params;
     const canonicalUrl = `https://mushebi.ge/${locale}/blog`;
 
     return {
@@ -21,7 +22,8 @@ export async function generateMetadata({ params: { locale } }: { params: { local
     };
 }
 
-export default async function BlogIndexPage({ params: { locale } }: { params: { locale: string } }) {
+export default async function BlogIndexPage({ params }: { params: Promise<{ locale: string }> }) {
+    const { locale } = await params;
     setRequestLocale(locale);
     const t = await getTranslations({ locale, namespace: 'Blog' });
 

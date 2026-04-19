@@ -11,11 +11,11 @@ import * as Icons from 'lucide-react';
 import { CheckCircle, ShieldCheck, Star, MapPin, ArrowLeft, Clock } from 'lucide-react';
 
 type Props = {
-    params: { locale: string; slug: string[] };
+    params: Promise<{ locale: string; slug: string[] }>;
 };
 
 export async function generateMetadata({ params }: Props) {
-    const { locale, slug } = params;
+    const { locale, slug } = await params;
 
     if (!slug || (slug.length !== 3 && slug.length !== 2)) {
         return { title: `Mushebi.ge - Services` };
@@ -97,7 +97,7 @@ export async function generateMetadata({ params }: Props) {
 
 
 export default async function ServicePage({ params }: Props) {
-    const { locale, slug } = params;
+    const { locale, slug } = await params;
     setRequestLocale(locale);
     const t = await getTranslations({ locale, namespace: 'ServicePage' });
 

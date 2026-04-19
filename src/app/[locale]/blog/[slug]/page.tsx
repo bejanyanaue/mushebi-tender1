@@ -15,7 +15,8 @@ export function generateStaticParams() {
     ]);
 }
 
-export async function generateMetadata({ params: { locale, slug } }: { params: { locale: string, slug: string } }) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string, slug: string }> }) {
+    const { locale, slug } = await params;
     const post = blogData.find(p => p.slug === slug);
     if (!post) return {};
 
@@ -53,7 +54,8 @@ export async function generateMetadata({ params: { locale, slug } }: { params: {
     };
 }
 
-export default async function BlogPostPage({ params: { locale, slug } }: { params: { locale: string, slug: string } }) {
+export default async function BlogPostPage({ params }: { params: Promise<{ locale: string, slug: string }> }) {
+    const { locale, slug } = await params;
     try {
         setRequestLocale(locale);
         const t = await getTranslations({ locale, namespace: 'Blog' });

@@ -50,7 +50,8 @@ const getCategoryColor = (slug: string) => {
     }
 };
 
-export async function generateMetadata({ params: { locale } }: { params: { locale: string } }) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+    const { locale } = await params;
     const meta: Record<string, { title: string; description: string }> = {
         ka: {
             title: 'მუშები თბილისში | ტვირთების გადაზიდვა და ხელოსნები | Mushebi.ge',
@@ -97,7 +98,8 @@ export async function generateMetadata({ params: { locale } }: { params: { local
     };
 }
 
-export default async function HomePage({ params: { locale } }: { params: { locale: string } }) {
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+    const { locale } = await params;
     setRequestLocale(locale);
     const t = await getTranslations({ locale, namespace: 'HomePage' });
 
