@@ -44,9 +44,11 @@ export const servicesData = [
                         "грузчики для переезда"
                     ],
                     "en": [
+                        "moving company Tbilisi",
+                        "moving companies Tbilisi",
                         "apartment moving Tbilisi",
-                        "moving service Tbilisi English",
-                        "furniture movers Tbilisi",
+                        "movers Tbilisi",
+                        "moving company near me Tbilisi",
                         "English-speaking movers Georgia"
                     ]
                 },
@@ -206,7 +208,7 @@ export const servicesData = [
                     "cargo-taxi"
                 ],
                 "name": {
-                    "ka": "მუშები და მტვირთავები",
+                    "ka": "მუშები დღიურად",
                     "en": "Movers and Laborers",
                     "ru": "Грузчики и разнорабочие"
                 },
@@ -221,6 +223,9 @@ export const servicesData = [
                 },
                 "seoKeywords": {
                     "ka": [
+                        "მუშები დღიურად თბილისი",
+                        "მუშა დღიურად თბილისი",
+                        "დღიური მუშები",
                         "მუშების გამოძახება თბილისი",
                         "მტვირთავები თბილისი",
                         "მუშები საათობრივად",
@@ -230,6 +235,7 @@ export const servicesData = [
                         "грузчики Тбилиси",
                         "грузчики на час Тбилиси",
                         "разнорабочие Тбилиси",
+                        "грузчики вызов Тбилиси",
                         "услуги грузчиков Тбилиси"
                     ],
                     "en": [
@@ -330,7 +336,9 @@ export const servicesData = [
                         "musha dgiurad"
                     ],
                     "en": [
-                        "grand piano",
+                        "piano moving company",
+                        "piano moving company near me",
+                        "grand piano moving Tbilisi",
                         "specialized equipment",
                         "careful moving",
                         "stair carry"
@@ -428,11 +436,12 @@ export const servicesData = [
                         "avejis gadazidva iafad"
                     ],
                     "en": [
-                        "van rental",
-                        "cargo delivery",
-                        "on demand",
-                        "furniture delivery",
-                        "transportation"
+                        "call a cargo taxi",
+                        "how to call a cargo taxi",
+                        "cargo taxi Tbilisi",
+                        "van rental Tbilisi",
+                        "cargo delivery Tbilisi",
+                        "furniture delivery on demand"
                     ]
                 },
                 "faq": [

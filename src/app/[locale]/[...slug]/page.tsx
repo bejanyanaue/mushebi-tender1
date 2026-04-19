@@ -43,18 +43,30 @@ export async function generateMetadata({ params }: Props) {
     const connector = locale === 'ru' ? ' в ' : locale === 'ka' ? ' — ' : ' in ';
     const keywords = service.seoKeywords ? service.seoKeywords[locale as 'ka' | 'en' | 'ru'] : [];
 
-    // Improved CTR-focused titles
+    // CTR-optimised titles — EN uses "company" to match "moving company / piano moving company" queries
+    const enTitleSuffix = serviceSlug === 'moving-service' || serviceSlug === 'office-moving'
+        ? `Moving Company in ${cityName} | ${serviceName} from ${service.price_range?.low} GEL`
+        : serviceSlug === 'piano-moving'
+            ? `Piano Moving Company in ${cityName} | Near You | from ${service.price_range?.low} GEL`
+            : `${serviceName} in ${cityName}: Reliable Team | from ${service.price_range?.low} GEL`;
+
     const titleTemplate = locale === 'ru'
         ? `${serviceName}${connector}${cityName}: надежные мастера | от ${service.price_range?.low} ₾`
         : locale === 'ka'
             ? `${serviceName} ${cityName}-ში: პროფესიონალი მუშები | ფასი ${service.price_range?.low} ₾-დან`
-            : `${serviceName} in ${cityName}: Reliable Masters | from ${service.price_range?.low} GEL`;
+            : enTitleSuffix;
 
     const descTemplate = locale === 'ru'
         ? `Ищете ${serviceName.toLowerCase()} в г. ${cityName}? Проверенные специалисты, выезд за 45 минут. Цена от ${service.price_range?.low} ₾. Работаем 24/7 по всему городу.`
         : locale === 'ka'
-            ? `საჭიროა ${serviceName} ${cityName}-ში? ✨ პროფესიონალი მუშები, სწრაფი რეაგირება (45 წთ). ფასი ${service.price_range?.low} ₾-დან. 24/7 სერვისი.`
-            : `Looking for ${serviceName} in ${cityName}? Verified professional team, 45-min arrival time. Fixed prices from ${service.price_range?.low} GEL. Available 24/7.`;
+            ? `საჭიროა ${serviceName} ${cityName}-ში? პროფესიონალი მუშები, სწრაფი რეაგირება (45 წთ). ფასი ${service.price_range?.low} ₾-დან. 24/7 სერვისი.`
+            : serviceSlug === 'moving-service' || serviceSlug === 'office-moving'
+                ? `Top-rated moving company in ${cityName}. Professional movers arrive in 45 min. ${serviceName} with furniture wrapping & reassembly. Fixed price from ${service.price_range?.low} GEL. Book 24/7.`
+                : serviceSlug === 'piano-moving'
+                    ? `Local piano moving company in ${cityName}. Specialized equipment, protective wrapping, any floor. Grand piano & upright. Fixed price ${service.price_range?.low}–${service.price_range?.high} GEL. Call now.`
+                    : serviceSlug === 'cargo-taxi'
+                        ? `Need to call a cargo taxi in ${cityName}? Available 24/7, fixed rates from ${service.price_range?.low} GEL. Minivans & box trucks. Book via WhatsApp in minutes.`
+                        : `Looking for ${serviceName} in ${cityName}? Verified professional team, 45-min arrival. Fixed prices from ${service.price_range?.low} GEL. Available 24/7.`;
 
     const baseUrl = 'https://mushebi.ge';
     const currentPath = `/${locale}/${categorySlug}/${serviceSlug}/${citySlug}`;

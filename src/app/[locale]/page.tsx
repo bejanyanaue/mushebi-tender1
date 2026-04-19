@@ -56,16 +56,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     const { locale } = await params;
     const meta: Record<string, { title: string; description: string }> = {
         ka: {
-            title: 'მუშები თბილისში | ტვირთების გადაზიდვა და ხელოსნები | Mushebi.ge',
-            description: 'სწრაფი და საიმედო სერვისი თბილისში: მუშები, სანტექნიკი, ელექტრიკოსი, გადაბარგება. გამოძახება 45 წუთში.',
+            title: 'მუშები დღიურად თბილისში | გადაბარგება და სატვირთო | Mushebi.ge',
+            description: 'მუშები დღიურად და გადაბარგება თბილისში — Mushebi.ge. დღიური მუშა 20₾-დან, ბინის გადაბარგება 100₾-დან. 45 წუთში ჩამოსვლა, 24/7 სერვისი.',
         },
         ru: {
-            title: 'Грузчики в Тбилиси | Профессиональный переезд и услуги мастеров | Mushebi.ge',
-            description: 'Надежный сервис услуг в Тбилиси: грузчики, сантехники, электрики, клининг и переезды. Подача за 45 минут.',
+            title: 'Грузчики в Тбилиси | Переезды, Вывоз Мусора и Мастера | Mushebi.ge',
+            description: 'Грузчики и разнорабочие в Тбилиси от 20₾/час. Квартирный переезд от 100₾, вывоз строительного мусора, клининг. Выезд за 45 минут, 24/7.',
         },
         en: {
-            title: 'Movers in Tbilisi | Professional Transport & Handymen | Mushebi.ge',
-            description: 'English-speaking service in Tbilisi: movers, plumbers, electricians, and cleaning. Arrival in 45 minutes.',
+            title: 'Moving Company in Tbilisi | Movers, Transport & Handymen | Mushebi.ge',
+            description: 'Top-rated moving company in Tbilisi. Professional movers arrive in 45 min. Apartment & office moving from 100 GEL, piano moving, daily workers. Fixed prices, 24/7.',
         },
     };
 
