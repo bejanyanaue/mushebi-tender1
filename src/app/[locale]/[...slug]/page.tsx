@@ -159,39 +159,44 @@ export default async function ServicePage({ params }: Props) {
     const serviceName = service.name[locale as 'ka' | 'en' | 'ru'];
     const cityName = city.name[locale as 'ka' | 'en' | 'ru'];
 
-    // Психологически заряженные H1 для ключевых запросов с 0-CTR
-    const h1Main =
-        locale === 'en' && (serviceSlug === 'moving-service' || serviceSlug === 'office-moving')
-            ? 'Top-Rated Moving Company'
-            : locale === 'en' && serviceSlug === 'piano-moving'
-                ? 'Piano Moving Specialists'
-                : locale === 'en' && serviceSlug === 'garbage-removal'
-                    ? 'Junk & Debris Removal'
-                    : locale === 'en' && serviceSlug === 'furniture-assembly'
-                        ? 'Furniture Assembly & Installation'
-                        : locale === 'ru' && serviceSlug === 'daily-workers'
-                            ? `Грузчики от ${service.price_range?.low}₾/час`
-                            : locale === 'ru' && serviceSlug === 'moving-service'
-                                ? 'Переезд 4.9★'
-                                : locale === 'ru' && serviceSlug === 'piano-moving'
-                                    ? 'Такелаж пианино'
-                                    : serviceName;
+    // Психологически заряженные H1 — lookup по locale:serviceSlug
+    const h1Lookup: Record<string, { main: string; sub: string }> = {
+        // EN — search intent matching
+        'en:moving-service':        { main: 'Top-Rated Moving Company',          sub: `in ${cityName} — 247 Moves Done` },
+        'en:office-moving':         { main: 'Top-Rated Moving Company',          sub: `in ${cityName} — Office Relocations` },
+        'en:piano-moving':          { main: 'Piano Moving Specialists',          sub: `in ${cityName} — Straps & Blankets` },
+        'en:garbage-removal':       { main: 'Junk & Debris Removal',             sub: `in ${cityName} — Same Day Pickup` },
+        'en:furniture-assembly':    { main: 'Furniture Assembly & Installation', sub: `in ${cityName} — IKEA & All Brands` },
+        'en:daily-workers':         { main: 'Hourly Movers & Labor',             sub: `in ${cityName} — Pay by the Hour` },
+        'en:cargo-taxi':            { main: 'Cargo Taxi & Delivery',             sub: `in ${cityName} — 24/7 Fixed Rates` },
+        'en:fridge-carry':          { main: 'Appliance Moving',                  sub: `in ${cityName} — Any Floor, Any Weight` },
+        'en:after-repair-cleaning': { main: 'Post-Renovation Cleaning',          sub: `in ${cityName} — Move-In Ready` },
+        'en:apartment-cleaning':    { main: 'Home Cleaning Service',             sub: `in ${cityName} — Fully Equipped Team` },
+        'en:office-cleaning':       { main: 'Office Cleaning Service',           sub: `in ${cityName} — Recurring & One-Off` },
+        'en:plumber':               { main: 'Emergency Plumber',                 sub: `in ${cityName} — 45-Min Arrival` },
+        'en:electrician':           { main: 'Licensed Electrician',              sub: `in ${cityName} — Fast Response` },
+        'en:air-conditioner':       { main: 'AC Installation & Repair',          sub: `in ${cityName} — All Brands` },
+        // RU — страх → оффер
+        'ru:daily-workers':         { main: `Грузчики от ${service.price_range?.low}₾/час`, sub: `в ${cityName} — платите за часы` },
+        'ru:moving-service':        { main: 'Переезд 4.9★',                     sub: `в ${cityName}` },
+        'ru:office-moving':         { main: 'Офисный переезд',                   sub: `в ${cityName} — без простоев` },
+        'ru:piano-moving':          { main: 'Такелаж пианино',                   sub: `в ${cityName} — ремни, одеяла, защита` },
+        'ru:garbage-removal':       { main: `Вывоз мусора от ${service.price_range?.low}₾`, sub: `в ${cityName} — загрузим сами` },
+        'ru:furniture-assembly':    { main: 'Сборщик мебели',                    sub: `в ${cityName} — IKEA, шкафы, кровати` },
+        'ru:cargo-taxi':            { main: 'Грузовое такси',                    sub: `в ${cityName} — 24/7, фиксированный тариф` },
+        'ru:fridge-carry':          { main: 'Подъём холодильника',               sub: `в ${cityName} — любой этаж, без лифта` },
+        'ru:after-repair-cleaning': { main: 'Уборка после ремонта',              sub: `в ${cityName} — под ключ` },
+        'ru:apartment-cleaning':    { main: 'Уборка квартиры',                   sub: `в ${cityName} — проверенные клинеры` },
+        'ru:office-cleaning':       { main: 'Уборка офиса',                      sub: `в ${cityName} — разово или по графику` },
+        'ru:plumber':               { main: 'Сантехник срочно',                  sub: `в ${cityName} — выезд за 45 мин` },
+        'ru:electrician':           { main: 'Электрик срочно',                   sub: `в ${cityName} — профессиональный выезд` },
+        'ru:air-conditioner':       { main: 'Установка и ремонт кондиционера',   sub: `в ${cityName} — все марки` },
+    };
 
-    // Строка 2 H1 — добавляем hook для критических страниц
-    const h1Sub =
-        locale === 'en' && serviceSlug === 'moving-service'
-            ? `in ${cityName} — 247 Moves Done`
-            : locale === 'en' && serviceSlug === 'piano-moving'
-                ? `in ${cityName} — Straps & Blankets`
-                : locale === 'ru' && serviceSlug === 'daily-workers'
-                    ? `в ${cityName} — платите за часы`
-                    : locale === 'ru' && serviceSlug === 'piano-moving'
-                        ? `в ${cityName} — ремни, одеяла, защита`
-                        : locale === 'ru'
-                            ? `в ${cityName}`
-                            : locale === 'ka'
-                                ? `— ${cityName}`
-                                : `in ${cityName}`;
+    const defaultSub = locale === 'ru' ? `в ${cityName}` : locale === 'ka' ? `— ${cityName}` : `in ${cityName}`;
+    const h1Override = h1Lookup[`${locale}:${serviceSlug}`];
+    const h1Main = h1Override?.main ?? serviceName;
+    const h1Sub = h1Override?.sub ?? defaultSub;
 
     return (
         <main className="min-h-screen bg-[#FDFDFD] pb-24 md:pb-12">
