@@ -54,7 +54,7 @@ export default function StickyCommBar() {
     };
 
     const btnBase = [
-        "w-[58px] h-[58px]",
+        "w-[64px] h-[64px]",
         "flex items-center justify-center",
         "rounded-[22%]",
         "shadow-[0_10px_25px_rgba(0,0,0,0.22)]",
@@ -65,43 +65,52 @@ export default function StickyCommBar() {
     return (
         <nav
             aria-label={t("aria_label")}
-            className="fixed bottom-0 left-0 right-0 z-50 md:hidden flex justify-center gap-5 px-4 pb-[calc(20px+env(safe-area-inset-bottom,0px))] pt-3 pointer-events-none"
+            className="fixed bottom-0 left-0 right-0 z-50 md:hidden flex justify-center gap-7 px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3 pointer-events-none"
         >
             {/* ── CALL ── */}
-            <button
-                onClick={handleCall}
-                aria-label={t("call")}
-                className={`${btnBase} pointer-events-auto`}
-                style={{
-                    background: "linear-gradient(160deg, #5de06a 0%, #34b845 100%)",
-                }}
-            >
-                <PhoneIcon />
-            </button>
+            <div className="flex flex-col items-center gap-1.5 pointer-events-auto">
+                <button
+                    onClick={handleCall}
+                    aria-label={t("call")}
+                    className={btnBase}
+                    style={{ background: "linear-gradient(160deg, #5de06a 0%, #34b845 100%)" }}
+                >
+                    <PhoneIcon />
+                </button>
+                <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200 leading-none">
+                    {t("call")}
+                </span>
+            </div>
 
             {/* ── WHATSAPP ── */}
-            <button
-                onClick={handleWhatsApp}
-                aria-label={t("whatsapp")}
-                className={`${btnBase} pointer-events-auto`}
-                style={{
-                    background: "linear-gradient(160deg, #3de07a 0%, #1aaa52 100%)",
-                }}
-            >
-                <WhatsAppIcon />
-            </button>
+            <div className="flex flex-col items-center gap-1.5 pointer-events-auto">
+                <button
+                    onClick={handleWhatsApp}
+                    aria-label={t("whatsapp")}
+                    className={btnBase}
+                    style={{ background: "linear-gradient(160deg, #3de07a 0%, #1aaa52 100%)" }}
+                >
+                    <WhatsAppIcon />
+                </button>
+                <span className="text-[11px] font-semibold text-[#1aaa52] dark:text-[#25D366] leading-none">
+                    WhatsApp
+                </span>
+            </div>
 
             {/* ── VIBER ── */}
-            <button
-                onClick={handleViber}
-                aria-label={t("viber")}
-                className={`${btnBase} pointer-events-auto`}
-                style={{
-                    background: "linear-gradient(160deg, #9b8fff 0%, #5b4ad6 100%)",
-                }}
-            >
-                <ViberIcon />
-            </button>
+            <div className="flex flex-col items-center gap-1.5 pointer-events-auto">
+                <button
+                    onClick={handleViber}
+                    aria-label={t("viber")}
+                    className={btnBase}
+                    style={{ background: "linear-gradient(160deg, #9b8fff 0%, #5b4ad6 100%)" }}
+                >
+                    <ViberIcon />
+                </button>
+                <span className="text-[11px] font-semibold text-[#5b4ad6] dark:text-[#9b8fff] leading-none">
+                    Viber
+                </span>
+            </div>
         </nav>
     );
 }
