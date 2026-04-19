@@ -39,6 +39,17 @@ body {
     @apply bg-white/70 backdrop-blur-lg border border-white/20;
   }
 
+  /* Samsung Internet / older Safari: -webkit-backdrop-filter fallback */
+  .backdrop-blur-xl {
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+
+  /* Body bottom padding so StickyCommBar never covers page CTAs on mobile */
+  .page-scroll-padding {
+    @apply pb-[calc(72px+env(safe-area-inset-bottom,0px))] md:pb-0;
+  }
+
   /* Premium Shadow */
   .shadow-premium {
     box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.05), 0 0 10px -5px rgba(0, 0, 0, 0.02);

@@ -52,7 +52,10 @@ export default async function LocaleLayout({
             <body className={locale === 'ka' ? notoSansGeorgian.className : inter.className}>
                 <NextIntlClientProvider locale={locale} messages={messages}>
                     <Navbar />
-                    {children}
+                    {/* page-scroll-padding adds bottom space on mobile so StickyCommBar never covers last CTA */}
+                    <div className="page-scroll-padding">
+                        {children}
+                    </div>
                     <FloatingActions />
                     <StickyCommBar />
                 </NextIntlClientProvider>

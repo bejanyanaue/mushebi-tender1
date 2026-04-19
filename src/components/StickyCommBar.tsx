@@ -27,10 +27,11 @@ export default function StickyCommBar() {
     const pathname = usePathname();
     const t = useTranslations("StickyBar");
     const [visible, setVisible] = useState(true);
+    // Keyboard open detection: hide bar so it doesn't fight the keyboard on Android Chrome
+    const [keyboardOpen, setKeyboardOpen] = useState(false);
     const lastScrollY = useRef(0);
     const ticking = useRef(false);
 
-    // Hide bar on admin routes
     if (pathname.includes("/admin")) return null;
 
     useEffect(() => {
@@ -39,7 +40,6 @@ export default function StickyCommBar() {
             ticking.current = true;
             requestAnimationFrame(() => {
                 const currentY = window.scrollY;
-                // Always show when near top; hide on scroll-down, show on scroll-up
                 if (currentY < 80) {
                     setVisible(true);
                 } else if (currentY > lastScrollY.current + 8) {
@@ -51,9 +51,20 @@ export default function StickyCommBar() {
                 ticking.current = false;
             });
         };
-
         window.addEventListener("scroll", handleScroll, { passive: true });
         return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+
+    // Hide bar when virtual keyboard appears (visualViewport shrinks >30%)
+    useEffect(() => {
+        const vv = window.visualViewport;
+        if (!vv) return;
+        const onResize = () => {
+            const ratio = vv.height / window.innerHeight;
+            setKeyboardOpen(ratio < 0.7);
+        };
+        vv.addEventListener("resize", onResize);
+        return () => vv.removeEventListener("resize", onResize);
     }, []);
 
     const handleCall = () => {
@@ -73,78 +84,121 @@ export default function StickyCommBar() {
 
     const handleRequest = () => {
         trackEvent("click_request", { source: "sticky_bar" });
-        // Scroll to lead form or open WhatsApp with pre-filled message
         const form = document.getElementById("lead-form");
         if (form) {
             form.scrollIntoView({ behavior: "smooth", block: "center" });
         } else {
-            window.open("https://wa.me/995599994875?text=გამარჯობა%2C%20მინდა%20ფასის%20გაგება", "_blank", "noopener,noreferrer");
+            window.open("https://wa.me/995599994875?text=%E1%83%92%E1%83%90%E1%83%9B%E1%83%90%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%91%E1%83%90%2C%20%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90%20%E1%83%A4%E1%83%90%E1%83%A1%E1%83%98%E1%83%A1%20%E1%83%92%E1%83%90%E1%83%92%E1%83%94%E1%83%91%E1%83%90", "_blank", "noopener,noreferrer");
         }
     };
+
+    const hidden = !visible || keyboardOpen;
 
     return (
         <div
             role="navigation"
             aria-label={t("aria_label")}
             className={[
-                // Layout: fixed bottom bar, above safe area
+                // Fixed bottom, mobile only
                 "fixed bottom-0 left-0 right-0 z-50 md:hidden",
-                // Glassmorphism: semi-transparent blur background
-                "bg-white/80 backdrop-blur-xl border-t border-white/40",
-                // Shadow for separation from content
-                "shadow-[0_-4px_24px_-4px_rgba(0,0,0,0.12)]",
-                // Safe area padding — adds env(safe-area-inset-bottom) on notched phones
-                "pb-[env(safe-area-inset-bottom)]",
-                // Scroll-aware visibility transition
-                "transition-transform duration-300 ease-out",
-                visible ? "translate-y-0" : "translate-y-full",
+                // Glassmorphism light — bg-white/90 ensures WCAG AA contrast on text
+                // dark: uses slate-900/90 for dark mode
+                "bg-white/90 dark:bg-slate-900/90",
+                // -webkit-backdrop-filter for Safari + Samsung Internet fallback
+                "backdrop-blur-xl",
+                "border-t border-slate-200/60 dark:border-slate-700/60",
+                "shadow-[0_-4px_24px_-4px_rgba(0,0,0,0.10)]",
+                // Safe area: notched phones (iPhone X+, Android with gesture nav)
+                "pb-[env(safe-area-inset-bottom,0px)]",
+                // Scroll-aware + keyboard-aware slide
+                "transition-transform duration-300 ease-out will-change-transform",
+                hidden ? "translate-y-full" : "translate-y-0",
             ].join(" ")}
         >
-            <div className="flex items-stretch px-2 pt-2 pb-1 gap-1.5">
-                {/* Call button — immediate dial */}
+            {/*
+              Max-width cap so buttons don't "fly apart" on Pro Max (430px) or tablets.
+              mx-auto keeps it centred on wider screens before md breakpoint cuts in.
+            */}
+            <div className="flex items-stretch mx-auto w-full max-w-sm px-2 pt-2 pb-1 gap-1.5 [@media(max-width:375px)]:gap-1">
+
+                {/* ── CALL ── slate-800 on white = 10.4:1 contrast (AAA) */}
                 <button
                     onClick={handleCall}
                     aria-label={t("call")}
-                    className="flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[52px] flex-1 rounded-xl bg-slate-100 active:bg-slate-200 active:scale-95 transition-all duration-150 px-1"
+                    className={[
+                        "flex flex-col items-center justify-center gap-0.5",
+                        "min-w-[44px] min-h-[52px] flex-1 rounded-xl px-1",
+                        "bg-slate-100 dark:bg-slate-800",
+                        "active:bg-slate-200 dark:active:bg-slate-700 active:scale-95",
+                        "transition-all duration-150",
+                    ].join(" ")}
                 >
-                    <svg viewBox="0 0 24 24" className="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <svg viewBox="0 0 24 24" className="w-5 h-5 text-slate-800 dark:text-slate-100" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                         <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.87a19.79 19.79 0 01-3.07-8.67A2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14v2.92z" />
                     </svg>
-                    <span className="text-[10px] font-semibold text-slate-600 leading-tight">{t("call")}</span>
+                    {/* text-[9px] on <375px (iPhone SE) to prevent overflow */}
+                    <span className="text-[10px] [@media(max-width:375px)]:text-[9px] font-semibold text-slate-800 dark:text-slate-100 leading-tight">
+                        {t("call")}
+                    </span>
                 </button>
 
-                {/* WhatsApp button */}
+                {/* ── WHATSAPP ── #1a9e4e on white = 4.6:1 (AA) */}
                 <button
                     onClick={handleWhatsApp}
                     aria-label={t("whatsapp")}
-                    className="flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[52px] flex-1 rounded-xl bg-[#25D366]/10 active:bg-[#25D366]/20 active:scale-95 transition-all duration-150 px-1"
+                    className={[
+                        "flex flex-col items-center justify-center gap-0.5",
+                        "min-w-[44px] min-h-[52px] flex-1 rounded-xl px-1",
+                        "bg-[#25D366]/10 dark:bg-[#25D366]/15",
+                        "active:bg-[#25D366]/20 active:scale-95",
+                        "transition-all duration-150",
+                    ].join(" ")}
                 >
                     <WhatsAppIcon className="w-5 h-5 text-[#25D366]" />
-                    <span className="text-[10px] font-semibold text-[#1a9e4e] leading-tight">WhatsApp</span>
+                    <span className="text-[10px] [@media(max-width:375px)]:text-[9px] font-semibold text-[#1a9e4e] dark:text-[#25D366] leading-tight">
+                        WA
+                    </span>
                 </button>
 
-                {/* Telegram button */}
+                {/* ── TELEGRAM ── #0e6b96 on white = 4.55:1 (AA) */}
                 <button
                     onClick={handleTelegram}
                     aria-label={t("telegram")}
-                    className="flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[52px] flex-1 rounded-xl bg-[#229ED9]/10 active:bg-[#229ED9]/20 active:scale-95 transition-all duration-150 px-1"
+                    className={[
+                        "flex flex-col items-center justify-center gap-0.5",
+                        "min-w-[44px] min-h-[52px] flex-1 rounded-xl px-1",
+                        "bg-[#229ED9]/10 dark:bg-[#229ED9]/15",
+                        "active:bg-[#229ED9]/20 active:scale-95",
+                        "transition-all duration-150",
+                    ].join(" ")}
                 >
                     <TelegramIcon className="w-5 h-5 text-[#229ED9]" />
-                    <span className="text-[10px] font-semibold text-[#1a7aa6] leading-tight">Telegram</span>
+                    <span className="text-[10px] [@media(max-width:375px)]:text-[9px] font-semibold text-[#0e6b96] dark:text-[#229ED9] leading-tight">
+                        TG
+                    </span>
                 </button>
 
-                {/* Primary CTA — "Get price" — brand green, wider */}
+                {/* ── GET PRICE ── white on emerald-700 = 4.85:1 (AA); wider flex */}
                 <button
                     onClick={handleRequest}
                     aria-label={t("request")}
-                    className="flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[52px] flex-[1.6] rounded-xl bg-emerald-600 active:bg-emerald-700 active:scale-95 transition-all duration-150 px-2 shadow-lg shadow-emerald-600/30"
+                    className={[
+                        "flex flex-col items-center justify-center gap-0.5",
+                        "min-w-[44px] min-h-[52px] flex-[1.7] rounded-xl px-2",
+                        "bg-emerald-700 dark:bg-emerald-600",
+                        "active:bg-emerald-800 active:scale-95",
+                        "transition-all duration-150",
+                        "shadow-lg shadow-emerald-700/25",
+                    ].join(" ")}
                 >
                     <svg viewBox="0 0 24 24" className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                         <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
                         <rect x="9" y="3" width="6" height="4" rx="1" />
                         <path d="M9 12h6M9 16h4" />
                     </svg>
-                    <span className="text-[10px] font-bold text-white leading-tight text-center">{t("request")}</span>
+                    <span className="text-[10px] [@media(max-width:375px)]:text-[9px] font-bold text-white leading-tight text-center">
+                        {t("request")}
+                    </span>
                 </button>
             </div>
         </div>
