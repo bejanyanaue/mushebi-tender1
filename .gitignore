@@ -43,4 +43,7 @@ next-env.d.ts
 # google drive temp
 .tmp.driveupload/
 
+# Claude Code agent files
+.agent/
+
 .vercel
