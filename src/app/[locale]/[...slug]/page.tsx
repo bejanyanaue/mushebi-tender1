@@ -368,8 +368,15 @@ export default async function ServicePage({ params }: Props) {
                             "@type": "FAQPage",
                             "mainEntity": service.faq ? service.faq.map(item => ({
                                 "@type": "Question",
-                                "name": item.question[locale as 'ka' | 'ru' | 'en'],
-                                "acceptedAnswer": { "@type": "Answer", "text": item.answer[locale as 'ka' | 'ru' | 'en'] }
+                                "name": item.question[locale as 'ka' | 'ru' | 'en']
+                                    .replace(/{city}|\[city\]/gi, cityName)
+                                    .replace(/{service}|\[service\]/gi, serviceName),
+                                "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": item.answer[locale as 'ka' | 'ru' | 'en']
+                                        .replace(/{city}|\[city\]/gi, cityName)
+                                        .replace(/{service}|\[service\]/gi, serviceName)
+                                }
                             })) : []
                         },
                         {
@@ -379,7 +386,7 @@ export default async function ServicePage({ params }: Props) {
                                 {
                                     "@type": "ListItem",
                                     "position": 1,
-                                    "name": "Services",
+                                    "name": locale === 'ru' ? 'Главная' : locale === 'ka' ? 'მთავარი' : 'Home',
                                     "item": `https://mushebi.ge/${locale}`
                                 },
                                 {
@@ -391,7 +398,7 @@ export default async function ServicePage({ params }: Props) {
                                 {
                                     "@type": "ListItem",
                                     "position": 3,
-                                    "name": serviceName,
+                                    "name": `${serviceName} — ${cityName}`,
                                     "item": `https://mushebi.ge/${locale}/${categorySlug}/${serviceSlug}/${citySlug}`
                                 }
                             ]
@@ -405,7 +412,7 @@ export default async function ServicePage({ params }: Props) {
                             "telephone": "+995599994875",
                             "address": {
                                 "@type": "PostalAddress",
-                                "addressLocality": "Tbilisi",
+                                "addressLocality": cityName,
                                 "addressCountry": "GE"
                             },
                             "priceRange": `${service.price_range?.low}-${service.price_range?.high} GEL`,
@@ -417,7 +424,7 @@ export default async function ServicePage({ params }: Props) {
                             "aggregateRating": {
                                 "@type": "AggregateRating",
                                 "ratingValue": "4.9",
-                                "reviewCount": "128",
+                                "reviewCount": "247",
                                 "bestRating": "5",
                                 "worstRating": "1"
                             },

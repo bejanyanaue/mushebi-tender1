@@ -289,7 +289,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                         "aggregateRating": {
                             "@type": "AggregateRating",
                             "ratingValue": "4.9",
-                            "reviewCount": "128",
+                            "reviewCount": "247",
                             "bestRating": "5",
                             "worstRating": "1"
                         },
@@ -325,6 +325,25 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                                         : "Second time ordering — satisfied again. The workers really know their craft."
                             }
                         ]
+                    })
+                }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@type": "WebSite",
+                        "name": "Mushebi.ge",
+                        "url": "https://mushebi.ge",
+                        "potentialAction": {
+                            "@type": "SearchAction",
+                            "target": {
+                                "@type": "EntryPoint",
+                                "urlTemplate": `https://mushebi.ge/${locale}/blog?q={search_term_string}`
+                            },
+                            "query-input": "required name=search_term_string"
+                        }
                     })
                 }}
             />

@@ -37,7 +37,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         });
     });
 
-    // 3. English pages — only for major cities (not districts)
+    // 3. English pages — major cities with higher priority for Tbilisi
+    // EN pages drive 0-CTR high-impression queries (moving companies, piano moving company near me)
     const majorCities = citiesData.slice(0, 6); // First 6 are major cities
     majorCities.forEach(city => {
         servicesData.forEach(category => {
@@ -45,8 +46,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
                 sitemapEntries.push({
                     url: `${BASE_URL}/en/${category.slug}/${service.slug}/${city.slug}`,
                     lastModified: new Date(),
-                    changeFrequency: 'monthly',
-                    priority: 0.5,
+                    changeFrequency: 'weekly',
+                    priority: city.slug === 'tbilisi' ? 0.8 : 0.6,
                 });
             });
         });
