@@ -100,8 +100,7 @@
         "call": "Call",
         "whatsapp": "WhatsApp",
         "telegram": "Telegram",
-        "request": "Get Price",
-        "request_hint": "Manager replies in 5 min",
+        "viber": "Write on Viber",
         "wa_message": "Hello! I'd like to get a moving quote.\n\nFrom → To:\nFloor / Elevator:\nLarge items (safe, piano, wardrobe):\nDisassembly/assembly needed: yes / no\n\n(Please attach photos 📸)"
     },
     "CargoCalculator": {
