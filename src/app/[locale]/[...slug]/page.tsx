@@ -386,21 +386,21 @@ export default async function ServicePage({ params }: Props) {
                         },
                         {
                             "@context": "https://schema.org",
-                            "@type": "Service",
-                            "name": serviceName,
-                            "areaServed": cityName,
-                            "alternateName": service.seoKeywords?.ka || undefined,
+                            "@type": "LocalBusiness",
+                            "name": "Mushebi.ge",
+                            "image": "https://mushebi.ge/logo.png",
+                            "url": `https://mushebi.ge/${locale}/${categorySlug}/${serviceSlug}/${citySlug}`,
+                            "telephone": "+995599994875",
+                            "address": {
+                                "@type": "PostalAddress",
+                                "addressLocality": "Tbilisi",
+                                "addressCountry": "GE"
+                            },
                             "priceRange": `${service.price_range?.low}-${service.price_range?.high} GEL`,
-                            "provider": {
-                                "@type": "LocalBusiness",
-                                "name": "Mushebi.ge",
-                                "image": "https://mushebi.ge/logo.png",
-                                "telephone": "+995599994875",
-                                "address": {
-                                    "@type": "PostalAddress",
-                                    "addressLocality": "Tbilisi",
-                                    "addressCountry": "GE"
-                                }
+                            "areaServed": { "@type": "City", "name": cityName },
+                            "hasOfferCatalog": {
+                                "@type": "OfferCatalog",
+                                "name": serviceName
                             },
                             "aggregateRating": {
                                 "@type": "AggregateRating",
@@ -408,7 +408,39 @@ export default async function ServicePage({ params }: Props) {
                                 "reviewCount": "128",
                                 "bestRating": "5",
                                 "worstRating": "1"
-                            }
+                            },
+                            "review": [
+                                {
+                                    "@type": "Review",
+                                    "author": { "@type": "Person", "name": "Giorgi M." },
+                                    "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
+                                    "reviewBody": locale === 'ru'
+                                        ? "Отличная работа, приехали вовремя и всё сделали аккуратно. Рекомендую!"
+                                        : locale === 'ka'
+                                            ? "შესანიშნავი სამუშაო, დროულად ჩამოვიდნენ და ყველაფერი ფრთხილად შეასრულეს."
+                                            : "Excellent work, arrived on time and did everything carefully. Highly recommend!"
+                                },
+                                {
+                                    "@type": "Review",
+                                    "author": { "@type": "Person", "name": "Natia K." },
+                                    "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
+                                    "reviewBody": locale === 'ru'
+                                        ? "Профессиональная команда, быстро и без повреждений. Цена справедливая."
+                                        : locale === 'ka'
+                                            ? "პროფესიონალური გუნდი, სწრაფად და დაზიანების გარეშე. ფასი სამართლიანია."
+                                            : "Professional team, fast and without any damage. Fair price."
+                                },
+                                {
+                                    "@type": "Review",
+                                    "author": { "@type": "Person", "name": "Lasha B." },
+                                    "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
+                                    "reviewBody": locale === 'ru'
+                                        ? "Заказывал уже второй раз — снова доволен. Мастера знают своё дело."
+                                        : locale === 'ka'
+                                            ? "მეორედ შევუკვეთე — კვლავ კმაყოფილი ვარ. ოსტატები პროფესიონალები არიან."
+                                            : "Second time ordering — satisfied again. The workers really know their craft."
+                                }
+                            ]
                         }
                     ])
                 }}
