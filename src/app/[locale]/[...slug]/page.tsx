@@ -421,6 +421,38 @@ export default async function ServicePage({ params }: Props) {
                         },
                         {
                             "@context": "https://schema.org",
+                            "@type": "Service",
+                            "name": serviceName,
+                            "provider": {
+                                "@type": "LocalBusiness",
+                                "name": "Mushebi.ge",
+                                "image": "https://mushebi.ge/logo.png",
+                                "telephone": "+995599994875",
+                                "url": "https://mushebi.ge"
+                            },
+                            "areaServed": { "@type": "City", "name": cityName },
+                            "aggregateRating": {
+                                "@type": "AggregateRating",
+                                "ratingValue": "4.9",
+                                "reviewCount": "247",
+                                "bestRating": "5",
+                                "worstRating": "1"
+                            },
+                            "offers": {
+                                "@type": "Offer",
+                                "price": service.price_range?.low,
+                                "priceCurrency": "GEL",
+                                "priceSpecification": {
+                                    "@type": "UnitPriceSpecification",
+                                    "price": service.price_range?.low,
+                                    "priceCurrency": "GEL",
+                                    "minPrice": service.price_range?.low,
+                                    "maxPrice": service.price_range?.high
+                                }
+                            }
+                        },
+                        {
+                            "@context": "https://schema.org",
                             "@type": "LocalBusiness",
                             "name": "Mushebi.ge",
                             "image": "https://mushebi.ge/logo.png",
