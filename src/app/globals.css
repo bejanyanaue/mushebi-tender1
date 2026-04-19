@@ -47,7 +47,7 @@ body {
 
   /* Body bottom padding so StickyCommBar never covers page CTAs on mobile */
   .page-scroll-padding {
-    @apply pb-[calc(72px+env(safe-area-inset-bottom,0px))] md:pb-0;
+    @apply pb-[calc(100px+env(safe-area-inset-bottom,0px))] md:pb-0;
   }
 
   /* Premium Shadow */
