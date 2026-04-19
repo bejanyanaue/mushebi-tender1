@@ -239,10 +239,15 @@ export const servicesData = [
                         "услуги грузчиков Тбилиси"
                     ],
                     "en": [
+                        "local movers",
+                        "house movers",
+                        "apartment movers",
+                        "cheap movers near me",
                         "movers Tbilisi hourly",
                         "laborers Tbilisi English-speaking",
                         "heavy lifting Tbilisi",
-                        "hire movers Tbilisi"
+                        "hire movers Tbilisi",
+                        "hiring movers"
                     ]
                 },
                 "faq": [
@@ -326,14 +331,15 @@ export const servicesData = [
                         "musha dgiurad"
                     ],
                     "ru": [
+                        "перевозка пианино",
                         "перевозка рояля",
+                        "перевозка пианино Тбилиси",
+                        "грузчики пианино",
+                        "сколько стоит перевозка пианино",
                         "с грузчиками",
                         "на ремнях",
                         "такелажные работы",
-                        "аккуратно",
-                        "pianinos gadatana",
-                        "roialis gadazidva",
-                        "musha dgiurad"
+                        "аккуратно"
                     ],
                     "en": [
                         "piano moving company",
@@ -634,13 +640,16 @@ export const servicesData = [
                         "сборка мебели"
                     ],
                     "en": [
+                        "furniture assembly",
+                        "furniture installation",
+                        "furniture assembly service",
+                        "furniture assembly service near me",
+                        "furniture transport",
                         "IKEA assembly",
                         "kitchen installation",
                         "wardrobe building",
                         "bed assembly",
-                        "tools provided",
-                        "IKEA",
-                        "furniture assembly"
+                        "tools provided"
                     ]
                 },
                 "faq": [
@@ -728,10 +737,17 @@ export const servicesData = [
                         "грузчики вынести мусор"
                     ],
                     "en": [
-                        "construction waste removal Tbilisi",
+                        "junk removal",
                         "junk removal Tbilisi",
-                        "debris removal service Georgia",
-                        "English-speaking movers Tbilisi"
+                        "junk removal near me",
+                        "junk removal services",
+                        "removal company",
+                        "removal company Tbilisi",
+                        "debris removal service",
+                        "rubble removal near me",
+                        "construction waste removal Tbilisi",
+                        "hauling services near me",
+                        "hauling company near me"
                     ]
                 },
                 "faq": [

@@ -10,7 +10,7 @@ import ServicePageClient from '@/components/ServicePageClient';
 import RelatedServicesBlock from '@/components/ServicePage/RelatedServicesBlock';
 import { Link } from '@/i18n/routing';
 import * as Icons from 'lucide-react';
-import { CheckCircle, ShieldCheck, Star, MapPin, ArrowLeft, Clock } from 'lucide-react';
+import { ShieldCheck, Star, MapPin, ArrowLeft, Clock } from 'lucide-react';
 
 type Props = {
     params: Promise<{ locale: string; slug: string[] }>;
@@ -43,15 +43,27 @@ export async function generateMetadata({ params }: Props) {
     const connector = locale === 'ru' ? ' в ' : locale === 'ka' ? ' — ' : ' in ';
     const keywords = service.seoKeywords ? service.seoKeywords[locale as 'ka' | 'en' | 'ru'] : [];
 
-    // CTR-optimised titles — EN uses "company" to match "moving company / piano moving company" queries
+    // CTR-optimised titles — match exact GSC query intents
     const enTitleSuffix = serviceSlug === 'moving-service' || serviceSlug === 'office-moving'
         ? `Moving Company in ${cityName} | ${serviceName} from ${service.price_range?.low} GEL`
         : serviceSlug === 'piano-moving'
             ? `Piano Moving Company in ${cityName} | Near You | from ${service.price_range?.low} GEL`
-            : `${serviceName} in ${cityName}: Reliable Team | from ${service.price_range?.low} GEL`;
+            : serviceSlug === 'garbage-removal'
+                ? `Junk & Removal Company in ${cityName} | Debris Hauling from ${service.price_range?.low} GEL`
+                : serviceSlug === 'furniture-assembly'
+                    ? `Furniture Assembly & Installation in ${cityName} | from ${service.price_range?.low} GEL`
+                    : `${serviceName} in ${cityName}: Reliable Team | from ${service.price_range?.low} GEL`;
+
+    const ruTitleSuffix = serviceSlug === 'daily-workers'
+        ? `Грузчики на час в ${cityName} | от ${service.price_range?.low} ₾/час`
+        : serviceSlug === 'piano-moving'
+            ? `Перевозка пианино в ${cityName} | Такелаж от ${service.price_range?.low} ₾`
+            : serviceSlug === 'garbage-removal'
+                ? `Вывоз мусора в ${cityName}: грузчики от ${service.price_range?.low} ₾`
+                : `${serviceName}${connector}${cityName}: надежные мастера | от ${service.price_range?.low} ₾`;
 
     const titleTemplate = locale === 'ru'
-        ? `${serviceName}${connector}${cityName}: надежные мастера | от ${service.price_range?.low} ₾`
+        ? ruTitleSuffix
         : locale === 'ka'
             ? `${serviceName} ${cityName}-ში: პროფესიონალი მუშები | ფასი ${service.price_range?.low} ₾-დან`
             : enTitleSuffix;
@@ -66,7 +78,11 @@ export async function generateMetadata({ params }: Props) {
                     ? `Local piano moving company in ${cityName}. Specialized equipment, protective wrapping, any floor. Grand piano & upright. Fixed price ${service.price_range?.low}–${service.price_range?.high} GEL. Call now.`
                     : serviceSlug === 'cargo-taxi'
                         ? `Need to call a cargo taxi in ${cityName}? Available 24/7, fixed rates from ${service.price_range?.low} GEL. Minivans & box trucks. Book via WhatsApp in minutes.`
-                        : `Looking for ${serviceName} in ${cityName}? Verified professional team, 45-min arrival. Fixed prices from ${service.price_range?.low} GEL. Available 24/7.`;
+                        : serviceSlug === 'garbage-removal'
+                            ? `Junk removal & removal company in ${cityName}. We haul construction debris, old furniture & rubbish from any floor. Fixed price from ${service.price_range?.low} GEL. 45-min arrival, 24/7.`
+                            : serviceSlug === 'furniture-assembly'
+                                ? `Furniture assembly & installation in ${cityName}. IKEA, wardrobes, beds, kitchens — fully equipped team arrives in 45 min. Fixed price from ${service.price_range?.low} GEL.`
+                                : `Looking for ${serviceName} in ${cityName}? Verified professional team, 45-min arrival. Fixed prices from ${service.price_range?.low} GEL. Available 24/7.`;
 
     const baseUrl = 'https://mushebi.ge';
     const currentPath = `/${locale}/${categorySlug}/${serviceSlug}/${citySlug}`;
