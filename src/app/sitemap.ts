@@ -53,7 +53,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
         });
     });
 
-    // 4. Blog Index — all locales
+    // 4. Vacancies Page — all locales
+    routing.locales.forEach(locale => {
+        sitemapEntries.push({
+            url: `${BASE_URL}/${locale}/vacancies`,
+            lastModified: new Date(),
+            changeFrequency: 'weekly',
+            priority: 0.8,
+        });
+    });
+
+    // 6. Blog Index — all locales
     routing.locales.forEach(locale => {
         sitemapEntries.push({
             url: `${BASE_URL}/${locale}/blog`,
@@ -63,7 +73,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         });
     });
 
-    // 5. Blog Posts — all locales
+    // 7. Blog Posts — all locales
     const { blogData } = require('@/data/blog');
     routing.locales.forEach(locale => {
         blogData.forEach((post: any) => {

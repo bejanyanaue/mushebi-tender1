@@ -375,5 +375,103 @@ export const blogData: BlogPost[] = [
                 "**5. Why Mushebi.ge?** We offer a 'Store-to-Room' service. We pick up your furniture from the warehouse, deliver it to your floor, and assemble it on the spot."
             ]
         }
+    },
+    {
+        id: "8",
+        slug: "avejis-gadazidva-gidi",
+        date: "2026-04-15",
+        readingTime: "5 min",
+        author: {
+            name: "Mushebi.ge Team",
+            avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=256&auto=format&fit=crop",
+            role: {
+                ka: "სერვისის ექსპერტები",
+                ru: "Эксперты сервиса",
+                en: "Service Experts"
+            }
+        },
+        thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?q=80&w=1200&auto=format&fit=crop",
+        title: {
+            ka: "ავეჯის გადაზიდვა თბილისში: სრული გიდი ფასებით 2025",
+            ru: "Перевозка мебели в Тбилиси: полный гид с ценами 2025",
+            en: "Furniture Moving in Tbilisi: Complete Price Guide 2025"
+        },
+        excerpt: {
+            ka: "ავეჯის გადაზიდვა 30₾-დან — რეალური ფასები, ლაიფჰაქები სართულებზე ჩამოტანისთვის და როგორ ავირჩიოთ სანდო კომპანია.",
+            ru: "Перевозка мебели от 30₾ — реальные цены, советы по спуску с этажей без лифта и как выбрать надёжную компанию.",
+            en: "Furniture moving from 30 GEL — real prices, tips for carrying down without an elevator and how to choose a reliable company."
+        },
+        content: {
+            ka: [
+                "ავეჯის გადაზიდვა თბილისში ყველა შემთხვევაში განსხვავებულ ხარჯს ნიშნავს — ერთ სავარძელს სხვა ღირს, ხოლო სრულ კვარტირას — სხვა. ეს სტატია დაგეხმარება გაიგო რეალური ფასები და ზედმეტი ხარჯების თავიდან აცილებაში.",
+                "**ფასების სიახლე 2025 წლისათვის:** ერთი ნივთის (სავარძელი, საწოლი, კარადა) გადაზიდვა ქალაქის ფარგლებში ღირს 30-60₾. სრული ბინის გადაბარგება 1-2-ოთახიანი — 100-250₾, 3-4-ოთახიანი — 250-500₾. ეს ფასები მოიცავს მუშების მუშაობას, ტრანსპორტს და სტანდარტულ ჩამოტანას.",
+                "**ლიფტის გარეშე სართულები:** ბევრი კომპანია სართულების ანაზღაურებას ამატებს. Mushebi.ge-ზე კი ეს ფასში შედის — ჩვენი მუშები ჩამოიტანენ ავეჯს ნებისმიერი სართულიდან კიბეებით, დამატებითი გადახდის გარეშე.",
+                "**ფასის შეფარდება 30₾-ზე:** ინტერნეტში ხშირად ნახავთ 'ავეჯის გადაზიდვა 30 ლარი'. ეს ფასი ეხება ერთ მცირე ნივთს ახლო მანძილზე — მაგ. სავარძელი ერთ უბანში. სრული კვარტირის გადაბარგება რა თქმა უნდა მეტი ღირს, მაგრამ 30₾ ფასი ნამდვილად არსებობს ერთი ნივთისთვის.",
+                "**სანდო კომპანიის არჩევა:** ყურადღება მიაქციეთ სამ ფაქტორს: 1) ფიქსირებული ფასი — ადგილზე ფასის მატება დაუშვებელია; 2) გამოცდილება — მინიმუმ 2 წელი ბაზარზე; 3) WhatsApp-ი ან ონლაინ-ჯავშანი — ეს ნიშნავს, რომ კომპანია ორგანიზებულია. Mushebi.ge-ზე ყველა ეს პირობა შეკრებილია — გამოიძახეთ WhatsApp-ით."
+            ],
+            ru: [
+                "Перевозка мебели в Тбилиси имеет разную стоимость в зависимости от объёма: один диван и полная квартира — это совершенно разные цены. Эта статья поможет вам разобраться в реальных расценках и избежать переплат.",
+                "**Актуальные цены 2025 года:** Перевозка одного предмета (кресло, кровать, шкаф) по городу стоит 30-60₾. Полный переезд 1-2-комнатной квартиры — 100-250₾, 3-4-комнатной — 250-500₾. В эти цены уже входит работа грузчиков, транспорт и стандартный спуск с этажей.",
+                "**Этажи без лифта:** Многие компании добавляют доплату за этажность. В Mushebi.ge этого нет — наши грузчики спустят мебель с любого этажа по лестнице без каких-либо доплат.",
+                "**Психологический якорь «30 лари»:** В интернете вы часто увидите объявления «перевозка мебели 30 лари». Эта цена относится к одному небольшому предмету на небольшое расстояние. Полный переезд, конечно, дороже, но цена 30₾ за один предмет — абсолютная реальность.",
+                "**Как выбрать надёжную компанию:** Обращайте внимание на три вещи: 1) Фиксированная цена — на месте ничего не добавляют; 2) Опыт — минимум 2 года на рынке; 3) WhatsApp или онлайн-бронирование — это признак организованности. В Mushebi.ge всё это есть — звоните в WhatsApp."
+            ],
+            en: [
+                "Furniture moving in Tbilisi costs very differently depending on volume: one armchair versus a full apartment are completely different prices. This guide will help you understand real rates and avoid overpaying.",
+                "**2025 Price Update:** Moving a single item (sofa, bed, wardrobe) within the city costs 30-60 GEL. A full 1-2 room apartment move costs 100-250 GEL, and 3-4 rooms costs 250-500 GEL. These prices include movers, a truck, and standard stair carry.",
+                "**No Elevator? No Problem:** Many companies add surcharges for floors. At Mushebi.ge, stairs are included — our movers carry furniture down from any floor with no extra charge.",
+                "**The 30 GEL Price Anchor:** You will often see 'furniture moving 30 lari' online. This price applies to one small item over a short distance. A full apartment move costs more, but 30 GEL for a single item is absolutely real.",
+                "**Choosing a Reliable Company:** Watch for three things: 1) Fixed price — nothing added on site; 2) Experience — at least 2 years on the market; 3) WhatsApp or online booking — this signals organization. Mushebi.ge checks all three — book via WhatsApp."
+            ]
+        }
+    },
+    {
+        id: "9",
+        slug: "mushis-vakantsia-tbilisi",
+        date: "2026-04-18",
+        readingTime: "4 min",
+        author: {
+            name: "Mushebi.ge Team",
+            avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=256&auto=format&fit=crop",
+            role: {
+                ka: "სერვისის ექსპერტები",
+                ru: "Эксперты сервиса",
+                en: "Service Experts"
+            }
+        },
+        thumbnail: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=1200&auto=format&fit=crop",
+        title: {
+            ka: "მუშის ვაკანსია თბილისში: სად ეძებოთ დღიური სამუშაო 2025",
+            ru: "Вакансия рабочего в Тбилиси: где искать работу с ежедневной оплатой 2025",
+            en: "Laborer Jobs in Tbilisi: Where to Find Daily Pay Work in 2025"
+        },
+        excerpt: {
+            ka: "დღიური 50-100₾ ანაზღაურება — მტვირთავი, დამხმარე მუშა, სატვირთო მძღოლი. სად ეძებოთ სამუშაო, რა ვებ-გვერდებია და Mushebi.ge-ს განხილვა.",
+            ru: "Ежедневная зарплата 50-100₾ — грузчик, подсобный рабочий, водитель. Где искать работу, какие сайты использовать и обзор Mushebi.ge.",
+            en: "Daily pay 50-100 GEL — porter, handyman, driver. Where to look, which sites to use and a review of Mushebi.ge."
+        },
+        content: {
+            ka: [
+                "თბილისში დღიური სამუშაოს ბაზარი სწრაფად ვითარდება. მტვირთავი, დამხმარე მუშა ან სატვირთო მძღოლი — ეს პროფესიები მოთხოვნადია ყოველ დღე. სტატიაში განვიხილავთ სად ეძებოთ სამუშაო და რა ვარიანტები გაქვთ.",
+                "**SS.ge / Jobs.ss.ge:** ყველაზე პოპულარული საიტი, სადაც შეხვდებით ათასობით განცხადებას. ნაკლი — ბევრი ძველი განცხადება, ხშირად მოჩვენებითი ვაკანსიები. ანაზღაურება: 50-150₾/დღე გამოცდილების მიხედვით.",
+                "**Mymarket.ge:** ძირითადად კომერციული ვაკანსიები. ნახავთ მოთხოვნებს სამშენებლო ფირმებიდან, სასტუმრო-რესტორნებიდან, საწყობებიდან. ანაზღაურება: 40-80₾/დღე.",
+                "**Mushebi.ge — სწრაფი გზა:** ჩვენ ყოველ დღე გვჭირდება მუშები გადაბარგების, ავეჯის გადაზიდვის და სამშენებლო სამუშაოებისთვის. ჩვენთან სამუშაოს მოძებნა მარტივია — მოგვწერეთ WhatsApp-ზე. ანაზღაურება: 50-100₾/დღე, გადახდა ყოველდღე.",
+                "**რჩევები სამუშაოს ძებნისას:** 1) ყოველთვის გაარკვიეთ ფიქსირებულია თუ საათობრივია ანაზღაურება; 2) ნუ შეთანხმდებით 'ანაზღაურება — შეთანხმებით' — ითხოვეთ კონკრეტული ციფრი; 3) Mushebi.ge-ზე ჩვენ ვიხდით ყოველდღე — გაყინვის გარეშე; 4) ფხიზელი ყოფნა და პუნქტუალობა — ეს ჩვენი მთავარი მოთხოვნაა."
+            ],
+            ru: [
+                "Рынок дневного труда в Тбилиси быстро развивается. Грузчик, подсобный рабочий или водитель — эти профессии востребованы каждый день. В статье разберём, где искать работу и какие варианты у вас есть.",
+                "**SS.ge / Jobs.ss.ge:** Самый популярный сайт с тысячами объявлений. Минус — много устаревших вакансий и фиктивных предложений. Оплата: 50-150₾/день в зависимости от опыта.",
+                "**Mymarket.ge:** В основном коммерческие вакансии. Здесь есть запросы от строительных фирм, гостиниц, ресторанов и складов. Оплата: 40-80₾/день.",
+                "**Mushebi.ge — быстрый путь:** Нам каждый день нужны рабочие для переездов, перевозки мебели и строительных работ. Найти работу у нас просто — напишите в WhatsApp. Оплата: 50-100₾/день, расчёт ежедневно.",
+                "**Советы при поиске работы:** 1) Всегда уточняйте — фиксированная или почасовая оплата; 2) Не соглашайтесь на 'оплата — договорная' — требуйте конкретную сумму; 3) В Mushebi.ge мы платим каждый день — без задержек; 4) Трезвость и пунктуальность — наше главное требование."
+            ],
+            en: [
+                "The daily labor market in Tbilisi is growing fast. Porter, handyman, or cargo driver — these professions are in demand every day. In this article we cover where to find work and what options you have.",
+                "**SS.ge / Jobs.ss.ge:** The most popular site with thousands of listings. Downside — many outdated ads and ghost vacancies. Pay range: 50-150 GEL/day depending on experience.",
+                "**Mymarket.ge:** Primarily commercial vacancies. You will find requests from construction firms, hotels, restaurants, and warehouses. Pay: 40-80 GEL/day.",
+                "**Mushebi.ge — the fast track:** We need workers every day for moves, furniture transport, and construction tasks. Finding work with us is simple — just message us on WhatsApp. Pay: 50-100 GEL/day, paid daily.",
+                "**Tips when job hunting:** 1) Always clarify whether pay is fixed or hourly; 2) Never agree to 'pay by negotiation' — ask for a specific number; 3) At Mushebi.ge we pay every day — no delays; 4) Sobriety and punctuality — these are our main requirements."
+            ]
+        }
     }
 ];
