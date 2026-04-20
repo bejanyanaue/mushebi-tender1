@@ -30,6 +30,7 @@ export default function Footer() {
                             <li><Link href="/#prices" className="hover:text-emerald-400 transition block">{t('nav_prices')}</Link></li>
                             <li><Link href="/#districts" className="hover:text-emerald-400 transition block">{t('nav_districts')}</Link></li>
                             <li><Link href="/blog" className="hover:text-emerald-400 transition block">{t('nav_blog')}</Link></li>
+                            <li><Link href="/vacancies" className="hover:text-emerald-400 transition block">{t('nav_vacancies')}</Link></li>
                             <li><Link href="/#contact" className="hover:text-emerald-400 transition block">{t('nav_contact')}</Link></li>
                         </ul>
                     </div>
