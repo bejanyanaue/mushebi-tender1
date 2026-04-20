@@ -115,7 +115,7 @@ export default function StickyCommBar() {
                     style={{ background: "linear-gradient(160deg, #5de06a 0%, #34b845 100%)" }}
                 >
                     <PhoneIcon />
-                    <span>{t("call")}</span>
+                    <span>59999-48-75</span>
                 </button>
 
                 <button
