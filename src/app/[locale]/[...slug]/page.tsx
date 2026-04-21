@@ -176,6 +176,11 @@ export default async function ServicePage({ params }: Props) {
         'en:plumber':               { main: 'Emergency Plumber',                 sub: `in ${cityName} — 45-Min Arrival` },
         'en:electrician':           { main: 'Licensed Electrician',              sub: `in ${cityName} — Fast Response` },
         'en:air-conditioner':       { main: 'AC Installation & Repair',          sub: `in ${cityName} — All Brands` },
+        // KA — точные вхождения по основным ключам
+        'ka:furniture-moving':      { main: 'ავეჯის გადაზიდვა მუშებით',          sub: `— ${cityName} | 30 ლარიდან` },
+        'ka:moving-service':        { main: 'ბინის გადაბარგება',                  sub: `— ${cityName} | 100 ₾-დან` },
+        'ka:cargo-taxi':            { main: 'სატვირთო ტაქსი',                     sub: `— ${cityName} | 24/7` },
+        'ka:daily-workers':         { main: 'მუშები საათობრივად',                 sub: `— ${cityName} | 20 ₾/საათი` },
         // RU — страх → оффер
         'ru:daily-workers':         { main: `Грузчики от ${service.price_range?.low}₾/час`, sub: `в ${cityName} — платите за часы` },
         'ru:moving-service':        { main: 'Переезд 4.9★',                     sub: `в ${cityName}` },

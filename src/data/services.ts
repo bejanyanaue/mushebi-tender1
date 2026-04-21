@@ -938,9 +938,9 @@ export const servicesData = [
                     "high": 300
                 },
                 "description": {
-                    "ka": "ერთი სავარძელი, კარადა, საწოლი თუ მთელი სახლის ავეჯი — გადავიტანთ 30₾-დან. ძლიერი მუშები ჩამოვლენ 45 წუთში, ფრთხილად ჩამოიტანენ ნებისმიერი სართულიდან, ჩატვირთავენ და მიაწვდიან ახალ მისამართზე. ფასი ფიქსირებულია — სართულები და ლიფტის არარსებობა ფასს არ ამატებს.",
-                    "ru": "Один диван, шкаф, кровать или всё содержимое квартиры — перевезём от 30₾. Крепкие грузчики приедут за 45 минут, аккуратно спустят с любого этажа, погрузят и доставят на новый адрес. Цена фиксированная — этажи и отсутствие лифта не увеличивают стоимость.",
-                    "en": "One sofa, wardrobe, bed or an entire apartment — we move it from 30 GEL. Strong movers arrive in 45 minutes, carefully carry items down from any floor, load up and deliver to your new address. Fixed price — floors and no elevator do not add to the cost."
+                    "ka": "ერთი სავარძელი, კარადა, საწოლი თუ მთელი სახლის ავეჯი — ავეჯის გადაზიდვა იწყება 30 ლარიდან. ძლიერი მუშები ჩამოვლენ 45 წუთში, ფრთხილად ჩამოიტანენ ნებისმიერი სართულიდან, ჩატვირთავენ და მიაწვდიან ახალ მისამართზე. ავეჯის გადაზიდვის ფასი დამოკიდებულია მანძილზე, ტვირთის მოცულობაზე და მუშების საჭიროებაზე — ზუსტი ფასი WhatsApp-ზე, 2 წუთში.",
+                    "ru": "Один диван, шкаф, кровать или всё содержимое квартиры — перевозка мебели от 30 лари. Крепкие грузчики приедут за 45 минут, аккуратно спустят с любого этажа, погрузят и доставят на новый адрес. Цена перевозки мебели зависит от расстояния, объёма груза и необходимости грузчиков — точную стоимость сообщим в WhatsApp за 2 минуты.",
+                    "en": "One sofa, wardrobe, bed or an entire apartment — furniture moving from 30 GEL. Strong movers arrive in 45 minutes, carefully carry items down from any floor, load up and deliver to your new address. The price depends on distance, cargo volume and whether loading help is needed — get an exact quote on WhatsApp in 2 minutes."
                 },
                 "seoKeywords": {
                     "ka": [
@@ -971,6 +971,18 @@ export const servicesData = [
                     ]
                 },
                 "faq": [
+                    {
+                        "question": {
+                            "ka": "ავეჯის გადაზიდვა 30 ლარი — შესაძლებელია?",
+                            "ru": "Перевозка мебели за 30 лари — реально?",
+                            "en": "Is furniture moving from 30 GEL really possible?"
+                        },
+                        "answer": {
+                            "ka": "დიახ — პატარა ნივთის (სავარძელი, კომოდი, საწოლი) ახლომდებარე მისამართზე გადაზიდვა იწყება 30 ლარიდან. საბოლოო ფასი სამ ფაქტორზეა დამოკიდებული: მანძილი (ქალაქის შიგნით თუ რეგიონში), ტვირთის მოცულობა (ერთი ნივთი თუ სრული ბინა), ჩატვირთვა-გადმოტვირთვა (საჭიროა მუშები თუ მხოლოდ მანქანა). ავეჯის გადაზიდვის სერვისი 24 საათის განმავლობაში ხელმისაწვდომია — ზუსტი ფასი WhatsApp-ზე, 2 წუთში.",
+                            "ru": "Да — перевозка небольшого предмета (кресло, комод, кровать) на близкое расстояние начинается от 30 лари. Итоговая цена зависит от трёх факторов: расстояние (по городу или в регион), объём груза (один предмет или вся квартира), погрузка-разгрузка (нужны грузчики или только машина). Перевозка мебели доступна круглосуточно — точную стоимость сообщим в WhatsApp за 2 минуты.",
+                            "en": "Yes — moving a small item (armchair, dresser, bed) over a short distance starts from 30 GEL. The final price depends on three factors: distance (within the city or intercity), cargo volume (one item or full apartment), loading and unloading (movers needed or just the vehicle). Furniture moving service is available 24 hours — get an exact price on WhatsApp in 2 minutes."
+                        }
+                    },
                     {
                         "question": {
                             "ka": "რა ღირს ერთი ნივთის გადაზიდვა — კარადა ან სავარძელი?",
