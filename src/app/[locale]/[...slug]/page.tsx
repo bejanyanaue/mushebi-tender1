@@ -45,17 +45,19 @@ export async function generateMetadata({ params }: Props) {
 
     // CTR-optimised titles — match exact GSC query intents
     const enTitleSuffix = serviceSlug === 'moving-service' || serviceSlug === 'office-moving'
-        ? `Moving Company in ${cityName} | ${serviceName} from ${service.price_range?.low} GEL`
+        ? `Moving Company in ${cityName} | Expert Movers & Cargo Taxi from ${service.price_range?.low} GEL — Mushebi`
         : serviceSlug === 'piano-moving'
             ? `Piano Moving Company in ${cityName} | Near You | from ${service.price_range?.low} GEL`
             : serviceSlug === 'garbage-removal'
                 ? `Junk & Removal Company in ${cityName} | Debris Hauling from ${service.price_range?.low} GEL`
                 : serviceSlug === 'furniture-assembly'
                     ? `Furniture Assembly & Installation in ${cityName} | from ${service.price_range?.low} GEL`
-                    : `${serviceName} in ${cityName}: Reliable Team | from ${service.price_range?.low} GEL`;
+                    : serviceSlug === 'daily-workers'
+                        ? `Hourly Movers & Laborers in ${cityName} | from ${service.price_range?.low} GEL/hr — 45-Min Arrival`
+                        : `${serviceName} in ${cityName}: Reliable Team | from ${service.price_range?.low} GEL`;
 
     const ruTitleSuffix = serviceSlug === 'daily-workers'
-        ? `Грузчики на час в ${cityName} | от ${service.price_range?.low} ₾/час`
+        ? `Грузчики в ${cityName} | от ${service.price_range?.low} ₾/час | Выезд 45 мин — Mushebi.ge`
         : serviceSlug === 'piano-moving'
             ? `Перевозка пианино в ${cityName} | Такелаж от ${service.price_range?.low} ₾`
             : serviceSlug === 'garbage-removal'
@@ -68,12 +70,18 @@ export async function generateMetadata({ params }: Props) {
             ? `${serviceName} ${cityName}-ში: პროფესიონალი მუშები | ფასი ${service.price_range?.low} ₾-დან`
             : enTitleSuffix;
 
+    const ruDescTemplate = serviceSlug === 'daily-workers'
+        ? `Грузчики в ${cityName} от ${service.price_range?.low}₾/час — платите только за часы работы. Приедем за 45 мин, работаем 24/7. Переезды, подъём стройматериалов, разгрузка фур. Заказ в WhatsApp за 2 мин!`
+        : serviceSlug === 'moving-service' || serviceSlug === 'office-moving'
+            ? `Переезд в ${cityName} под ключ: разборка, упаковка, перевозка, сборка. Фиксированная цена от ${service.price_range?.low}₾ — без скрытых доплат. Выезд за 45 мин, 24/7. Рассчитайте стоимость в WhatsApp!`
+            : `Ищете ${serviceName.toLowerCase()} в г. ${cityName}? Проверенные специалисты, выезд за 45 минут. Цена от ${service.price_range?.low} ₾. Работаем 24/7 по всему городу.`;
+
     const descTemplate = locale === 'ru'
-        ? `Ищете ${serviceName.toLowerCase()} в г. ${cityName}? Проверенные специалисты, выезд за 45 минут. Цена от ${service.price_range?.low} ₾. Работаем 24/7 по всему городу.`
+        ? ruDescTemplate
         : locale === 'ka'
             ? `საჭიროა ${serviceName} ${cityName}-ში? პროფესიონალი მუშები, სწრაფი რეაგირება (45 წთ). ფასი ${service.price_range?.low} ₾-დან. 24/7 სერვისი.`
             : serviceSlug === 'moving-service' || serviceSlug === 'office-moving'
-                ? `Top-rated moving company in ${cityName}. Professional movers arrive in 45 min. ${serviceName} with furniture wrapping & reassembly. Fixed price from ${service.price_range?.low} GEL. Book 24/7.`
+                ? `${cityName}'s top-rated moving company — movers arrive in 45 min, furniture wrapped & reassembled included. 4.9★ (247 reviews). Fixed price from ${service.price_range?.low} GEL, no hidden fees. Book 24/7!`
                 : serviceSlug === 'piano-moving'
                     ? `Local piano moving company in ${cityName}. Specialized equipment, protective wrapping, any floor. Grand piano & upright. Fixed price ${service.price_range?.low}–${service.price_range?.high} GEL. Call now.`
                     : serviceSlug === 'cargo-taxi'
@@ -82,10 +90,26 @@ export async function generateMetadata({ params }: Props) {
                             ? `Junk removal & removal company in ${cityName}. We haul construction debris, old furniture & rubbish from any floor. Fixed price from ${service.price_range?.low} GEL. 45-min arrival, 24/7.`
                             : serviceSlug === 'furniture-assembly'
                                 ? `Furniture assembly & installation in ${cityName}. IKEA, wardrobes, beds, kitchens — fully equipped team arrives in 45 min. Fixed price from ${service.price_range?.low} GEL.`
-                                : `Looking for ${serviceName} in ${cityName}? Verified professional team, 45-min arrival. Fixed prices from ${service.price_range?.low} GEL. Available 24/7.`;
+                                : serviceSlug === 'daily-workers'
+                                    ? `Need hourly movers or laborers in ${cityName}? Strong, reliable workers arrive in 45 min — pay only for hours worked. From ${service.price_range?.low} GEL/hr. Book via WhatsApp in minutes!`
+                                    : `Looking for ${serviceName} in ${cityName}? Verified professional team, 45-min arrival. Fixed prices from ${service.price_range?.low} GEL. Available 24/7.`;
 
     const baseUrl = 'https://mushebi.ge';
     const currentPath = `/${locale}/${categorySlug}/${serviceSlug}/${citySlug}`;
+
+    // Tbilisi district pages have near-identical content to the main Tbilisi page.
+    // Consolidate crawl budget: set canonical → Tbilisi + noindex.
+    const MAJOR_CITY_SLUGS = ['tbilisi', 'batumi', 'kutaisi', 'rustavi', 'zugdidi', 'poti'];
+    if (!MAJOR_CITY_SLUGS.includes(citySlug)) {
+        return {
+            title: titleTemplate,
+            description: descTemplate,
+            robots: { index: false, follow: true },
+            alternates: {
+                canonical: `${baseUrl}/${locale}/${categorySlug}/${serviceSlug}/tbilisi`,
+            },
+        };
+    }
 
     return {
         title: titleTemplate,

@@ -18,14 +18,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
         });
     });
 
-    // 2. Dynamic Service Pages
-    // citiesData already includes both major cities AND Tbilisi districts
-    // We only generate for ka + ru (main audience) to preserve crawl budget
+    // 2. Dynamic Service Pages — ka + ru, major cities only.
+    // Tbilisi district pages are noindex (thin content), so excluded from sitemap.
+    const MAJOR_CITY_SLUGS = ['tbilisi', 'batumi', 'kutaisi', 'rustavi', 'zugdidi', 'poti'];
+    const majorCitiesData = citiesData.filter(c => MAJOR_CITY_SLUGS.includes(c.slug));
+
     const priorityLocales = ['ka', 'ru'];
     priorityLocales.forEach(locale => {
         servicesData.forEach(category => {
             category.services.forEach(service => {
-                citiesData.forEach(city => {
+                majorCitiesData.forEach(city => {
                     sitemapEntries.push({
                         url: `${BASE_URL}/${locale}/${category.slug}/${service.slug}/${city.slug}`,
                         lastModified: new Date(),
@@ -39,7 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     // 3. English pages — major cities with higher priority for Tbilisi
     // EN pages drive 0-CTR high-impression queries (moving companies, piano moving company near me)
-    const majorCities = citiesData.slice(0, 6); // First 6 are major cities
+    const majorCities = majorCitiesData;
     majorCities.forEach(city => {
         servicesData.forEach(category => {
             category.services.forEach(service => {

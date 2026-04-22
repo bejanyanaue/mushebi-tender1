@@ -60,12 +60,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
             description: 'მუშები დღიურად და გადაბარგება თბილისში — Mushebi.ge. დღიური მუშა 20₾-დან, ბინის გადაბარგება 100₾-დან. 45 წუთში ჩამოსვლა, 24/7 სერვისი.',
         },
         ru: {
-            title: 'Грузчики в Тбилиси | Переезды, Вывоз Мусора и Мастера | Mushebi.ge',
-            description: 'Грузчики и разнорабочие в Тбилиси от 20₾/час. Квартирный переезд от 100₾, вывоз строительного мусора, клининг. Выезд за 45 минут, 24/7.',
+            title: 'Грузчики в Тбилиси | от 20 ₾/час | Выезд за 45 мин — Mushebi.ge',
+            description: 'Закажите грузчиков в Тбилиси прямо сейчас — от 20 ₾/час, платите только за время работы. Квартирный переезд от 100₾, вывоз мусора, разнорабочие. Приедем за 45 минут, 24/7. Заказ в WhatsApp за 2 минуты!',
         },
         en: {
-            title: 'Moving Company in Tbilisi | Movers, Transport & Handymen | Mushebi.ge',
-            description: 'Top-rated moving company in Tbilisi. Professional movers arrive in 45 min. Apartment & office moving from 100 GEL, piano moving, daily workers. Fixed prices, 24/7.',
+            title: 'Moving Company in Tbilisi | Expert Movers & Cargo Taxi from 20 GEL — Mushebi.ge',
+            description: 'Book Tbilisi\'s top-rated moving company online. Apartment & office moves, cargo taxi, piano specialists, hourly workers. Fixed prices from 20 GEL, 45-min arrival, available 24/7. Get a quote in seconds!',
         },
     };
 
