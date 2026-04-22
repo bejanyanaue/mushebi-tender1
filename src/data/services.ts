@@ -91,6 +91,30 @@ export const servicesData = [
                     },
                     {
                         "question": {
+                            "ka": "რა ღირს სრული სერვისი — გადაბარგება გასაღებამდე?",
+                            "ru": "Сколько стоит переезд под ключ и что в него входит?",
+                            "en": "How much does a full-service all-inclusive move cost?"
+                        },
+                        "answer": {
+                            "ka": "სრული სერვისი (ავეჯის დაშლა, შეფუთვა, ტრანსპორტი, სართულებიდან ჩამოტანა, ახალ ბინაში ახებისა და ყველაფრის ააწყობა) იწყება 100₾-დან. ზუსტი ფასი დამოკიდებულია ოთახების რაოდენობაზე და მანძილზე — WhatsApp-ში წუთებში გეტყვით.",
+                            "ru": "Комплексный переезд «под ключ» — разборка, упаковка, погрузка, перевозка и сборка мебели на новом месте — стартует от 100 ₾. Точная цена зависит от количества комнат и расстояния; назовём за минуту в WhatsApp.",
+                            "en": "A full-service move — disassembly, packing, loading, transport and reassembly on site — starts from 100 GEL. The exact price depends on the number of rooms and distance; we give a fixed quote in minutes via WhatsApp."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რა ავტომანქანები გყავთ და ჩემოდნები-ყუთები თქვენთანაა?",
+                            "ru": "Какой автопарк у вас есть и привозите ли вы свои коробки?",
+                            "en": "What vehicles do you operate and do you bring your own packing materials?"
+                        },
+                        "answer": {
+                            "ka": "Mushebi.ge-ს აქვს მინივენები, გაზელები და სატვირთო მანქანები 5 ტონამდე. ბრიგადა თავად მოიტანს ხელსაწყოებს, დამცავ საბნებს და შესაფუთ ფირებს — შეფუთვის მასალები ფასში შედის.",
+                            "ru": "Mushebi.ge располагает минивэнами, Газелями и грузовиками грузоподъёмностью до 5 тонн. Бригада приезжает с инструментами, защитными одеялами и стрейч-плёнкой — расходные материалы включены в стоимость.",
+                            "en": "Mushebi.ge operates minivans, cargo vans and trucks up to 5 tonnes. The crew arrives with their own tools, protective blankets and stretch film — all packing materials are included in the price."
+                        }
+                    },
+                    {
+                        "question": {
                             "ka": "რატომ უნდა ავირჩიოთ {service} {city}-ში ჩვენთან?",
                             "ru": "Почему стоит выбрать {service} в {city} именно у нас?",
                             "en": "Why choose our {service} in {city}?"
@@ -300,6 +324,30 @@ export const servicesData = [
                             "ka": "მოგვწერეთ რა სამუშაოა, მისამართი და რამდენი ადამიანი გჭირდებათ — წუთებში გეტყვით ზუსტ ფასს. ტარიფი შეთანხმდება წინასწარ, ადგილზე არ იცვლება.",
                             "ru": "Напишите нам задачу, адрес и примерное количество людей — назовём точную цену за пару минут. Тариф согласуется заранее, на месте не меняется.",
                             "en": "Message us with the task, address, and how many people you need — we reply with an exact price in minutes. The rate is confirmed upfront and does not change on site."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რა ღირს მუშების გამოძახება და რა შედის ფასში?",
+                            "ru": "Сколько стоят услуги грузчиков и что входит в стоимость?",
+                            "en": "How much do hourly movers cost and what is included?"
+                        },
+                        "answer": {
+                            "ka": "ერთი მუშის გამოძახება ღირს 20₾/საათი, მინიმალური ბრძანება — 2 საათი. ავეჯის დაშლა, სართულებიდან ატანა-ჩამოტანა — ყველაფერი ტარიფში შედის, სიურპრიზები არ არის.",
+                            "ru": "Грузчики стоят от 20 ₾/час, минимальный заказ — 2 часа на человека. Разборка мебели, подъём и спуск по лестнице без доплат — всё включено в тариф. Точную цену назовём в WhatsApp за минуту.",
+                            "en": "Hourly movers cost from 20 GEL per hour with a 2-hour minimum per person. Furniture disassembly and stair carries are included at no extra charge — the rate is fixed and agreed upfront."
+                        }
+                    },
+                    {
+                        "question": {
+                            "ka": "რა ავტომანქანები გყავთ — ვარგა თუ ბარგის გადაქოლვისთვის?",
+                            "ru": "Какие машины у вас есть — подойдут ли для перевозки вещей?",
+                            "en": "What vehicles do you have for transporting belongings?"
+                        },
+                        "answer": {
+                            "ka": "Mushebi.ge-ს აქვს მინივენები, გაზელები და სატვირთო მანქანები 5 ტონამდე. ბრიგადა თავად მოიტანს ხელსაწყოებს, დამცავ საბნებს და შესაფუთ ფირებს — ეს ყველაფერი ფასში შედის.",
+                            "ru": "Mushebi.ge располагает минивэнами, Газелями и грузовиками до 5 тонн. Бригада приезжает со своими инструментами, защитными одеялами и плёнкой — расходники включены в стоимость без доплат.",
+                            "en": "Mushebi.ge operates minivans, cargo vans and trucks up to 5 tonnes. The crew arrives with their own tools, protective blankets and stretch film — all materials are included in the rate at no extra cost."
                         }
                     },
                     {

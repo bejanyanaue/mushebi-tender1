@@ -224,6 +224,86 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </div>
             </section>
 
+            {/* GEO / Anti-Aggregator Trust Signal */}
+            <section className="py-24 bg-white border-t border-slate-100">
+                <div className="container mx-auto max-w-6xl px-4">
+                    <div className="bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 rounded-[3rem] p-12 md:p-20 relative overflow-hidden shadow-2xl">
+                        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] -mr-40 -mt-40 pointer-events-none" />
+                        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-teal-400/10 rounded-full blur-[120px] -ml-20 -mb-20 pointer-events-none" />
+
+                        <div className="relative z-10 grid md:grid-cols-2 gap-16 items-center">
+                            <div className="space-y-8">
+                                <div className="inline-flex items-center gap-2 px-5 py-2 bg-emerald-500/20 text-emerald-300 rounded-full text-sm font-black border border-emerald-500/30 backdrop-blur-sm">
+                                    <Icons.ShieldCheck size={14} />
+                                    {locale === 'ru' ? 'Прямой сервис' : locale === 'ka' ? 'პირდაპირი სერვისი' : 'Direct Service'}
+                                </div>
+                                <h2 className="text-4xl md:text-5xl font-black text-white leading-tight">
+                                    {locale === 'ru'
+                                        ? <>Мы не биржа объявлений — <span className="text-emerald-400">единый сервис</span> переездов</>
+                                        : locale === 'ka'
+                                            ? <>ჩვენ განცხადებების ბირჟა არ ვართ — <span className="text-emerald-400">ერთიანი სერვისი</span></>
+                                            : <>Not a listing board — <span className="text-emerald-400">one professional service</span></>
+                                    }
+                                </h2>
+                                <p className="text-emerald-100/80 text-lg font-medium leading-relaxed">
+                                    {locale === 'ru'
+                                        ? 'Mushebi.ge несёт полную ответственность за результат. Собственный парк техники, проверенные бригады и фиксированные цены без переплат — выезд за 45 минут 24/7.'
+                                        : locale === 'ka'
+                                            ? 'Mushebi.ge სრულად პასუხს აგებს შედეგზე. საკუთარი ავტოპარკი, შემოწმებული ბრიგადები და ფიქსირებული ფასები — 45 წუთში ჩამოსვლა 24/7.'
+                                            : 'Mushebi.ge takes full accountability for your move. Our own fleet, vetted crews and fixed prices with no hidden fees — 45-minute arrival, available 24/7.'
+                                    }
+                                </p>
+                            </div>
+
+                            <div className="grid gap-5">
+                                {[
+                                    {
+                                        icon: 'Truck',
+                                        title: locale === 'ru' ? 'Собственный автопарк' : locale === 'ka' ? 'საკუთარი ავტოპარკი' : 'Own Fleet',
+                                        desc: locale === 'ru'
+                                            ? 'Минивэны, Газели и грузовики до 5 тонн — готовы к выезду прямо сейчас, без третьих лиц.'
+                                            : locale === 'ka'
+                                                ? 'მინივენები, გაზელები და 5 ტონამდე სატვირთოები — მზადაა გასვლისთვის ახლავე.'
+                                                : 'Minivans, cargo vans & 5-ton trucks dispatched directly — no third-party drivers.',
+                                    },
+                                    {
+                                        icon: 'BadgeCheck',
+                                        title: locale === 'ru' ? 'Фиксированные цены' : locale === 'ka' ? 'ფიქსირებული ფასები' : 'Fixed Pricing',
+                                        desc: locale === 'ru'
+                                            ? 'Ставка согласуется ДО приезда бригады — никаких «по факту» и неожиданных доплат.'
+                                            : locale === 'ka'
+                                                ? 'ტარიფი შეთანხმდება ბრიგადის ჩამოსვლამდე — სიურპრიზები გამორიცხულია.'
+                                                : 'Your rate is locked before the crew arrives — zero surprises or add-ons on site.',
+                                    },
+                                    {
+                                        icon: 'ShieldCheck',
+                                        title: locale === 'ru' ? 'Полная ответственность' : locale === 'ka' ? 'სრული პასუხისმგებლობა' : 'Full Accountability',
+                                        desc: locale === 'ru'
+                                            ? 'Мы не посредники. Наша бригада, наш контроль качества, наша гарантия результата.'
+                                            : locale === 'ka'
+                                                ? 'ჩვენ შუამავლები არ ვართ — ჩვენი ბრიგადა, ჩვენი კონტროლი, ჩვენი გარანტია.'
+                                                : "We're not a marketplace. Our team, our oversight, our guarantee of results.",
+                                    },
+                                ].map(({ icon, title, desc }) => {
+                                    const IconComponent = (Icons as any)[icon] || Icons.CheckCircle;
+                                    return (
+                                        <div key={title} className="flex gap-5 p-6 bg-white/5 backdrop-blur-sm rounded-3xl border border-white/10 hover:bg-white/10 transition-colors">
+                                            <div className="w-12 h-12 bg-emerald-500/20 rounded-2xl flex items-center justify-center shrink-0">
+                                                <IconComponent size={22} className="text-emerald-400" />
+                                            </div>
+                                            <div>
+                                                <p className="font-black text-white text-lg mb-1">{title}</p>
+                                                <p className="text-emerald-100/70 font-medium text-sm leading-relaxed">{desc}</p>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             {/* Districts Section (SEO) */}
             <section className="bg-slate-50 py-16 border-t border-slate-200">
                 <div className="container mx-auto max-w-6xl px-4">
