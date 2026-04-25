@@ -18,7 +18,13 @@
       "Bash(node -e \"const v=JSON.parse\\(require\\('fs'\\).readFileSync\\('/dev/stdin','utf8'\\)\\); console.log\\(v.filter\\(x=>x.startsWith\\('15.'\\)\\).slice\\(-10\\).join\\('\\\\n'\\)\\)\")",
       "Bash(npm run *)",
       "Bash(git commit *)",
-      "WebFetch(domain:mushebi.ge)"
+      "WebFetch(domain:mushebi.ge)",
+      "Bash(npx @cloudflare/next-on-pages)",
+      "Bash(vercel build *)",
+      "Bash(vercel pull *)",
+      "Bash(npx @cloudflare/next-on-pages --skip-build)",
+      "Bash(npx wrangler *)",
+      "Bash(wrangler whoami *)"
     ]
   }
 }
