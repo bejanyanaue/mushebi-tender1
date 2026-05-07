@@ -15,7 +15,7 @@ export default function LeadForm({ isOpen, onClose }: { isOpen: boolean; onClose
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        trackEvent("generate_lead", { method: "form", source: "lead_form" });
+        trackEvent("click_callback_form", { source: "lead_form" });
         setSubmitted(true);
         setTimeout(() => {
             setSubmitted(false);

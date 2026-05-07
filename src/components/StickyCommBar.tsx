@@ -38,18 +38,18 @@ export default function StickyCommBar() {
     if (pathname.includes("/admin")) return null;
 
     const handleCall = () => {
-        trackEvent("generate_lead", { method: "phone", source: "sticky_bar", locale });
+        trackEvent("click_phone", { source: "sticky_bar", locale });
         window.location.href = `tel:+${PHONE}`;
     };
 
     const handleWhatsApp = () => {
-        trackEvent("generate_lead", { method: "whatsapp", source: "sticky_bar", locale });
+        trackEvent("click_whatsapp", { source: "sticky_bar", locale });
         const waText = encodeURIComponent(t("wa_message"));
         window.open(`https://wa.me/${PHONE}?text=${waText}`, "_blank", "noopener,noreferrer");
     };
 
     const handleViber = () => {
-        trackEvent("generate_lead", { method: "viber", source: "sticky_bar", locale });
+        trackEvent("click_viber", { source: "sticky_bar", locale });
         window.open(`viber://chat?number=%2B${PHONE}`, "_blank", "noopener,noreferrer");
     };
 
