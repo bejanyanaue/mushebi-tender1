@@ -15,22 +15,33 @@ export function trackEvent(eventName: string, eventData?: Record<string, any>) {
 
 /**
  * Track WhatsApp Click
- * Used in: FloatingActions, BlogCTA, StickyCTA
  */
-export function trackWhatsAppClick(source: 'floating' | 'blog' | 'sticky' | 'service' | 'calculator') {
-    trackEvent('whatsapp_click', {
+export function trackWhatsAppClick(source: string, locale?: string) {
+    trackEvent('contact_whatsapp', {
         source: source,
+        locale: locale,
         timestamp: new Date().toISOString(),
     });
 }
 
 /**
  * Track Phone Call Click
- * Used in: FloatingActions, StickyCTA, StickyCommBar
  */
-export function trackPhoneClick(source: 'floating' | 'sticky') {
-    trackEvent('phone_click', {
+export function trackPhoneClick(source: string, locale?: string) {
+    trackEvent('contact_phone', {
         source: source,
+        locale: locale,
+        timestamp: new Date().toISOString(),
+    });
+}
+
+/**
+ * Track Viber Click
+ */
+export function trackViberClick(source: string, locale?: string) {
+    trackEvent('contact_viber', {
+        source: source,
+        locale: locale,
         timestamp: new Date().toISOString(),
     });
 }
@@ -38,9 +49,10 @@ export function trackPhoneClick(source: 'floating' | 'sticky') {
 /**
  * Track Telegram Click
  */
-export function trackTelegramClick(source: 'sticky_bar') {
-    trackEvent('click_telegram', {
-        source,
+export function trackTelegramClick(source: string, locale?: string) {
+    trackEvent('contact_telegram', {
+        source: source,
+        locale: locale,
         timestamp: new Date().toISOString(),
     });
 }
@@ -48,7 +60,7 @@ export function trackTelegramClick(source: 'sticky_bar') {
 /**
  * Track price request click (Get Price CTA)
  */
-export function trackRequestClick(source: 'sticky_bar') {
+export function trackRequestClick(source: string) {
     trackEvent('click_request', {
         source,
         timestamp: new Date().toISOString(),
@@ -56,8 +68,7 @@ export function trackRequestClick(source: 'sticky_bar') {
 }
 
 /**
- * Track CTA Impression (when user scrolls to CTA section)
- * Optional: use Intersection Observer to track when CTAs become visible
+ * Track CTA Impression
  */
 export function trackCTAImpression(ctaName: string) {
     trackEvent('cta_impression', {

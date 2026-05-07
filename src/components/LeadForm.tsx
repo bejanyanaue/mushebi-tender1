@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { X, Send, Phone, User, MessageSquare } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 export default function LeadForm({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
     const t = useTranslations("ServicePage");
@@ -14,7 +15,7 @@ export default function LeadForm({ isOpen, onClose }: { isOpen: boolean; onClose
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        console.log("Lead Submitted:", { name, phone });
+        trackEvent("generate_lead", { method: "form", source: "lead_form" });
         setSubmitted(true);
         setTimeout(() => {
             setSubmitted(false);

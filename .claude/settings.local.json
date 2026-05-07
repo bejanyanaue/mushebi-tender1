@@ -24,7 +24,9 @@
       "Bash(vercel pull *)",
       "Bash(npx @cloudflare/next-on-pages --skip-build)",
       "Bash(npx wrangler *)",
-      "Bash(wrangler whoami *)"
+      "Bash(wrangler whoami *)",
+      "Bash(wrangler --version)",
+      "Bash(wrangler pages *)"
     ]
   }
 }
