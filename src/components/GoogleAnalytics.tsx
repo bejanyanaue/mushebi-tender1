@@ -13,12 +13,7 @@
 import Script from 'next/script';
 
 export default function GoogleAnalytics() {
-  const gaId = process.env.NEXT_PUBLIC_GA_ID;
-
-  if (!gaId) {
-    console.warn('⚠️ NEXT_PUBLIC_GA_ID is not set. Analytics not enabled.');
-    return null;
-  }
+  const gaId = 'G-XYF5NZ4RBG';
 
   return (
     <>
