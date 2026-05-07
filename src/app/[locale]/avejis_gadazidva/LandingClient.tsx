@@ -185,6 +185,9 @@ export default function LandingClient({ locale }: { locale: string }) {
 
                         <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.15] mb-1">
                             {c.h1}
+                            <span className="block text-2xl md:text-3xl font-bold text-emerald-600 mt-1">
+                                Avejis Gadazidva Tbilisi
+                            </span>
                         </h1>
                         <p className="text-base font-semibold text-slate-400 mb-4 tracking-wide">
                             Furniture Moving &amp; Professional Movers Tbilisi
