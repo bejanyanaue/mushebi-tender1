@@ -35,7 +35,7 @@ export default function StickyCommBar() {
     const t = useTranslations("StickyBar");
     const locale = useLocale();
 
-    if (pathname.includes("/admin")) return null;
+    if (pathname.includes("/admin") || pathname.includes("/avejis_gadazidva")) return null;
 
     const handleCall = () => {
         trackEvent("click_phone", { source: "sticky_bar", locale });
