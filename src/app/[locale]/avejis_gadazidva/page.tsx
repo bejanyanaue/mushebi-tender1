@@ -6,35 +6,24 @@ import LandingClient from './LandingClient';
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params;
 
-    const meta: Record<string, { title: string; description: string }> = {
-        ka: {
-            title: 'ავეჯის გადაზიდვა თბილისში 20₾-დან | Mushebi.ge',
-            description: 'გადაზიდვის სრული სერვისი თბილისში. მუშები გამოძახებით, ავეჯის დაშლა-აწყობა და სატვირთო ტაქსი.',
-        },
-        ru: {
-            title: 'Перевозка мебели в Тбилиси от 20₾ | Mushebi.ge',
-            description: 'Полный сервис переездов в Тбилиси. Грузчики на вызов, разборка-сборка мебели и грузовое такси.',
-        },
-        en: {
-            title: 'Furniture Moving in Tbilisi from 20₾ | Mushebi.ge',
-            description: 'Full moving service in Tbilisi. On-call movers, furniture assembly and cargo taxi.',
-        },
-    };
-
-    const { title, description } = meta[locale] || meta.ka;
     const canonicalUrl = `https://mushebi.ge/${locale}/avejis_gadazidva`;
+
+    // Title и description содержат латиницу для Google Ads compliance
+    const title = 'Avejis Gadazidva 20 GEL | Mushebi.ge Moving Tbilisi';
+    const description = 'Furniture moving & professional mushebi (movers) in Tbilisi from 20 GEL. Avejis gadazidva, binis gadasaxleba, cargo taxi. Call 24/7.';
 
     return {
         title,
         description,
         robots: { index: false, follow: false },
         alternates: { canonical: canonicalUrl },
+        keywords: 'avejis gadazidva, mushebi gamodzaxebit, binis gadasaxleba, moving service tbilisi, furniture moving tbilisi, professional mushebi',
         openGraph: {
             title,
             description,
             url: canonicalUrl,
             siteName: 'Mushebi.ge',
-            locale: locale === 'ka' ? 'ka_GE' : locale === 'ru' ? 'ru_RU' : 'en_US',
+            locale: 'en_US',
             type: 'website',
         },
     };

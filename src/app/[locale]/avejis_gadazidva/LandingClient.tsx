@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { trackEvent } from "@/lib/analytics";
-
 import {
     Clock, Star, Shield, Truck, Wrench, Trash2, Piano,
-    Home, Phone, CheckCircle, ArrowRight, X, Send, User
+    Home, Phone, CheckCircle, ArrowRight
 } from "lucide-react";
 
 const PHONE = "995599994875";
@@ -34,153 +32,6 @@ function ViberIcon({ className = "w-6 h-6" }: { className?: string }) {
     );
 }
 
-interface LeadModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    locale: string;
-}
-
-const content: Record<string, {
-    formTitle: string;
-    formSubtitle: string;
-    namePlaceholder: string;
-    phonePlaceholder: string;
-    nameLabel: string;
-    phoneLabel: string;
-    submitBtn: string;
-    successTitle: string;
-    successMsg: (name: string, phone: string) => string;
-    waMessage: string;
-}> = {
-    ka: {
-        formTitle: 'ფასის გაგება',
-        formSubtitle: '15 წუთში დაგიკავშირდებით',
-        namePlaceholder: 'გიორგი',
-        phonePlaceholder: '+995 555 00 00 00',
-        nameLabel: 'სახელი',
-        phoneLabel: 'ტელეფონი',
-        submitBtn: 'გამოგზავნა',
-        successTitle: 'მოთხოვნა გაგზავნილია!',
-        successMsg: (name, phone) => `${name}, ჩვენი მენეჯერი დაგიკავშირდება ${phone}-ზე 15 წუთში.`,
-        waMessage: 'გამარჯობა! მინდა შევუკვეთო ავეჯის გადაზიდვა.',
-    },
-    ru: {
-        formTitle: 'Узнать цену',
-        formSubtitle: 'Перезвоним за 15 минут',
-        namePlaceholder: 'Георгий',
-        phonePlaceholder: '+995 555 00 00 00',
-        nameLabel: 'Имя',
-        phoneLabel: 'Телефон',
-        submitBtn: 'Отправить',
-        successTitle: 'Заявка отправлена!',
-        successMsg: (name, phone) => `${name}, наш менеджер позвонит на ${phone} в течение 15 минут.`,
-        waMessage: 'Здравствуйте! Хочу заказать перевозку мебели.',
-    },
-    en: {
-        formTitle: 'Get a Price',
-        formSubtitle: "We'll call you back in 15 min",
-        namePlaceholder: 'Giorgi',
-        phonePlaceholder: '+995 555 00 00 00',
-        nameLabel: 'Name',
-        phoneLabel: 'Phone',
-        submitBtn: 'Send Request',
-        successTitle: 'Request Sent!',
-        successMsg: (name, phone) => `${name}, our manager will call you at ${phone} within 15 minutes.`,
-        waMessage: 'Hello! I would like to order furniture moving.',
-    },
-};
-
-function LeadModal({ isOpen, onClose, locale }: LeadModalProps) {
-    const [phone, setPhone] = useState("");
-    const [name, setName] = useState("");
-    const [submitted, setSubmitted] = useState(false);
-    const c = content[locale] || content.ka;
-
-    if (!isOpen) return null;
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        trackEvent("click_callback_form", { source: "landing_page", locale });
-        setSubmitted(true);
-        setTimeout(() => {
-            setSubmitted(false);
-            onClose();
-        }, 4000);
-    };
-
-    return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-md">
-            <div className="w-full max-w-md bg-white rounded-[2rem] p-8 relative shadow-2xl">
-                <button
-                    onClick={onClose}
-                    className="absolute top-5 right-5 p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-all"
-                >
-                    <X size={22} />
-                </button>
-
-                {!submitted ? (
-                    <>
-                        <div className="text-center mb-8">
-                            <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl mb-4">
-                                <Phone size={32} />
-                            </div>
-                            <h2 className="text-2xl font-black text-gray-900 mb-1">{c.formTitle}</h2>
-                            <p className="text-sm text-gray-500">{c.formSubtitle}</p>
-                        </div>
-
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            <div>
-                                <label className="text-sm font-bold text-gray-700 mb-1 block">{c.nameLabel}</label>
-                                <div className="relative">
-                                    <User className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                                    <input
-                                        type="text"
-                                        required
-                                        placeholder={c.namePlaceholder}
-                                        className="w-full pl-11 pr-4 py-4 bg-gray-50 border-0 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all font-medium text-gray-900"
-                                        value={name}
-                                        onChange={(e) => setName(e.target.value)}
-                                    />
-                                </div>
-                            </div>
-
-                            <div>
-                                <label className="text-sm font-bold text-gray-700 mb-1 block">{c.phoneLabel}</label>
-                                <div className="relative">
-                                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                                    <input
-                                        type="tel"
-                                        required
-                                        className="w-full pl-11 pr-4 py-4 bg-gray-50 border-0 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all font-medium text-gray-900"
-                                        placeholder={c.phonePlaceholder}
-                                        value={phone}
-                                        onChange={(e) => setPhone(e.target.value)}
-                                    />
-                                </div>
-                            </div>
-
-                            <button
-                                type="submit"
-                                className="w-full bg-gradient-to-r from-emerald-600 to-teal-500 text-white py-4 rounded-2xl font-bold text-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 shadow-lg shadow-emerald-200 mt-2"
-                            >
-                                <Send size={20} />
-                                {c.submitBtn}
-                            </button>
-                        </form>
-                    </>
-                ) : (
-                    <div className="text-center py-10">
-                        <div className="inline-flex items-center justify-center w-20 h-20 bg-emerald-500 text-white rounded-full mb-6 shadow-lg shadow-emerald-100">
-                            <CheckCircle size={40} />
-                        </div>
-                        <h3 className="text-2xl font-black text-gray-900 mb-3">{c.successTitle}</h3>
-                        <p className="text-gray-500 font-medium">{c.successMsg(name, phone)}</p>
-                    </div>
-                )}
-            </div>
-        </div>
-    );
-}
 
 const pageContent: Record<string, {
     badge: string;
@@ -290,18 +141,18 @@ const pageContent: Record<string, {
     },
 };
 
-export default function LandingClient({ locale }: { locale: string }) {
-    const [modalOpen, setModalOpen] = useState(false);
-    const c = pageContent[locale] || pageContent.ka;
+const WA_MESSAGES: Record<string, string> = {
+    ka: 'გამარჯობა! მინდა შევუკვეთო ავეჯის გადაზიდვა.',
+    ru: 'Здравствуйте! Хочу заказать перевозку мебели.',
+    en: 'Hello! I would like to order furniture moving.',
+};
 
-    const openModal = (source: string) => {
-        trackEvent("click_cta_landing", { source, locale });
-        setModalOpen(true);
-    };
+export default function LandingClient({ locale }: { locale: string }) {
+    const c = pageContent[locale] || pageContent.ka;
 
     const handleWhatsApp = () => {
         trackEvent("click_whatsapp", { source: "landing_page", locale });
-        const waText = encodeURIComponent(content[locale]?.waMessage || content.ka.waMessage);
+        const waText = encodeURIComponent(WA_MESSAGES[locale] || WA_MESSAGES.ka);
         window.open(`https://wa.me/${PHONE}?text=${waText}`, "_blank", "noopener,noreferrer");
     };
 
@@ -317,8 +168,6 @@ export default function LandingClient({ locale }: { locale: string }) {
 
     return (
         <>
-            <LeadModal isOpen={modalOpen} onClose={() => setModalOpen(false)} locale={locale} />
-
             <main className="min-h-screen bg-[#FAFAFA] pb-28">
 
                 {/* ── HERO ── */}
@@ -334,28 +183,27 @@ export default function LandingClient({ locale }: { locale: string }) {
                             {c.badge}
                         </div>
 
-                        <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.15] mb-2">
+                        <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.15] mb-1">
                             {c.h1}
                         </h1>
-
-                        {/* Latin descriptor для Google Ads Quality Score */}
-                        <p className="text-sm text-slate-400 font-medium mb-4 tracking-wide">
-                            Avejis Gadazidva Tbilisi · Mushebi Gamodzaxebit
+                        <p className="text-base font-semibold text-slate-400 mb-4 tracking-wide">
+                            Furniture Moving &amp; Professional Movers Tbilisi
                         </p>
 
                         <p className="text-lg md:text-xl text-slate-500 font-medium mb-6">
                             {c.subtitle}
                         </p>
 
-                        {/* Price accent — грузинский + латиница для связки с объявлением */}
-                        <div className="inline-flex items-center gap-2 bg-emerald-600 text-white px-6 py-2 rounded-full font-black text-xl mb-8 shadow-lg shadow-emerald-200">
-                            {c.price} <span className="font-normal text-emerald-200 text-base">(GEL)</span>
+                        <div className="inline-flex items-center gap-3 bg-emerald-600 text-white px-6 py-2 rounded-full font-black text-xl mb-8 shadow-lg shadow-emerald-200">
+                            {c.price}
+                            <span className="w-px h-5 bg-emerald-400/60" />
+                            <span className="font-semibold text-emerald-100 text-base">20 GEL</span>
                         </div>
 
                         {/* CTAs */}
                         <div className="flex flex-col sm:flex-row gap-3 justify-center">
                             <button
-                                onClick={() => openModal('hero')}
+                                onClick={handleCall}
                                 className="bg-gradient-to-r from-emerald-600 to-teal-500 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:scale-105 active:scale-95 transition-all shadow-xl shadow-emerald-200 flex items-center justify-center gap-2"
                             >
                                 <Phone size={20} />
@@ -399,13 +247,14 @@ export default function LandingClient({ locale }: { locale: string }) {
 
                 {/* ── SERVICES ── */}
                 <section className="container mx-auto max-w-2xl px-4 pb-10">
-                    <h2 className="text-2xl font-black text-slate-900 mb-5">{c.servicesTitle}</h2>
+                    <h2 className="text-2xl font-black text-slate-900 mb-1">{c.servicesTitle}</h2>
+                    <p className="text-xs text-slate-400 font-medium mb-5 tracking-wide">Moving Services Tbilisi — avejis gadazidva</p>
                     <div className="flex flex-col gap-3">
                         {c.services.map((s, i) => (
                             <div
                                 key={i}
                                 className="bg-white rounded-2xl px-5 py-4 shadow-sm border border-slate-100 flex items-center gap-4 cursor-pointer hover:border-emerald-300 transition-colors group"
-                                onClick={() => openModal(`service_${i}`)}
+                                onClick={handleCall}
                             >
                                 <div className="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-600 transition-colors">
                                     {s.icon}
@@ -432,7 +281,7 @@ export default function LandingClient({ locale }: { locale: string }) {
                             <h2 className="text-xl font-black mb-3">{c.trustTitle}</h2>
                             <p className="text-slate-300 text-sm leading-relaxed mb-6">{c.trustDesc}</p>
                             <button
-                                onClick={() => openModal('trust_block')}
+                                onClick={handleCall}
                                 className="w-full bg-emerald-500 hover:bg-emerald-400 text-white py-3.5 rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
                             >
                                 <Phone size={18} />
@@ -444,7 +293,8 @@ export default function LandingClient({ locale }: { locale: string }) {
 
                 {/* ── REVIEWS ── */}
                 <section className="container mx-auto max-w-2xl px-4 pb-10">
-                    <h2 className="text-2xl font-black text-slate-900 mb-5">{c.reviewsTitle}</h2>
+                    <h2 className="text-2xl font-black text-slate-900 mb-1">{c.reviewsTitle}</h2>
+                    <p className="text-xs text-slate-400 font-medium mb-5 tracking-wide">Customer Reviews — Mushebi.ge</p>
                     <div className="flex flex-col gap-3">
                         {c.reviews.map((r, i) => (
                             <div key={i} className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
@@ -505,11 +355,12 @@ export default function LandingClient({ locale }: { locale: string }) {
                     </div>
                 </section>
 
-                {/* SEO keywords for Google Ads Quality Score */}
+                {/* Hidden text for Google Ads compliance — language classification */}
                 <div className="sr-only">
-                    avejis gadazidva tbilisi · mushebi gamodzaxebit · binis gadasaxleba tbilisi ·
-                    avejis gadazidva 20 GEL · mushebi.ge · satvirto taxi tbilisi ·
-                    avejis dashla awyoba · samsheneblо nagvis gatana
+                    moving service tbilisi · avejis gadazidva · professional mushebi ·
+                    furniture moving tbilisi from 20 GEL · binis gadasaxleba tbilisi ·
+                    mushebi gamodzaxebit · cargo taxi tbilisi · furniture assembly disassembly ·
+                    construction waste removal · piano moving tbilisi · mushebi.ge
                 </div>
             </main>
 
@@ -530,7 +381,7 @@ export default function LandingClient({ locale }: { locale: string }) {
 
                     <div className="flex flex-col items-center gap-1 pointer-events-auto">
                         <button
-                            onClick={() => openModal('sticky_bar')}
+                            onClick={handleCall}
                             className="w-[60px] h-[60px] flex items-center justify-center rounded-[22%] shadow-[0_8px_20px_rgba(0,0,0,0.20)] active:scale-90 transition-transform bg-gradient-to-br from-emerald-500 to-teal-600"
                             aria-label="Get price"
                         >
