@@ -334,18 +334,22 @@ export default function LandingClient({ locale }: { locale: string }) {
                             {c.badge}
                         </div>
 
-                        {/* H1 — contains "avejis gadazidva" and "mushebi" as text for Google Ads quality score */}
-                        <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.15] mb-4">
+                        <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.15] mb-2">
                             {c.h1}
                         </h1>
+
+                        {/* Latin descriptor для Google Ads Quality Score */}
+                        <p className="text-sm text-slate-400 font-medium mb-4 tracking-wide">
+                            Avejis Gadazidva Tbilisi · Mushebi Gamodzaxebit
+                        </p>
 
                         <p className="text-lg md:text-xl text-slate-500 font-medium mb-6">
                             {c.subtitle}
                         </p>
 
-                        {/* Price accent */}
+                        {/* Price accent — грузинский + латиница для связки с объявлением */}
                         <div className="inline-flex items-center gap-2 bg-emerald-600 text-white px-6 py-2 rounded-full font-black text-xl mb-8 shadow-lg shadow-emerald-200">
-                            {c.price}
+                            {c.price} <span className="font-normal text-emerald-200 text-base">(GEL)</span>
                         </div>
 
                         {/* CTAs */}
@@ -479,11 +483,14 @@ export default function LandingClient({ locale }: { locale: string }) {
                             <div className="flex gap-3">
                                 <button
                                     onClick={handleWhatsApp}
-                                    className="flex-1 py-4 rounded-2xl font-bold flex items-center justify-center gap-2 text-white transition-colors hover:opacity-90"
+                                    className="flex-1 py-4 rounded-2xl font-bold flex flex-col items-center justify-center gap-0.5 text-white transition-colors hover:opacity-90"
                                     style={{ background: "#1aaa52" }}
                                 >
-                                    <WhatsAppIcon className="w-6 h-6" />
-                                    WhatsApp
+                                    <div className="flex items-center gap-2">
+                                        <WhatsAppIcon className="w-5 h-5" />
+                                        WhatsApp
+                                    </div>
+                                    <span className="text-[10px] text-green-100 font-normal">მოგვწერეთ / Write us</span>
                                 </button>
                                 <button
                                     onClick={handleViber}
@@ -498,9 +505,11 @@ export default function LandingClient({ locale }: { locale: string }) {
                     </div>
                 </section>
 
-                {/* Hidden SEO keywords for Google Ads Quality Score */}
+                {/* SEO keywords for Google Ads Quality Score */}
                 <div className="sr-only">
-                    avejis gadazidva tbilisshi mushebi gamoZaxebiT aveji gadazidva mushebi.ge
+                    avejis gadazidva tbilisi · mushebi gamodzaxebit · binis gadasaxleba tbilisi ·
+                    avejis gadazidva 20 GEL · mushebi.ge · satvirto taxi tbilisi ·
+                    avejis dashla awyoba · samsheneblо nagvis gatana
                 </div>
             </main>
 
