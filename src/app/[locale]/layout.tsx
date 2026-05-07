@@ -46,9 +46,6 @@ export default async function LocaleLayout({
 
     return (
         <html lang={locale}>
-            <head>
-                <GoogleAnalytics />
-            </head>
             <body className={locale === 'ka' ? notoSansGeorgian.className : inter.className}>
                 <NextIntlClientProvider locale={locale} messages={messages}>
                     <Navbar />
@@ -59,6 +56,7 @@ export default async function LocaleLayout({
                     <FloatingActions />
                     <StickyCommBar />
                 </NextIntlClientProvider>
+                <GoogleAnalytics />
             </body>
         </html>
     );
