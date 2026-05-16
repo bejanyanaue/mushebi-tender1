@@ -29,7 +29,14 @@
       "Bash(wrangler pages *)",
       "Bash(xargs wc *)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/ka/landing)",
-      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000)"
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000)",
+      "Bash(xargs grep *)",
+      "Bash(grep -v \"//\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/ka)",
+      "Bash(node -e ' *)",
+      "Bash(pip install *)",
+      "Bash(python get_refresh_token.py)",
+      "Bash(python check_campaigns.py)"
     ]
   }
 }
