@@ -69,6 +69,11 @@ bot.on('callback_query:data', async (ctx) => {
     return;
   }
 
+  if (data.startsWith('offer:')) {
+    await handleOfferPrompt(ctx);
+    return;
+  }
+
   await ctx.answerCallbackQuery();
 });
 
@@ -246,6 +251,81 @@ bot.command('newprice', async (ctx) => {
   );
 });
 
+// ─── offer: кнопка «Предложить свою цену» ────────────────────────────────────
+
+async function handleOfferPrompt(ctx: Context) {
+  const orderId = ctx.callbackQuery!.data!.split(':')[1];
+  await ctx.answerCallbackQuery();
+  await ctx.reply(
+    `Введите вашу цену и комментарий одним сообщением.\n\nФормат: /offer ${orderId} 200 Сделаю быстро и аккуратно`
+  );
+}
+
+// /offer [order_id] [amount] [comment...]
+bot.command('offer', async (ctx) => {
+  const parts = ctx.match.trim().split(' ');
+  if (parts.length < 2) {
+    await ctx.reply('Формат: /offer <order_id> <цена> [комментарий]\nПример: /offer abc123 200 Работаю быстро');
+    return;
+  }
+
+  const [orderId, amountStr, ...commentParts] = parts;
+  const amount = parseFloat(amountStr);
+  const comment = commentParts.join(' ').trim() || null;
+
+  if (isNaN(amount) || amount <= 0) {
+    await ctx.reply('Некорректная сумма. Пример: /offer abc123 200');
+    return;
+  }
+
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('id')
+    .eq('telegram_id', ctx.from!.id)
+    .single();
+
+  if (!driver) {
+    await ctx.reply('Вы не зарегистрированы. Введите /start');
+    return;
+  }
+
+  const { data: order } = await supabaseAdmin
+    .from('tender_orders')
+    .select('status')
+    .eq('id', orderId)
+    .single();
+
+  if (!order || order.status !== 'bidding') {
+    await ctx.reply('Тендер закрыт или не существует.');
+    return;
+  }
+
+  const sent = await ctx.reply('Отправляем ставку…');
+
+  const { error } = await supabaseAdmin
+    .from('tender_bids')
+    .upsert(
+      { order_id: orderId, driver_id: driver.id, amount, comment, status: 'pending',
+        telegram_message_id: sent.message_id },
+      { onConflict: 'order_id,driver_id' }
+    );
+
+  if (error) {
+    await ctx.reply('Ошибка отправки. Попробуйте ещё раз.');
+    return;
+  }
+
+  const actionKeyboard = new InlineKeyboard()
+    .text('✏️ Изменить цену', `renegotiate:${orderId}`)
+    .text('❌ Отозвать', `withdraw:${orderId}`);
+
+  await ctx.api.editMessageText(
+    ctx.from!.id, sent.message_id,
+    `✅ Ставка *${amount} ₾* отправлена клиенту.` + (comment ? `\n💬 "${comment}"` : '') + '\n\nОжидайте решения.',
+    { parse_mode: 'Markdown', reply_markup: actionKeyboard }
+  );
+});
+
 // ─── Рассылка заказа всем активным водителям ─────────────────────────────────
 
 const BID_AMOUNTS = [100, 130, 150, 180];
@@ -290,6 +370,7 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
   BID_AMOUNTS.forEach((amount) => {
     keyboard.text(`${amount} ₾`, `bid:${orderId}:${amount}`);
   });
+  keyboard.row().text('✍️ Своя цена', `offer:${orderId}`);
   if (hasMedia) {
     keyboard.row().url('📷 Посмотреть фото/видео', orderUrl);
   }

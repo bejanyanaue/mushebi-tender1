@@ -16,9 +16,10 @@ export async function GET(_req: NextRequest, { params }: Props) {
         address_from, address_to, cargo_description,
         workers_needed, vehicles_needed, notes,
         client_name, client_phone,
-        renegotiation_amount,
+        renegotiation_amount, media_urls, category, ai_summary,
+        executor_id,
         tender_bids (
-          id, amount, status, created_at,
+          id, amount, status, comment, created_at,
           tender_drivers ( id, name, vehicle_info, rating )
         )
       `)
@@ -29,11 +30,12 @@ export async function GET(_req: NextRequest, { params }: Props) {
       return NextResponse.json({ error: 'Заказ не найден' }, { status: 404 });
     }
 
-    // Скрываем номер телефона клиента пока исполнитель не выбран.
-    // Статус 'selected' — единственный момент когда контакт раскрыт.
+    // Телефон клиента виден только после выбора исполнителя
     const safeOrder = {
       ...order,
-      client_phone: order.status === 'selected' ? order.client_phone : null,
+      client_phone: order.status === 'selected' || order.status === 'completed'
+        ? order.client_phone
+        : null,
     };
 
     return NextResponse.json({ order: safeOrder });
