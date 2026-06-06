@@ -45,6 +45,7 @@ interface Order {
   client_name: string;
   client_phone: string | null;
   renegotiation_amount: number | null;
+  media_urls: string[] | null;
   tender_bids: Bid[];
 }
 
@@ -264,6 +265,30 @@ export default function TenderOrderClient({ token }: { token: string }) {
               />
             )}
             {order.notes && <Row icon="📝" label="Примечания" value={order.notes} />}
+
+          {/* Медиа-галерея */}
+          {order.media_urls && order.media_urls.length > 0 && (
+            <div className="mt-3">
+              <p className="text-xs text-gray-500 mb-2">📷 Фото/видео груза:</p>
+              <div className="grid grid-cols-3 gap-2">
+                {order.media_urls.map((url, i) => (
+                  url.match(/\.(mp4|mov|webm)$/i) ? (
+                    <video
+                      key={i}
+                      src={url}
+                      controls
+                      className="w-full h-24 object-cover rounded-lg"
+                    />
+                  ) : (
+                    <a key={i} href={url} target="_blank" rel="noopener noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={url} alt="" className="w-full h-24 object-cover rounded-lg hover:opacity-80 transition-opacity" />
+                    </a>
+                  )
+                ))}
+              </div>
+            </div>
+          )}
           </div>
         </div>
       </div>

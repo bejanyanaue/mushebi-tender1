@@ -13,6 +13,7 @@ interface CreateOrderBody {
   client_phone: string;
   notes?: string;
   created_by?: string;
+  media_urls?: string[];
 }
 
 export async function POST(req: NextRequest) {
@@ -40,6 +41,7 @@ export async function POST(req: NextRequest) {
         client_phone: body.client_phone,
         notes: body.notes ?? null,
         created_by: body.created_by ?? null,
+        media_urls: body.media_urls ?? null,
         status: 'bidding',
         bidding_started_at: new Date().toISOString(),
       })
@@ -47,11 +49,14 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (error) {
-      console.error('[tender/create]', error);
-      return NextResponse.json({ error: 'Ошибка базы данных' }, { status: 500 });
+      console.error('[tender/create] supabase error:', JSON.stringify(error));
+      // Возвращаем детали ошибки чтобы диагностировать на проде
+      return NextResponse.json(
+        { error: 'Ошибка базы данных', detail: error.message, code: error.code },
+        { status: 500 }
+      );
     }
 
-    // Рассылаем заказ водителям асинхронно — не блокируем ответ менеджеру
     sendTenderToDrivers(data.id).catch((err) =>
       console.error('[sendTenderToDrivers]', err)
     );
@@ -59,7 +64,8 @@ export async function POST(req: NextRequest) {
     const clientUrl = `https://mushebi.ge/tender/order/${data.token}`;
 
     return NextResponse.json({ order: data, client_url: clientUrl }, { status: 201 });
-  } catch {
+  } catch (err) {
+    console.error('[tender/create] unexpected:', err);
     return NextResponse.json({ error: 'Неверный формат запроса' }, { status: 400 });
   }
 }

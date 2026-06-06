@@ -271,6 +271,9 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
     ? `📅 Когда: ${new Date(order.scheduled_at).toLocaleString('ru-RU', { timeZone: 'Asia/Tbilisi' })}`
     : '📅 Когда: как можно скорее';
 
+  const orderUrl = `https://mushebi.ge/tender/order/${order.token}`;
+  const hasMedia = order.media_urls && order.media_urls.length > 0;
+
   const text =
     `🚛 *НОВЫЙ ТЕНДЕР — mushebi.ge*\n\n` +
     `📍 Откуда: ${order.address_from}\n` +
@@ -280,12 +283,16 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
     `🚐 Машин: ${order.vehicles_needed}\n` +
     `${scheduledText}\n` +
     (order.notes ? `📝 Примечания: ${order.notes}\n` : '') +
+    (hasMedia ? `📷 Есть фото/видео груза\n` : '') +
     `\n💰 Выберите вашу ставку:`;
 
   const keyboard = new InlineKeyboard();
   BID_AMOUNTS.forEach((amount) => {
     keyboard.text(`${amount} ₾`, `bid:${orderId}:${amount}`);
   });
+  if (hasMedia) {
+    keyboard.row().url('📷 Посмотреть фото/видео', orderUrl);
+  }
 
   for (const driver of drivers) {
     if (!driver.telegram_id) continue;

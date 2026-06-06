@@ -160,5 +160,29 @@
         "trust_2_desc": "Price includes a 30% surge buffer. This ensures you get a vehicle even during peak hours.",
         "trust_3_title": "Direct Handoff",
         "trust_3_desc": "Calculation generates a detailed message for the operator who will confirm your order in 2 minutes."
+    },
+    "TenderCreate": {
+        "title": "Create Order",
+        "subtitle": "Fill out the form and get the best price",
+        "address_from": "From",
+        "address_to": "To",
+        "cargo": "What to move",
+        "workers": "Workers needed",
+        "vehicles": "Vehicles needed",
+        "datetime": "Date and time",
+        "name": "Your name",
+        "phone": "Phone",
+        "media": "Photos/videos (optional)",
+        "media_hint": "Attach photos or videos of the cargo",
+        "submit": "🚀 Submit request",
+        "submitting": "Submitting...",
+        "success": "Request submitted!",
+        "success_hint": "Save this link — offers will appear here",
+        "copy_link": "📋 Copy link",
+        "copied": "✅ Copied!",
+        "error_required": "Please fill all required fields",
+        "placeholder_from": "E.g: Rustaveli Ave 5",
+        "placeholder_to": "E.g: Agmashenebeli Ave 100",
+        "placeholder_cargo": "E.g: furniture, boxes, appliances"
     }
 }
