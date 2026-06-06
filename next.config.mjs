@@ -2,6 +2,10 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    eslint: {
+      // ESLint v8→v9 migration conflict with eslint-config-next — run lint separately
+      ignoreDuringBuilds: true,
+    },
     images: {
         remotePatterns: [
             {
