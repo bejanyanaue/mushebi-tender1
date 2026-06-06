@@ -10,28 +10,24 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TenderCreatePage() {
   const t = await getTranslations('TenderCreate');
-  return <TenderCreateClient t={{
-    title: t('title'),
-    subtitle: t('subtitle'),
-    address_from: t('address_from'),
-    address_to: t('address_to'),
-    cargo: t('cargo'),
-    workers: t('workers'),
-    vehicles: t('vehicles'),
-    datetime: t('datetime'),
-    name: t('name'),
-    phone: t('phone'),
-    media: t('media'),
-    media_hint: t('media_hint'),
-    submit: t('submit'),
-    submitting: t('submitting'),
-    success: t('success'),
-    success_hint: t('success_hint'),
-    copy_link: t('copy_link'),
-    copied: t('copied'),
-    error_required: t('error_required'),
-    placeholder_from: t('placeholder_from'),
-    placeholder_to: t('placeholder_to'),
-    placeholder_cargo: t('placeholder_cargo'),
-  }} />;
+  return (
+    <TenderCreateClient
+      t={{
+        title: t('title'),
+        subtitle: t('subtitle'),
+        description_label: t('description_label'),
+        description_placeholder: t('description_placeholder'),
+        phone_label: t('phone_label'),
+        media_hint: t('media_hint'),
+        submit: t('submit'),
+        submitting: t('submitting'),
+        success: t('success'),
+        success_hint: t('success_hint'),
+        copy_link: t('copy_link'),
+        copied: t('copied'),
+        open_order: t('open_order'),
+        error_required: t('error_required'),
+      }}
+    />
+  );
 }

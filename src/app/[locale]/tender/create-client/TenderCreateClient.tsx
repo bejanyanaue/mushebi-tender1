@@ -6,15 +6,9 @@ import { supabaseBrowser } from '@/lib/supabase-browser';
 interface Translations {
   title: string;
   subtitle: string;
-  address_from: string;
-  address_to: string;
-  cargo: string;
-  workers: string;
-  vehicles: string;
-  datetime: string;
-  name: string;
-  phone: string;
-  media: string;
+  description_label: string;
+  description_placeholder: string;
+  phone_label: string;
   media_hint: string;
   submit: string;
   submitting: string;
@@ -22,42 +16,19 @@ interface Translations {
   success_hint: string;
   copy_link: string;
   copied: string;
+  open_order: string;
   error_required: string;
-  placeholder_from: string;
-  placeholder_to: string;
-  placeholder_cargo: string;
 }
-
-interface FormData {
-  address_from: string;
-  address_to: string;
-  cargo_description: string;
-  workers_needed: string;
-  vehicles_needed: string;
-  scheduled_at: string;
-  client_name: string;
-  client_phone: string;
-}
-
-const EMPTY: FormData = {
-  address_from: '',
-  address_to: '',
-  cargo_description: '',
-  workers_needed: '0',
-  vehicles_needed: '1',
-  scheduled_at: '',
-  client_name: '',
-  client_phone: '',
-};
 
 export default function TenderCreateClient({ t }: { t: Translations }) {
-  const [form, setForm] = useState<FormData>(EMPTY);
+  const [description, setDescription] = useState('');
+  const [phone, setPhone] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [clientUrl, setClientUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -87,8 +58,7 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const { address_from, address_to, client_name, client_phone } = form;
-    if (!address_from || !address_to || !client_name || !client_phone) {
+    if (!description.trim() || !phone.trim()) {
       alert(t.error_required);
       return;
     }
@@ -101,11 +71,14 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...form,
-          workers_needed: Number(form.workers_needed),
-          vehicles_needed: Number(form.vehicles_needed),
-          scheduled_at: form.scheduled_at || undefined,
+          // Маппим description в поля схемы
+          address_from: '-',
+          address_to: '-',
+          cargo_description: description.trim(),
+          client_name: 'Клиент',
+          client_phone: phone.trim(),
           media_urls: media_urls.length > 0 ? media_urls : undefined,
+          category: 'general',
         }),
       });
 
@@ -115,10 +88,6 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
         return;
       }
       setClientUrl(json.client_url);
-      setForm(EMPTY);
-      setFiles([]);
-      setPreviews([]);
-      setUploadProgress(0);
     } catch {
       alert('Network error');
     } finally {
@@ -130,174 +99,120 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
     if (!clientUrl) return;
     navigator.clipboard.writeText(clientUrl).then(() => {
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 2500);
     });
   };
 
+  // ── Экран успеха ───────────────────────────────────────────────────────────
   if (clientUrl) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-lg p-8 max-w-md w-full text-center flex flex-col gap-4">
-          <div className="text-5xl">🎉</div>
-          <h2 className="text-2xl font-bold text-gray-900">{t.success}</h2>
-          <p className="text-gray-500">{t.success_hint}</p>
-          <div className="bg-gray-50 rounded-xl p-4 text-sm text-gray-600 break-all border border-gray-200">
+        <div className="bg-white rounded-3xl shadow-xl p-8 max-w-sm w-full flex flex-col items-center gap-5 text-center">
+          <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center text-4xl">
+            🎉
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900">{t.success}</h2>
+            <p className="text-gray-500 text-sm mt-1">{t.success_hint}</p>
+          </div>
+          <div className="w-full bg-gray-50 rounded-2xl p-4 border border-gray-100 text-xs text-gray-500 break-all">
             {clientUrl}
           </div>
           <button
             onClick={copyLink}
-            className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
+            className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-2xl transition-colors text-sm"
           >
             {copied ? t.copied : t.copy_link}
           </button>
-          <a
-            href={clientUrl}
-            className="text-orange-500 hover:underline text-sm"
-          >
-            Открыть страницу заказа →
+          <a href={clientUrl} className="text-orange-500 text-sm hover:underline">
+            {t.open_order} →
           </a>
         </div>
       </div>
     );
   }
 
+  // ── Форма ──────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50 to-gray-50">
+    <div className="min-h-screen bg-gradient-to-b from-orange-50 via-white to-gray-50 flex flex-col">
       {/* Header */}
-      <div className="bg-white border-b border-gray-100 shadow-sm px-4 py-5 text-center">
-        <h1 className="text-2xl font-bold text-gray-900">🚛 {t.title}</h1>
-        <p className="text-gray-500 text-sm mt-1">{t.subtitle}</p>
+      <div className="pt-10 pb-4 px-6 text-center">
+        <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">{t.title}</h1>
+        <p className="text-gray-500 mt-2 text-sm max-w-xs mx-auto">{t.subtitle}</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="max-w-lg mx-auto px-4 py-6 flex flex-col gap-4">
-
-        {/* Адреса */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col gap-4">
-          <Field label={t.address_from} required>
-            <input
-              type="text"
-              placeholder={t.placeholder_from}
-              value={form.address_from}
-              onChange={(e) => setForm({ ...form, address_from: e.target.value })}
-              required
-              className={inputCls}
-            />
-          </Field>
-          <Field label={t.address_to} required>
-            <input
-              type="text"
-              placeholder={t.placeholder_to}
-              value={form.address_to}
-              onChange={(e) => setForm({ ...form, address_to: e.target.value })}
-              required
-              className={inputCls}
-            />
-          </Field>
-          <Field label={t.cargo}>
-            <input
-              type="text"
-              placeholder={t.placeholder_cargo}
-              value={form.cargo_description}
-              onChange={(e) => setForm({ ...form, cargo_description: e.target.value })}
-              className={inputCls}
-            />
-          </Field>
+      <form
+        onSubmit={handleSubmit}
+        className="flex-1 flex flex-col gap-4 max-w-lg w-full mx-auto px-4 pb-8 pt-2"
+      >
+        {/* Описание задачи — главное поле */}
+        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-5">
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            {t.description_label} <span className="text-red-400">*</span>
+          </label>
+          <textarea
+            rows={5}
+            placeholder={t.description_placeholder}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            required
+            className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm text-gray-900 resize-none focus:outline-none focus:ring-2 focus:ring-orange-300 transition-shadow leading-relaxed"
+          />
         </div>
 
-        {/* Детали */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col gap-4">
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={t.workers}>
-              <input
-                type="number" min={0} max={20}
-                value={form.workers_needed}
-                onChange={(e) => setForm({ ...form, workers_needed: e.target.value })}
-                className={inputCls}
-              />
-            </Field>
-            <Field label={t.vehicles}>
-              <input
-                type="number" min={1} max={10}
-                value={form.vehicles_needed}
-                onChange={(e) => setForm({ ...form, vehicles_needed: e.target.value })}
-                className={inputCls}
-              />
-            </Field>
-          </div>
-          <Field label={t.datetime}>
-            <input
-              type="datetime-local"
-              value={form.scheduled_at}
-              onChange={(e) => setForm({ ...form, scheduled_at: e.target.value })}
-              className={inputCls}
-            />
-          </Field>
-        </div>
-
-        {/* Контакт */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col gap-4">
-          <Field label={t.name} required>
-            <input
-              type="text"
-              placeholder="Giorgi"
-              value={form.client_name}
-              onChange={(e) => setForm({ ...form, client_name: e.target.value })}
-              required
-              className={inputCls}
-            />
-          </Field>
-          <Field label={t.phone} required>
-            <input
-              type="tel"
-              placeholder="+995 5XX XXX XXX"
-              value={form.client_phone}
-              onChange={(e) => setForm({ ...form, client_phone: e.target.value })}
-              required
-              className={inputCls}
-            />
-          </Field>
+        {/* Телефон */}
+        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-5">
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            {t.phone_label} <span className="text-red-400">*</span>
+          </label>
+          <input
+            type="tel"
+            placeholder="+995 5XX XXX XXX"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            required
+            className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-300 transition-shadow"
+          />
         </div>
 
         {/* Медиа */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col gap-3">
-          <Field label={t.media}>
-            <div
-              onClick={() => fileRef.current?.click()}
-              className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center cursor-pointer hover:border-orange-300 hover:bg-orange-50 transition-colors"
-            >
-              <div className="text-3xl mb-2">📷</div>
-              <p className="text-sm text-gray-500">{t.media_hint}</p>
-              <p className="text-xs text-gray-400 mt-1">{files.length > 0 ? `${files.length} файл(ов) выбрано` : 'JPG, PNG, MP4...'}</p>
-            </div>
-            <input
-              ref={fileRef}
-              type="file"
-              multiple
-              accept="image/*,video/*"
-              onChange={handleFiles}
-              className="hidden"
-            />
-          </Field>
+        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 flex flex-col gap-3">
+          <div
+            onClick={() => fileRef.current?.click()}
+            className="border-2 border-dashed border-gray-200 rounded-2xl p-5 text-center cursor-pointer hover:border-orange-300 hover:bg-orange-50 transition-colors"
+          >
+            <div className="text-3xl mb-1">📷</div>
+            <p className="text-sm font-medium text-gray-600">{t.media_hint}</p>
+            <p className="text-xs text-gray-400 mt-0.5">
+              {files.length > 0 ? `${files.length} файл(ов) прикреплено` : 'JPG · PNG · MP4'}
+            </p>
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            multiple
+            accept="image/*,video/*"
+            onChange={handleFiles}
+            className="hidden"
+          />
 
-          {/* Превью */}
           {previews.length > 0 && (
             <div className="grid grid-cols-3 gap-2">
-              {previews.map((src, i) => (
+              {previews.map((src, i) =>
                 files[i]?.type.startsWith('video') ? (
-                  <video key={i} src={src} className="w-full h-24 object-cover rounded-lg" muted />
+                  <video key={i} src={src} className="w-full h-24 object-cover rounded-xl" muted />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img key={i} src={src} alt="" className="w-full h-24 object-cover rounded-lg" />
+                  <img key={i} src={src} alt="" className="w-full h-24 object-cover rounded-xl" />
                 )
-              ))}
+              )}
             </div>
           )}
 
-          {/* Прогресс загрузки */}
           {submitting && files.length > 0 && uploadProgress < 100 && (
-            <div className="w-full bg-gray-100 rounded-full h-2">
+            <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
               <div
-                className="bg-orange-400 h-2 rounded-full transition-all"
+                className="bg-orange-400 h-full rounded-full transition-all duration-300"
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
@@ -307,7 +222,7 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
         <button
           type="submit"
           disabled={submitting}
-          className="bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 text-white font-bold py-4 rounded-2xl text-lg transition-colors shadow-md"
+          className="bg-orange-500 hover:bg-orange-600 active:scale-95 disabled:bg-gray-300 text-white font-bold py-4 rounded-3xl text-base transition-all shadow-lg shadow-orange-200 mt-1"
         >
           {submitting ? t.submitting : t.submit}
         </button>
@@ -315,16 +230,3 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
     </div>
   );
 }
-
-function Field({ label, children, required }: { label: string; children: React.ReactNode; required?: boolean }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-sm font-semibold text-gray-700">
-        {label}{required && <span className="text-red-400 ml-0.5">*</span>}
-      </label>
-      {children}
-    </div>
-  );
-}
-
-const inputCls = 'border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 w-full focus:outline-none focus:ring-2 focus:ring-orange-300 transition-shadow bg-gray-50';

@@ -162,27 +162,19 @@
         "trust_3_desc": "Calculation generates a detailed message for the operator who will confirm your order in 2 minutes."
     },
     "TenderCreate": {
-        "title": "Create Order",
-        "subtitle": "Fill out the form and get the best price",
-        "address_from": "From",
-        "address_to": "To",
-        "cargo": "What to move",
-        "workers": "Workers needed",
-        "vehicles": "Vehicles needed",
-        "datetime": "Date and time",
-        "name": "Your name",
-        "phone": "Phone",
-        "media": "Photos/videos (optional)",
-        "media_hint": "Attach photos or videos of the cargo",
+        "title": "Request a Service",
+        "subtitle": "Describe your task — specialists will send you offers",
+        "description_label": "What do you need done?",
+        "description_placeholder": "E.g: move a piano, fix an outlet, paint a wall...",
+        "phone_label": "Phone",
+        "media_hint": "Attach photos or videos (optional)",
         "submit": "🚀 Submit request",
         "submitting": "Submitting...",
         "success": "Request submitted!",
         "success_hint": "Save this link — offers will appear here",
         "copy_link": "📋 Copy link",
         "copied": "✅ Copied!",
-        "error_required": "Please fill all required fields",
-        "placeholder_from": "E.g: Rustaveli Ave 5",
-        "placeholder_to": "E.g: Agmashenebeli Ave 100",
-        "placeholder_cargo": "E.g: furniture, boxes, appliances"
+        "open_order": "View offers",
+        "error_required": "Please fill in description and phone"
     }
 }

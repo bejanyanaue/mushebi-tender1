@@ -3,27 +3,38 @@ import { supabaseAdmin } from '@/lib/supabase';
 import { sendTenderToDrivers } from '@/lib/telegram/bot';
 
 interface CreateOrderBody {
-  address_from: string;
-  address_to: string;
+  // Универсальное описание задачи (маркетплейс)
   cargo_description?: string;
+  // Адреса — опциональны для не-транспортных заказов
+  address_from?: string;
+  address_to?: string;
+  // Детали
   workers_needed?: number;
   vehicles_needed?: number;
   scheduled_at?: string;
+  // Клиент
   client_name: string;
   client_phone: string;
   notes?: string;
   created_by?: string;
+  // Медиа
   media_urls?: string[];
+  // Категория и AI-поля (готово к AI-классификации)
+  category?: string;
+  ai_summary?: string;
 }
 
 export async function POST(req: NextRequest) {
   try {
     const body: CreateOrderBody = await req.json();
 
-    const { address_from, address_to, client_name, client_phone } = body;
-    if (!address_from || !address_to || !client_name || !client_phone) {
+    if (!body.client_phone) {
+      return NextResponse.json({ error: 'client_phone обязателен' }, { status: 400 });
+    }
+
+    if (!body.cargo_description && !body.address_from) {
       return NextResponse.json(
-        { error: 'address_from, address_to, client_name, client_phone — обязательные поля' },
+        { error: 'Укажите описание задачи или адрес отправления' },
         { status: 400 }
       );
     }
@@ -31,17 +42,19 @@ export async function POST(req: NextRequest) {
     const { data, error } = await supabaseAdmin
       .from('tender_orders')
       .insert({
-        address_from: body.address_from,
-        address_to: body.address_to,
+        address_from: body.address_from ?? '-',
+        address_to: body.address_to ?? '-',
         cargo_description: body.cargo_description ?? null,
         workers_needed: body.workers_needed ?? 0,
         vehicles_needed: body.vehicles_needed ?? 1,
         scheduled_at: body.scheduled_at ?? null,
-        client_name: body.client_name,
+        client_name: body.client_name ?? 'Клиент',
         client_phone: body.client_phone,
         notes: body.notes ?? null,
         created_by: body.created_by ?? null,
         media_urls: body.media_urls ?? null,
+        category: body.category ?? 'general',
+        ai_summary: body.ai_summary ?? null,
         status: 'bidding',
         bidding_started_at: new Date().toISOString(),
       })
@@ -50,7 +63,6 @@ export async function POST(req: NextRequest) {
 
     if (error) {
       console.error('[tender/create] supabase error:', JSON.stringify(error));
-      // Возвращаем детали ошибки чтобы диагностировать на проде
       return NextResponse.json(
         { error: 'Ошибка базы данных', detail: error.message, code: error.code },
         { status: 500 }
@@ -62,7 +74,6 @@ export async function POST(req: NextRequest) {
     );
 
     const clientUrl = `https://mushebi.ge/tender/order/${data.token}`;
-
     return NextResponse.json({ order: data, client_url: clientUrl }, { status: 201 });
   } catch (err) {
     console.error('[tender/create] unexpected:', err);
