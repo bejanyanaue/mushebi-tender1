@@ -65,6 +65,14 @@ const COLUMNS: { statuses: OrderStatus[]; label: string; color: string }[] = [
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
+interface PendingDriver {
+  id: string;
+  name: string;
+  phone: string;
+  specialization: string;
+  created_at: string;
+}
+
 export default function AdminClient() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
@@ -73,6 +81,8 @@ export default function AdminClient() {
   const [lastLink, setLastLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [restartingId, setRestartingId] = useState<string | null>(null);
+  const [pendingDrivers, setPendingDrivers] = useState<PendingDriver[]>([]);
+  const [activatingId, setActivatingId] = useState<string | null>(null);
   const linkRef = useRef<HTMLInputElement>(null);
 
   // ── Первичная загрузка заказов ──────────────────────────────────────────────
@@ -96,9 +106,29 @@ export default function AdminClient() {
     setLoadingOrders(false);
   }, []);
 
+  const fetchPendingDrivers = useCallback(async () => {
+    const { data } = await supabaseBrowser
+      .from('tender_drivers')
+      .select('id, name, phone, specialization, created_at')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false });
+    setPendingDrivers((data as PendingDriver[]) ?? []);
+  }, []);
+
   useEffect(() => {
     fetchOrders();
-  }, [fetchOrders]);
+    fetchPendingDrivers();
+  }, [fetchOrders, fetchPendingDrivers]);
+
+  const handleActivateDriver = async (driverId: string) => {
+    setActivatingId(driverId);
+    const { error } = await supabaseBrowser
+      .from('tender_drivers')
+      .update({ status: 'active' })
+      .eq('id', driverId);
+    if (!error) setPendingDrivers((prev) => prev.filter((d) => d.id !== driverId));
+    setActivatingId(null);
+  };
 
   // ── Realtime подписка на tender_orders ────────────────────────────────────
   useEffect(() => {
@@ -326,6 +356,40 @@ export default function AdminClient() {
               </button>
             </div>
           )}
+          {/* ── Ожидающие активации мастера ───────────────────────────────── */}
+          <div className="mt-2">
+            <h2 className="font-bold text-gray-800 text-base mb-3">
+              👷 Ожидают активации
+              {pendingDrivers.length > 0 && (
+                <span className="ml-2 bg-red-100 text-red-600 text-xs font-bold px-2 py-0.5 rounded-full">
+                  {pendingDrivers.length}
+                </span>
+              )}
+            </h2>
+
+            {pendingDrivers.length === 0 ? (
+              <p className="text-gray-400 text-xs">Нет заявок</p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {pendingDrivers.map((driver) => (
+                  <div key={driver.id} className="border border-gray-200 rounded-xl p-3 flex flex-col gap-2">
+                    <div>
+                      <p className="font-semibold text-sm text-gray-900">{driver.name}</p>
+                      <p className="text-xs text-gray-500">{driver.phone}</p>
+                      <p className="text-xs text-gray-400">{driver.specialization}</p>
+                    </div>
+                    <button
+                      onClick={() => handleActivateDriver(driver.id)}
+                      disabled={activatingId === driver.id}
+                      className="bg-green-500 hover:bg-green-600 disabled:bg-gray-300 text-white text-xs font-bold py-1.5 rounded-lg transition-colors"
+                    >
+                      {activatingId === driver.id ? '…' : '✅ Активировать'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </aside>
 
         {/* ── Канбан-доска ──────────────────────────────────────────────────── */}
