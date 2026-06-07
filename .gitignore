@@ -49,3 +49,5 @@ next-env.d.ts
 .vercel
 
 .vercel
+test-results/
+playwright-report/

@@ -12,13 +12,13 @@ export async function GET(_req: NextRequest, { params }: Props) {
     const { data: order, error } = await supabaseAdmin
       .from('tender_orders')
       .select(`
-        id, token, status, created_at, updated_at, scheduled_at,
+        id, token, status, created_at, scheduled_at,
         address_from, address_to, cargo_description,
         workers_needed, vehicles_needed, notes,
         client_name, client_phone,
         renegotiation_amount, media_urls, category, ai_summary,
         executor_id,
-        tender_bids (
+        tender_bids!tender_bids_order_id_fkey (
           id, amount, status, comment, created_at,
           tender_drivers ( id, name, vehicle_info, rating )
         )

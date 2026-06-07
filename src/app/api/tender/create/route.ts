@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { randomUUID } from 'crypto';
 import { supabaseAdmin } from '@/lib/supabase';
 import { sendTenderToDrivers } from '@/lib/telegram/bot';
 
@@ -42,6 +43,7 @@ export async function POST(req: NextRequest) {
     const { data, error } = await supabaseAdmin
       .from('tender_orders')
       .insert({
+        token: randomUUID(),
         address_from: body.address_from ?? '-',
         address_to: body.address_to ?? '-',
         cargo_description: body.cargo_description ?? null,
@@ -51,7 +53,6 @@ export async function POST(req: NextRequest) {
         client_name: body.client_name ?? 'Клиент',
         client_phone: body.client_phone,
         notes: body.notes ?? null,
-        created_by: body.created_by ?? null,
         media_urls: body.media_urls ?? null,
         category: body.category ?? 'general',
         ai_summary: body.ai_summary ?? null,

@@ -276,17 +276,16 @@ function BidModalSheet({ orderId, title, driverId, onClose, onSuccess }: {
 
     setLoading(true);
     try {
-      const { error: err } = await supabaseBrowser.from('tender_bids').upsert(
-        {
-          order_id: orderId,
-          driver_id: driverId,
-          amount: parsed,
-          comment: comment.trim() || null,
-          status: 'pending',
-        },
-        { onConflict: 'order_id,driver_id' }
-      );
-      if (err) { setError(err.message); return; }
+      const res = await fetch('/api/tender/bid', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_id: orderId, driver_id: driverId, amount: parsed, comment: comment.trim() || null }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setError(body.error ?? 'Ошибка сервера');
+        return;
+      }
       onSuccess();
     } catch {
       setError('Ошибка сети. Попробуйте ещё раз.');
