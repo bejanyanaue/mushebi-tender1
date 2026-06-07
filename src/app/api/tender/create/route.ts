@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { supabaseAdmin } from '@/lib/supabase';
 import { sendTenderToDrivers } from '@/lib/telegram/bot';
+import { analyzeOrder } from '@/lib/ai';
 
 interface CreateOrderBody {
   // Универсальное описание задачи (маркетплейс)
@@ -73,6 +74,27 @@ export async function POST(req: NextRequest) {
     sendTenderToDrivers(data.id).catch((err) =>
       console.error('[sendTenderToDrivers]', err)
     );
+
+    // AI-анализ: структурируем и переводим в фоне (non-blocking)
+    if (process.env.OPENROUTER_API_KEY) {
+      const rawText = [
+        body.cargo_description,
+        body.address_from && body.address_to
+          ? `Откуда: ${body.address_from}, Куда: ${body.address_to}`
+          : null,
+        body.notes,
+      ].filter(Boolean).join('. ');
+
+      analyzeOrder(rawText).then(async (analysis) => {
+        if (!analysis) return;
+        await supabaseAdmin.from('tender_orders').update({
+          category: analysis.category,
+          ai_summary: analysis.ai_summary,
+          localized_description: analysis.localized_description,
+          ai_processing_done: true,
+        }).eq('id', data.id);
+      }).catch((err) => console.error('[ai.analyzeOrder]', err));
+    }
 
     const clientUrl = `https://mushebi.ge/tender/order/${data.token}`;
     return NextResponse.json({ order: data, client_url: clientUrl }, { status: 201 });

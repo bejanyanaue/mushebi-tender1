@@ -17,6 +17,7 @@ export async function GET(_req: NextRequest, { params }: Props) {
         workers_needed, vehicles_needed, notes,
         client_name, client_phone,
         renegotiation_amount, media_urls, category, ai_summary,
+        localized_description, dynamic_faq, ai_processing_done,
         executor_id,
         tender_bids!tender_bids_order_id_fkey (
           id, amount, status, comment, created_at,

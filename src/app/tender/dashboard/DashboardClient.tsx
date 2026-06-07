@@ -6,6 +6,12 @@ import { supabaseBrowser } from '@/lib/supabase-browser';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
+interface LocalizedText { ru: string; ka: string; en: string; }
+interface FaqEntry {
+  question: LocalizedText;
+  answer: LocalizedText | null;
+}
+
 interface Order {
   id: string;
   token: string;
@@ -18,6 +24,8 @@ interface Order {
   category: string;
   media_urls: string[] | null;
   created_at: string;
+  localized_description: LocalizedText | null;
+  dynamic_faq: FaqEntry[] | null;
 }
 
 interface BidModal {
@@ -40,11 +48,12 @@ const CATEGORY_LABELS: Record<string, string> = {
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function DashboardClient({
-  driverId, driverName, specialization,
+  driverId, driverName, specialization, driverLanguage,
 }: {
   driverId: string;
   driverName: string;
   specialization: string;
+  driverLanguage: 'ru' | 'ka' | 'en';
 }) {
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -56,7 +65,7 @@ export default function DashboardClient({
   const fetchOrders = useCallback(async () => {
     const { data } = await supabaseBrowser
       .from('tender_orders')
-      .select('id, token, status, cargo_description, address_from, address_to, scheduled_at, notes, category, media_urls, created_at')
+      .select('id, token, status, cargo_description, address_from, address_to, scheduled_at, notes, category, media_urls, created_at, localized_description, dynamic_faq')
       .eq('status', 'bidding')
       .order('created_at', { ascending: false });
 
@@ -163,9 +172,11 @@ export default function DashboardClient({
               key={order.id}
               order={order}
               alreadyBid={myBidIds.has(order.id)}
+              driverLang={driverLanguage}
               onBid={() => setBidModal({
                 orderId: order.id,
-                title: order.cargo_description
+                title: order.localized_description?.[driverLanguage]
+                  ?? order.cargo_description
                   ?? `${order.address_from} → ${order.address_to}`,
               })}
             />
@@ -192,12 +203,35 @@ export default function DashboardClient({
 
 // ─── OrderCard ────────────────────────────────────────────────────────────────
 
-function OrderCard({ order, alreadyBid, onBid }: {
+function OrderCard({ order, alreadyBid, onBid, driverLang }: {
   order: Order;
   alreadyBid: boolean;
   onBid: () => void;
+  driverLang: 'ru' | 'ka' | 'en';
 }) {
-  const title = order.cargo_description ?? `${order.address_from} → ${order.address_to}`;
+  const [askingQuestion, setAskingQuestion] = useState(false);
+  const [question, setQuestion] = useState('');
+  const [askLoading, setAskLoading] = useState(false);
+  const [asked, setAsked] = useState(false);
+
+  const rawTitle = order.cargo_description ?? `${order.address_from} → ${order.address_to}`;
+  const title = order.localized_description?.[driverLang] ?? rawTitle;
+
+  const handleAskQuestion = async () => {
+    if (!question.trim()) return;
+    setAskLoading(true);
+    try {
+      await fetch('/api/tender/faq', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_id: order.id, question, lang: driverLang }),
+      });
+      setAsked(true);
+      setAskingQuestion(false);
+      setQuestion('');
+    } catch { /* silent */ }
+    finally { setAskLoading(false); }
+  };
 
   return (
     <div className="bg-white rounded-3xl border border-gray-100 p-5 hover:shadow-md transition-shadow">
@@ -237,6 +271,46 @@ function OrderCard({ order, alreadyBid, onBid }: {
           </div>
         )}
       </div>
+
+      {/* FAQ закрытые вопросы */}
+      {order.dynamic_faq && order.dynamic_faq.filter(e => e.answer).length > 0 && (
+        <div className="mb-4 flex flex-col gap-2">
+          {order.dynamic_faq.filter(e => e.answer).map((entry, i) => (
+            <div key={i} className="text-xs bg-blue-50 rounded-2xl px-3 py-2">
+              <p className="text-blue-700 font-medium">❓ {entry.question[driverLang] ?? entry.question.ru}</p>
+              <p className="text-blue-600 mt-0.5">✅ {entry.answer![driverLang] ?? entry.answer!.ru}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Задать вопрос */}
+      {!alreadyBid && (
+        <div className="mb-3">
+          {askingQuestion ? (
+            <div className="flex gap-2">
+              <input type="text" value={question} autoFocus
+                onChange={(e) => setQuestion(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleAskQuestion()}
+                placeholder="Ваш вопрос клиенту…"
+                className="flex-1 border border-gray-200 rounded-2xl px-3 py-2 text-xs outline-none focus:border-orange-400"
+              />
+              <button onClick={handleAskQuestion} disabled={askLoading}
+                className="bg-blue-500 text-white text-xs font-bold px-3 py-2 rounded-2xl disabled:bg-gray-200">
+                {askLoading ? '…' : 'Спросить'}
+              </button>
+              <button onClick={() => setAskingQuestion(false)} className="text-gray-400 text-xs px-2">✕</button>
+            </div>
+          ) : asked ? (
+            <p className="text-xs text-blue-500 font-medium">✉️ Вопрос отправлен клиенту</p>
+          ) : (
+            <button onClick={() => setAskingQuestion(true)}
+              className="text-xs text-gray-400 hover:text-blue-500 transition-colors font-medium">
+              ❓ Задать вопрос клиенту
+            </button>
+          )}
+        </div>
+      )}
 
       {alreadyBid ? (
         <div className="w-full bg-green-50 border border-green-200 text-green-700 font-semibold py-3 rounded-2xl text-sm text-center">

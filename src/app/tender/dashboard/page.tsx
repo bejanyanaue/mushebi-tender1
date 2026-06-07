@@ -18,11 +18,14 @@ export default async function DashboardPage() {
 
   try {
     const { payload } = await jwtVerify(token, JWT_SECRET);
+    const lang = (payload.driver_language as string | undefined) ?? 'ru';
+    const validLang = (['ru', 'ka', 'en'].includes(lang) ? lang : 'ru') as 'ru' | 'ka' | 'en';
     return (
       <DashboardClient
         driverId={payload.sub as string}
         driverName={payload.name as string}
         specialization={payload.specialization as string}
+        driverLanguage={validLang}
       />
     );
   } catch {

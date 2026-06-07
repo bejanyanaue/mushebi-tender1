@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
 
     const { data: driver } = await supabaseAdmin
       .from('tender_drivers')
-      .select('id, name, phone, status, specialization, password_hash')
+      .select('id, name, phone, status, specialization, password_hash, driver_language')
       .eq('phone', normalizedPhone)
       .single();
 
@@ -52,6 +52,7 @@ export async function POST(req: NextRequest) {
       name: driver.name,
       phone: driver.phone,
       specialization: driver.specialization,
+      driver_language: driver.driver_language ?? 'ru',
     })
       .setProtectedHeader({ alg: 'HS256' })
       .setExpirationTime('30d')

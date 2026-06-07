@@ -27,6 +27,12 @@ interface Bid {
   tender_drivers: Driver | null;
 }
 
+interface LocalizedText { ru: string; ka: string; en: string; }
+interface FaqEntry {
+  question: LocalizedText;
+  answer: LocalizedText | null;
+}
+
 interface Order {
   id: string;
   token: string;
@@ -42,10 +48,22 @@ interface Order {
   media_urls: string[] | null;
   category: string | null;
   executor_id: string | null;
+  localized_description: LocalizedText | null;
+  dynamic_faq: FaqEntry[] | null;
+  ai_processing_done: boolean | null;
   tender_bids: Bid[];
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
+
+// Detect browser language → map to ru/ka/en
+function detectLang(): 'ru' | 'ka' | 'en' {
+  if (typeof navigator === 'undefined') return 'ru';
+  const lang = navigator.language.toLowerCase();
+  if (lang.startsWith('ka')) return 'ka';
+  if (lang.startsWith('ru')) return 'ru';
+  return 'en';
+}
 
 export default function TenderOrderClient({ token }: { token: string }) {
   const [order, setOrder] = useState<Order | null>(null);
@@ -54,6 +72,9 @@ export default function TenderOrderClient({ token }: { token: string }) {
   const [error, setError] = useState<string | null>(null);
   const [acceptingBidId, setAcceptingBidId] = useState<string | null>(null);
   const [completing, setCompleting] = useState(false);
+  const [uiLang, setUiLang] = useState<'ru' | 'ka' | 'en'>('ru');
+  const [faqAnswer, setFaqAnswer] = useState<{ index: number; text: string } | null>(null);
+  const [sendingAnswer, setSendingAnswer] = useState(false);
 
   const fetchOrder = useCallback(async () => {
     try {
@@ -70,7 +91,7 @@ export default function TenderOrderClient({ token }: { token: string }) {
     }
   }, [token]);
 
-  useEffect(() => { fetchOrder(); }, [fetchOrder]);
+  useEffect(() => { fetchOrder(); setUiLang(detectLang()); }, [fetchOrder]);
 
   // Realtime
   useEffect(() => {
@@ -139,6 +160,26 @@ export default function TenderOrderClient({ token }: { token: string }) {
     });
   };
 
+  const handleFaqAnswer = async (index: number) => {
+    if (!order || !faqAnswer || sendingAnswer) return;
+    setSendingAnswer(true);
+    try {
+      await fetch('/api/tender/faq', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          order_id: order.id,
+          index,
+          answer: faqAnswer.text,
+          lang: uiLang,
+        }),
+      });
+      setFaqAnswer(null);
+      fetchOrder();
+    } catch { /* silent */ }
+    finally { setSendingAnswer(false); }
+  };
+
   // ─── States ───────────────────────────────────────────────────────────────
 
   if (loading) return (
@@ -205,9 +246,35 @@ export default function TenderOrderClient({ token }: { token: string }) {
 
       <div className="max-w-2xl mx-auto px-4 py-5 flex flex-col gap-4">
 
+        {/* ── Переключатель языка ───────────────────────────────────────── */}
+        {order.localized_description && (
+          <div className="flex gap-1 justify-end">
+            {(['ru', 'ka', 'en'] as const).map((l) => (
+              <button key={l} onClick={() => setUiLang(l)}
+                className={`text-xs px-2.5 py-1 rounded-full font-semibold transition-colors ${
+                  uiLang === l ? 'bg-orange-500 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                }`}>
+                {l === 'ru' ? 'RU' : l === 'ka' ? 'ქა' : 'EN'}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* ── Карточка задачи ───────────────────────────────────────────── */}
         <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-5">
-          <p className="text-lg font-bold text-gray-900 leading-snug mb-3">{taskTitle}</p>
+          {/* AI-обработанное описание или оригинал */}
+          {order.localized_description ? (
+            <div className="mb-3">
+              <p className="text-lg font-bold text-gray-900 leading-snug">
+                {order.localized_description[uiLang] ?? taskTitle}
+              </p>
+              {!order.ai_processing_done && (
+                <p className="text-xs text-orange-400 mt-1 animate-pulse">🤖 AI обрабатывает…</p>
+              )}
+            </div>
+          ) : (
+            <p className="text-lg font-bold text-gray-900 leading-snug mb-3">{taskTitle}</p>
+          )}
 
           <div className="flex flex-col gap-1.5 text-sm text-gray-600">
             {order.address_from !== '-' && order.address_to !== '-' && (
@@ -255,6 +322,51 @@ export default function TenderOrderClient({ token }: { token: string }) {
           )}
         </div>
 
+        {/* ── Dynamic FAQ ───────────────────────────────────────────────── */}
+        {order.dynamic_faq && order.dynamic_faq.length > 0 && (
+          <div className="bg-white rounded-3xl border border-gray-100 p-5">
+            <h3 className="font-bold text-gray-800 text-sm mb-3">💬 Вопросы мастеров</h3>
+            <div className="flex flex-col gap-3">
+              {order.dynamic_faq.map((entry, i) => (
+                <div key={i} className="text-sm">
+                  <p className="text-gray-700 font-medium">
+                    ❓ {entry.question[uiLang] ?? entry.question.ru}
+                  </p>
+                  {entry.answer ? (
+                    <p className="text-gray-500 mt-1 pl-4 border-l-2 border-green-200">
+                      ✅ {entry.answer[uiLang] ?? entry.answer.ru}
+                    </p>
+                  ) : (
+                    <div className="mt-2 pl-4">
+                      {faqAnswer?.index === i ? (
+                        <div className="flex gap-2">
+                          <input
+                            type="text" value={faqAnswer.text} autoFocus
+                            onChange={(e) => setFaqAnswer({ index: i, text: e.target.value })}
+                            placeholder="Ваш ответ…"
+                            className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-orange-400"
+                          />
+                          <button onClick={() => handleFaqAnswer(i)} disabled={sendingAnswer}
+                            className="bg-orange-500 text-white text-xs font-bold px-3 py-2 rounded-xl disabled:bg-gray-200">
+                            {sendingAnswer ? '…' : 'OK'}
+                          </button>
+                          <button onClick={() => setFaqAnswer(null)}
+                            className="text-gray-400 text-xs px-2">✕</button>
+                        </div>
+                      ) : (
+                        <button onClick={() => setFaqAnswer({ index: i, text: '' })}
+                          className="text-orange-500 text-xs font-semibold hover:underline">
+                          Ответить
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* ── После выбора: контакт исполнителя ─────────────────────────── */}
         {isSelected && (
           <div className="bg-green-50 border border-green-200 rounded-3xl p-5">
@@ -262,13 +374,15 @@ export default function TenderOrderClient({ token }: { token: string }) {
             {order.client_phone && (
               <p className="text-green-700 text-sm">Ожидайте звонка или свяжитесь сами: <strong>{order.client_phone}</strong></p>
             )}
-            <button
-              onClick={handleComplete}
-              disabled={completing}
-              className="mt-4 w-full bg-green-500 hover:bg-green-600 disabled:bg-gray-300 text-white font-bold py-3 rounded-2xl transition-colors text-sm"
-            >
-              {completing ? '…' : '🎉 Работа завершена'}
-            </button>
+            <div className="flex flex-col gap-2 mt-4">
+              <button
+                onClick={handleComplete}
+                disabled={completing}
+                className="w-full bg-green-500 hover:bg-green-600 disabled:bg-gray-300 text-white font-bold py-3 rounded-2xl transition-colors text-sm"
+              >
+                {completing ? '…' : '🎉 Работа завершена'}
+              </button>
+            </div>
           </div>
         )}
 
@@ -304,6 +418,8 @@ export default function TenderOrderClient({ token }: { token: string }) {
                   isSelectable={isSelectable}
                   isAccepting={acceptingBidId === bid.id}
                   onAccept={() => handleAccept(bid)}
+                  orderDescription={order.localized_description?.[uiLang] ?? order.cargo_description ?? taskTitle}
+                  orderId={order.id}
                 />
               ))}
           </div>
@@ -315,16 +431,24 @@ export default function TenderOrderClient({ token }: { token: string }) {
 
 // ─── BidCard ──────────────────────────────────────────────────────────────────
 
-function BidCard({ bid, isSelectable, isAccepting, onAccept }: {
+function BidCard({ bid, isSelectable, isAccepting, onAccept, orderDescription, orderId }: {
   bid: Bid;
   isSelectable: boolean;
   isAccepting: boolean;
   onAccept: () => void;
+  orderDescription?: string;
+  orderId?: string;
 }) {
   const driver = bid.tender_drivers;
   const rating = Math.min(5, Math.max(0, Math.round(driver?.rating ?? 5)));
   const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
   const isWinner = bid.status === 'winner';
+
+  const whatsappUrl = driver && isWinner && orderDescription && orderId
+    ? `https://wa.me/?text=${encodeURIComponent(
+        `Здравствуйте! Вы выбраны исполнителем заказа #${orderId.slice(0, 8).toUpperCase()}: ${orderDescription}. Свяжитесь с клиентом для уточнения деталей.`
+      )}`
+    : null;
 
   return (
     <div className={[
@@ -369,6 +493,15 @@ function BidCard({ bid, isSelectable, isAccepting, onAccept }: {
         >
           {isAccepting ? '…' : '👍 Выбрать этого мастера'}
         </button>
+      )}
+
+      {/* WhatsApp deep link для победителя */}
+      {isWinner && whatsappUrl && (
+        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
+          className="mt-3 flex items-center justify-center gap-2 w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-2xl transition-colors text-sm">
+          <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Написать в WhatsApp
+        </a>
       )}
     </div>
   );
