@@ -218,22 +218,91 @@ bot.callbackQuery(/^reg_spec:(.+)$/, async (ctx) => {
     { parse_mode: 'Markdown' }
   );
 
-  // Уведомление администратору
+  // Уведомление администратору с кнопками
   if (ADMIN_TELEGRAM_ID) {
     const specLabels: Record<string, string> = {
       mover: '🚛 Грузчик',
       driver: '🚐 Водитель',
       handyman: '🔧 Разнорабочий',
     };
+    const adminKeyboard = new InlineKeyboard()
+      .text('✅ Подтвердить', `admin_approve:${state.phone}`)
+      .text('❌ Отклонить', `admin_reject:${state.phone}`);
+
     await bot.api.sendMessage(
       ADMIN_TELEGRAM_ID,
       `🆕 *Новый исполнитель ожидает подтверждения*\n\n` +
       `👤 Имя: ${state.name}\n` +
       `📞 Телефон: ${state.phone}\n` +
       `💼 Специализация: ${specLabels[spec] ?? spec}\n` +
-      `🌐 Язык: ${state.lang}\n\n` +
-      `Для подтверждения: /approve ${state.phone}`,
+      `🌐 Язык: ${state.lang}`,
+      { parse_mode: 'Markdown', reply_markup: adminKeyboard }
+    );
+  }
+});
+
+// ─── Кнопки админа: подтвердить / отклонить ──────────────────────────────────
+
+bot.callbackQuery(/^admin_approve:(.+)$/, async (ctx) => {
+  if (ADMIN_TELEGRAM_ID && ctx.from!.id !== ADMIN_TELEGRAM_ID) {
+    await ctx.answerCallbackQuery({ text: '⛔ Нет прав' });
+    return;
+  }
+
+  const phone = ctx.match[1];
+  const { data: driver, error } = await supabaseAdmin
+    .from('tender_drivers')
+    .update({ status: 'active' })
+    .eq('phone', phone)
+    .eq('status', 'pending')
+    .select('id, name, telegram_id')
+    .single();
+
+  if (error || !driver) {
+    await ctx.answerCallbackQuery({ text: 'Не найден или уже активен', show_alert: true });
+    return;
+  }
+
+  await ctx.answerCallbackQuery({ text: `✅ ${driver.name} подтверждён!` });
+  await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } });
+  await ctx.editMessageText(
+    ctx.callbackQuery.message?.text + `\n\n✅ *Подтверждён*`,
+    { parse_mode: 'Markdown' }
+  );
+
+  if (driver.telegram_id) {
+    await bot.api.sendMessage(
+      driver.telegram_id,
+      `✅ *Ваш аккаунт подтверждён!*\n\nТеперь вы будете получать новые заказы. Удачи! 🚀`,
       { parse_mode: 'Markdown' }
+    );
+  }
+});
+
+bot.callbackQuery(/^admin_reject:(.+)$/, async (ctx) => {
+  if (ADMIN_TELEGRAM_ID && ctx.from!.id !== ADMIN_TELEGRAM_ID) {
+    await ctx.answerCallbackQuery({ text: '⛔ Нет прав' });
+    return;
+  }
+
+  const phone = ctx.match[1];
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers')
+    .update({ status: 'rejected' })
+    .eq('phone', phone)
+    .select('id, name, telegram_id')
+    .single();
+
+  await ctx.answerCallbackQuery({ text: 'Отклонено' });
+  await ctx.editMessageText(
+    ctx.callbackQuery.message?.text + `\n\n❌ *Отклонён*`,
+    { parse_mode: 'Markdown' }
+  );
+
+  if (driver?.telegram_id) {
+    await bot.api.sendMessage(
+      driver.telegram_id,
+      `❌ К сожалению, ваша заявка отклонена. Обратитесь к менеджеру для уточнения.`
     );
   }
 });
