@@ -65,47 +65,92 @@ bot.on('message:text', async (ctx) => {
     }
     regSessions.set(telegramId, { ...state, step: 'phone', name: text });
     await ctx.reply(
-      'Введите ваш номер телефона в формате *+995XXXXXXXXX*:',
-      { parse_mode: 'Markdown' }
+      'Введите номер телефона или нажмите кнопку ниже:',
+      {
+        reply_markup: {
+          keyboard: [[{ text: '📱 Поделиться контактом', request_contact: true }]],
+          resize_keyboard: true,
+          one_time_keyboard: true,
+        },
+      }
     );
     return;
   }
 
   if (state.step === 'phone') {
-    const normalized = text.startsWith('+') ? text : `+${text}`;
-    if (!/^\+\d{9,15}$/.test(normalized)) {
-      await ctx.reply('Неверный формат. Введите номер, например: *+995599123456*', {
-        parse_mode: 'Markdown',
+    const normalized = normalizePhone(text);
+    if (!normalized) {
+      await ctx.reply('Неверный формат. Попробуйте ещё раз или нажмите кнопку ниже.', {
+        reply_markup: {
+          keyboard: [[{ text: '📱 Поделиться контактом', request_contact: true }]],
+          resize_keyboard: true,
+          one_time_keyboard: true,
+        },
       });
       return;
     }
 
-    // Проверяем, не занят ли номер
-    const { data: byPhone } = await supabaseAdmin
-      .from('tender_drivers')
-      .select('id')
-      .eq('phone', normalized)
-      .single();
-
-    if (byPhone) {
-      await ctx.reply('Этот номер уже зарегистрирован. Обратитесь к администратору.');
-      regSessions.delete(telegramId);
-      return;
-    }
-
-    regSessions.set(telegramId, { ...state, step: 'lang', phone: normalized });
-
-    const keyboard = new InlineKeyboard()
-      .text('🇬🇪 ქართული', 'reg_lang:ka')
-      .text('🇷🇺 Русский', 'reg_lang:ru')
-      .text('🇬🇧 English', 'reg_lang:en');
-
-    await ctx.reply('Выберите язык / აირჩიეთ ენა / Choose language:', {
-      reply_markup: keyboard,
-    });
+    await proceedWithPhone(ctx, telegramId, state, normalized);
     return;
   }
 });
+
+// ─── Получение контакта (кнопка "Поделиться контактом") ──────────────────────
+
+bot.on('message:contact', async (ctx) => {
+  const telegramId = ctx.from!.id;
+  const state = regSessions.get(telegramId);
+  if (!state || state.step !== 'phone') return;
+
+  const raw = ctx.message.contact.phone_number.replace(/\s+/g, '');
+  const normalized = normalizePhone(raw);
+  if (!normalized) {
+    await ctx.reply('Не удалось распознать номер. Введите вручную в формате +995XXXXXXXXX');
+    return;
+  }
+
+  await proceedWithPhone(ctx, telegramId, state, normalized);
+});
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function normalizePhone(raw: string): string | null {
+  // Убираем всё кроме цифр и ведущего +
+  const digits = raw.replace(/[^\d+]/g, '');
+  const withPlus = digits.startsWith('+') ? digits : `+${digits}`;
+  // Принимаем любой номер от 9 до 15 цифр после +
+  return /^\+\d{9,15}$/.test(withPlus) ? withPlus : null;
+}
+
+async function proceedWithPhone(ctx: Context, telegramId: number, state: RegState, phone: string) {
+  const { data: byPhone } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('id')
+    .eq('phone', phone)
+    .single();
+
+  if (byPhone) {
+    await ctx.reply('Этот номер уже зарегистрирован. Обратитесь к администратору.', {
+      reply_markup: { remove_keyboard: true },
+    });
+    regSessions.delete(telegramId);
+    return;
+  }
+
+  regSessions.set(telegramId, { ...state, step: 'lang', phone });
+
+  // Убираем reply-keyboard и сразу показываем inline
+  await ctx.reply('✅ Номер принят!', { reply_markup: { remove_keyboard: true } });
+
+  const langKeyboard = new InlineKeyboard()
+    .text('🇬🇪 ქართული', 'reg_lang:ka')
+    .text('🇷🇺 Русский', 'reg_lang:ru')
+    .text('🇬🇧 English', 'reg_lang:en');
+
+  await ctx.reply('Выберите язык / აირჩიეთ ენა / Choose language:', {
+    reply_markup: langKeyboard,
+  });
+}
 
 // ─── Callback: выбор языка → выбор специализации ─────────────────────────────
 
