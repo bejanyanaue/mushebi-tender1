@@ -56,7 +56,7 @@ export default function FeedPage() {
 
     // Не авторизован — запускаем WhatsApp auth
     if (auth.status === 'idle') {
-      const sessionId = crypto.randomUUID();
+      const sessionId = 'msb_' + crypto.randomUUID();
       const res = await fetch('/api/auth/wa/init', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

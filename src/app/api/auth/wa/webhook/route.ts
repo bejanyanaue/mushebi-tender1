@@ -34,12 +34,11 @@ function parseWappiPayload(body: Record<string, unknown>): { phone: string; text
   }
 }
 
-// Extract session_id: alphanumeric 6-64 chars after "Код:" or standalone
+// Extract session_id: must start with msb_ prefix
 function extractSessionId(text: string): string | null {
-  const match = text.match(/[Кк]од[:\s]+([a-zA-Z0-9]{6,64})/);
+  const match = text.match(/[Кк]од[:\s]+(msb_[a-zA-Z0-9\-]{6,72})/);
   if (match) return match[1];
-  // Fallback: any standalone alphanumeric token 10+ chars
-  const fallback = text.match(/\b([a-zA-Z0-9]{10,64})\b/);
+  const fallback = text.match(/\b(msb_[a-zA-Z0-9\-]{6,72})\b/);
   return fallback ? fallback[1] : null;
 }
 
