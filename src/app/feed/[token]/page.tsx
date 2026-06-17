@@ -66,6 +66,12 @@ export default function FeedOrderPage() {
   const [answerText, setAnswerText] = useState<Record<string, string>>({});
   const [answeringId, setAnsweringId] = useState<string | null>(null);
 
+  // AI Advisor
+  const [advisorOpen, setAdvisorOpen] = useState(false);
+  const [advisorMessages, setAdvisorMessages] = useState<{ role: 'user' | 'ai'; text: string }[]>([]);
+  const [advisorInput, setAdvisorInput] = useState('');
+  const [advisorLoading, setAdvisorLoading] = useState(false);
+
   // Получаем данные пользователя: клиент из localStorage, исполнитель из URL ?driver_id=
   useEffect(() => {
     try {
@@ -227,6 +233,31 @@ export default function FeedOrderPage() {
       }
     } finally {
       setAnsweringId(null);
+    }
+  }
+
+  async function askAdvisor() {
+    if (!advisorInput.trim() || !order) return;
+    const userMsg = advisorInput.trim();
+    setAdvisorInput('');
+    setAdvisorMessages(prev => [...prev, { role: 'user', text: userMsg }]);
+    setAdvisorLoading(true);
+
+    const role = isOwner ? 'client' : 'driver';
+    const userId = isOwner ? clientPhone! : driverInfo!.id;
+
+    try {
+      const res = await fetch('/api/advisor', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role, order_id: order.id, message: userMsg, user_id: userId, lang: 'ru' }),
+      });
+      const data = await res.json();
+      setAdvisorMessages(prev => [...prev, { role: 'ai', text: data.reply ?? 'Нет ответа' }]);
+    } catch {
+      setAdvisorMessages(prev => [...prev, { role: 'ai', text: '❌ Ошибка соединения' }]);
+    } finally {
+      setAdvisorLoading(false);
     }
   }
 
@@ -478,6 +509,98 @@ export default function FeedOrderPage() {
           </p>
         )}
       </div>
+
+      {/* AI Advisor — плавающая кнопка + чат */}
+      {(isOwner || driverInfo) && (
+        <div className="fixed bottom-5 right-5 z-50">
+          {/* Чат */}
+          {advisorOpen && (
+            <div className="mb-3 w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden"
+              style={{ maxHeight: '70vh' }}>
+              {/* Шапка */}
+              <div className="bg-gradient-to-r from-green-500 to-green-600 px-4 py-3 flex items-center justify-between">
+                <div>
+                  <p className="text-white font-semibold text-sm">
+                    {isOwner ? '🧠 Советник заказчика' : '🧠 Советник исполнителя'}
+                  </p>
+                  <p className="text-green-100 text-xs">Спросите что угодно по этому заказу</p>
+                </div>
+                <button onClick={() => setAdvisorOpen(false)} className="text-white opacity-70 hover:opacity-100 text-lg">✕</button>
+              </div>
+
+              {/* Стартовые подсказки */}
+              {advisorMessages.length === 0 && (
+                <div className="p-3 space-y-1.5">
+                  {(isOwner
+                    ? ['Как выбрать лучшее предложение?', 'Какие вопросы задать исполнителю?', 'Цена адекватная?']
+                    : ['Стоит ли брать этот заказ?', 'Какую цену поставить?', 'Что уточнить у клиента?']
+                  ).map(hint => (
+                    <button
+                      key={hint}
+                      onClick={() => { setAdvisorInput(hint); }}
+                      className="w-full text-left text-xs bg-gray-50 hover:bg-green-50 text-gray-600 hover:text-green-700 px-3 py-2 rounded-xl transition"
+                    >
+                      {hint}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* История */}
+              <div className="flex-1 overflow-y-auto px-3 py-2 space-y-2" style={{ minHeight: 0 }}>
+                {advisorMessages.map((m, i) => (
+                  <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`max-w-[85%] px-3 py-2 rounded-xl text-sm leading-relaxed ${
+                      m.role === 'user'
+                        ? 'bg-green-500 text-white'
+                        : 'bg-gray-100 text-gray-800'
+                    }`}>
+                      {m.role === 'ai' && <span className="text-xs text-gray-400 block mb-1">🧠 AI советник</span>}
+                      {m.text}
+                    </div>
+                  </div>
+                ))}
+                {advisorLoading && (
+                  <div className="flex justify-start">
+                    <div className="bg-gray-100 px-3 py-2 rounded-xl text-sm text-gray-500 animate-pulse">
+                      Думаю...
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Ввод */}
+              <div className="border-t p-2 flex gap-2">
+                <input
+                  type="text"
+                  value={advisorInput}
+                  onChange={e => setAdvisorInput(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter' && !advisorLoading) askAdvisor(); }}
+                  placeholder="Ваш вопрос..."
+                  className="flex-1 text-sm border border-gray-200 rounded-xl px-3 py-2 outline-none focus:border-green-400"
+                  disabled={advisorLoading}
+                />
+                <button
+                  onClick={askAdvisor}
+                  disabled={advisorLoading || !advisorInput.trim()}
+                  className="bg-green-500 hover:bg-green-600 disabled:bg-gray-200 text-white px-3 py-2 rounded-xl transition text-sm font-medium"
+                >
+                  →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Кнопка открытия */}
+          <button
+            onClick={() => setAdvisorOpen(v => !v)}
+            className="w-14 h-14 bg-gradient-to-br from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-full shadow-lg flex items-center justify-center text-2xl transition-all active:scale-95"
+            title="AI советник"
+          >
+            {advisorOpen ? '✕' : '🧠'}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

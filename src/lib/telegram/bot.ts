@@ -1,5 +1,6 @@
 import { Bot, Context, InlineKeyboard } from 'grammy';
 import { supabaseAdmin } from '@/lib/supabase';
+import { chatWithAdvisor } from '@/lib/ai-advisor';
 
 export const bot = new Bot(process.env.TELEGRAM_BOT_TOKEN!);
 
@@ -55,43 +56,85 @@ bot.on('message:text', async (ctx) => {
   const text = ctx.message.text.trim();
   const state = regSessions.get(telegramId);
 
-  // Не в процессе регистрации
-  if (!state) return;
-
-  if (state.step === 'name') {
-    if (text.length < 2) {
-      await ctx.reply('Введите настоящее имя (минимум 2 символа):');
+  // В процессе регистрации — обрабатываем шаги
+  if (state) {
+    if (state.step === 'name') {
+      if (text.length < 2) {
+        await ctx.reply('Введите настоящее имя (минимум 2 символа):');
+        return;
+      }
+      regSessions.set(telegramId, { ...state, step: 'phone', name: text });
+      await ctx.reply(
+        'Введите номер телефона или нажмите кнопку ниже:',
+        {
+          reply_markup: {
+            keyboard: [[{ text: '📱 Поделиться контактом', request_contact: true }]],
+            resize_keyboard: true,
+            one_time_keyboard: true,
+          },
+        }
+      );
       return;
     }
-    regSessions.set(telegramId, { ...state, step: 'phone', name: text });
-    await ctx.reply(
-      'Введите номер телефона или нажмите кнопку ниже:',
-      {
-        reply_markup: {
-          keyboard: [[{ text: '📱 Поделиться контактом', request_contact: true }]],
-          resize_keyboard: true,
-          one_time_keyboard: true,
-        },
+
+    if (state.step === 'phone') {
+      const normalized = normalizePhone(text);
+      if (!normalized) {
+        await ctx.reply('Неверный формат. Попробуйте ещё раз или нажмите кнопку ниже.', {
+          reply_markup: {
+            keyboard: [[{ text: '📱 Поделиться контактом', request_contact: true }]],
+            resize_keyboard: true,
+            one_time_keyboard: true,
+          },
+        });
+        return;
       }
+      await proceedWithPhone(ctx, telegramId, state, normalized);
+      return;
+    }
+    return;
+  }
+
+  // ─── Не в регистрации — проверяем зарегистрирован ли исполнитель ─────────
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('id, name, status, driver_language, active_order_id')
+    .eq('telegram_id', telegramId)
+    .single();
+
+  if (!driver) return; // незарегистрированный — игнорируем
+  if (driver.status !== 'active') {
+    await ctx.reply('⏳ Ваш аккаунт ещё не подтверждён администратором.');
+    return;
+  }
+
+  // Нет активного заказа в контексте — просим выбрать
+  if (!driver.active_order_id) {
+    await ctx.reply(
+      '💬 Чтобы я мог помочь — выберите заказ из уведомления выше (нажмите кнопку "Задать вопрос") ' +
+      'или введите /myorders чтобы увидеть текущие заявки.'
     );
     return;
   }
 
-  if (state.step === 'phone') {
-    const normalized = normalizePhone(text);
-    if (!normalized) {
-      await ctx.reply('Неверный формат. Попробуйте ещё раз или нажмите кнопку ниже.', {
-        reply_markup: {
-          keyboard: [[{ text: '📱 Поделиться контактом', request_contact: true }]],
-          resize_keyboard: true,
-          one_time_keyboard: true,
-        },
-      });
-      return;
-    }
+  // Отправляем к AI-советнику
+  const lang = driver.driver_language ?? 'ru';
+  const thinking = await ctx.reply('🤔 Анализирую...');
 
-    await proceedWithPhone(ctx, telegramId, state, normalized);
-    return;
+  try {
+    const reply = await chatWithAdvisor({
+      role: 'driver',
+      userId: driver.id,
+      orderId: driver.active_order_id,
+      userMessage: text,
+      userName: driver.name,
+      lang,
+    });
+
+    await ctx.api.editMessageText(ctx.chat!.id, thinking.message_id, reply);
+  } catch (err) {
+    console.error('[driver advisor]', err);
+    await ctx.api.editMessageText(ctx.chat!.id, thinking.message_id, '❌ Ошибка. Попробуйте ещё раз.');
   }
 });
 
@@ -384,6 +427,12 @@ async function handleBid(ctx: Context) {
     await ctx.answerCallbackQuery({ text: 'Вы не зарегистрированы. Введите /start' });
     return;
   }
+
+  // Запоминаем с каким заказом работает исполнитель — для AI-советника
+  await supabaseAdmin
+    .from('tender_drivers')
+    .update({ active_order_id: orderId })
+    .eq('id', driver.id);
 
   const { data: order } = await supabaseAdmin
     .from('tender_orders')

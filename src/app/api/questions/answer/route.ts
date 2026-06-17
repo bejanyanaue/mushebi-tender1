@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { translateFaqEntry } from '@/lib/ai';
+import { rebuildOrderFaq } from '@/lib/ai-advisor';
 
 // POST /api/questions/answer
 // Body: { question_id, answer, lang, client_phone }
@@ -50,8 +51,8 @@ export async function POST(req: NextRequest) {
     // Уведомляем исполнителя в Telegram (фон)
     notifyDriverTelegram(question.driver_id, question.question_original, answer.trim(), order.token).catch(console.error);
 
-    // Обновляем live_brief_ai (фон, шаг H)
-    updateLiveBrief(order.id, context, question.question_original, answer.trim()).catch(console.error);
+    // Order Intelligence: пересобираем FAQ и live_brief_ai (фон)
+    rebuildOrderFaq(order.id).catch(console.error);
 
     return NextResponse.json({ ok: true });
   } catch (err) {
@@ -87,36 +88,3 @@ async function notifyDriverTelegram(driverId: string, question: string, answer: 
   });
 }
 
-async function updateLiveBrief(orderId: string, context: string, question: string, answer: string) {
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) return;
-
-  const prompt = `Ты помощник диспетчера. Обнови краткое описание заявки на основе нового вопроса и ответа.
-
-Текущее описание:
-${context}
-
-Новый вопрос: ${question}
-Ответ: ${answer}
-
-Верни ТОЛЬКО обновлённое краткое описание (1-3 предложения). Без вводных слов.`;
-
-  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'google/gemini-flash-1.5',
-      messages: [{ role: 'user', content: prompt }],
-      max_tokens: 300,
-    }),
-  });
-
-  const data = await res.json();
-  const brief = data.choices?.[0]?.message?.content?.trim();
-  if (brief) {
-    await supabaseAdmin
-      .from('tender_orders')
-      .update({ live_brief_ai: brief })
-      .eq('id', orderId);
-  }
-}
