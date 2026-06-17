@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { v4 as uuidv4 } from 'uuid';
 
 type AuthState =
   | { status: 'idle' }
@@ -57,7 +56,7 @@ export default function FeedPage() {
 
     // Не авторизован — запускаем WhatsApp auth
     if (auth.status === 'idle') {
-      const sessionId = uuidv4();
+      const sessionId = crypto.randomUUID();
       const res = await fetch('/api/auth/wa/init', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
