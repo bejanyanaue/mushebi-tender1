@@ -25,6 +25,18 @@ interface Order {
   created_at: string;
 }
 
+// Supabase returns related rows as array; normalize to single object
+function normalizeBids(data: unknown[] | null): Bid[] {
+  if (!data) return [];
+  return data.map((b) => {
+    const bid = b as Bid & { tender_drivers: { name: string } | { name: string }[] | null };
+    return {
+      ...bid,
+      tender_drivers: Array.isArray(bid.tender_drivers) ? bid.tender_drivers[0] ?? null : bid.tender_drivers,
+    };
+  });
+}
+
 export default function FeedOrderPage() {
   const { token } = useParams<{ token: string }>();
   const [order, setOrder] = useState<Order | null>(null);
@@ -66,7 +78,7 @@ export default function FeedOrderPage() {
         .gt('amount', 0)
         .order('amount', { ascending: true });
 
-      setBids((bidsData as Bid[]) ?? []);
+      setBids(normalizeBids(bidsData));
       setLoading(false);
     }
 
@@ -92,7 +104,7 @@ export default function FeedOrderPage() {
           .neq('status', 'withdrawn')
           .gt('amount', 0)
           .order('amount', { ascending: true });
-        setBids((data as Bid[]) ?? []);
+        setBids(normalizeBids(data));
       })
       .subscribe();
 
