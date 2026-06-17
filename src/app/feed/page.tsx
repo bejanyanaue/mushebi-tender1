@@ -25,30 +25,55 @@ export default function FeedPage() {
     }
   }, []);
 
-  // Поллинг статуса WhatsApp сессии
+  // Поллинг статуса WhatsApp сессии — после авторизации автоматически публикуем
   useEffect(() => {
     if (auth.status !== 'pending') return;
     const { sessionId } = auth;
 
     const interval = setInterval(async () => {
       try {
-        const res = await fetch(`/api/auth/wa/status?session=${sessionId}`);
-        const data = await res.json();
-        if (data.linked && data.name) {
-          clearInterval(interval);
-          // Получаем телефон из wa_sessions через отдельный запрос
-          const sessionRes = await fetch(`/api/auth/wa/session?session_id=${sessionId}`);
-          const sessionData = sessionRes.ok ? await sessionRes.json() : {};
-          const phone = sessionData.phone ?? sessionId;
-          const authed = { status: 'authed' as const, phone, name: data.name ?? '' };
-          setAuth(authed);
-          localStorage.setItem('wa_session', JSON.stringify({ phone, name: data.name }));
+        const sessionRes = await fetch(`/api/auth/wa/session?session_id=${sessionId}`);
+        if (!sessionRes.ok) return;
+        const sessionData = await sessionRes.json();
+        if (!sessionData.linked || !sessionData.phone) return;
+
+        clearInterval(interval);
+        const phone = sessionData.phone;
+        const name = sessionData.wa_name ?? '';
+        setAuth({ status: 'authed', phone, name });
+        localStorage.setItem('wa_session', JSON.stringify({ phone, name }));
+
+        // Автоматически публикуем заявку после авторизации
+        if (text.trim()) {
+          setPosting(true);
+          try {
+            const res = await fetch('/api/tender/create', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                cargo_description: text.trim(),
+                client_phone: phone,
+                client_name: name || 'Клиент',
+              }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+              setDone({ token: data.order.token });
+              setText('');
+            } else {
+              setError(data.error ?? 'Ошибка публикации');
+            }
+          } catch {
+            setError('Ошибка сети. Попробуйте ещё раз.');
+          } finally {
+            setPosting(false);
+          }
         }
       } catch {}
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [auth]);
+  }, [auth, text]);
 
   async function handlePublish() {
     if (!text.trim()) return;
