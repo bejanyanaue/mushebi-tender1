@@ -6,7 +6,7 @@ developer_token: 4b4DZn7-PalOt2Q951XfIA
 # OAuth2 credentials из Google Cloud Console
 client_id: 769442375471-1kc6lqbp0hn3mgud5fcsj2g36mndg5f5.apps.googleusercontent.com
 client_secret: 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
-refresh_token: 1//03LbON6hVTKw7CgYIARAAGAMSNwF-L9IrI10eaBTwbnMb9F45sEqanNg0rQqId5jV1XM-G4cwWh8h6BZhmsrltgLqtIIH31ZiwnA
+refresh_token: 1//03STy-gCE281HCgYIARAAGAMSNwF-L9Ir2h4YaMhULDqgOO83pHWJyId7vJdZ-nC-7SVrjS4x6v36Pmrfme7dBmMWzDz886piMLg
 
 # MCC (Manager Account) ID — без дефисов
 login_customer_id: "6168782193"

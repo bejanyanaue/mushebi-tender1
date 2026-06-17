@@ -203,15 +203,19 @@ export default function FeedPage() {
 
         {/* Авторизован */}
         {auth.status === 'authed' && (
-          <p className="text-center text-xs text-gray-400 mt-3">
-            Вы вошли как {auth.name || auth.phone}
+          <div className="text-center mt-3 flex items-center justify-center gap-3">
+            <a href="/feed/my" className="text-xs text-green-600 font-medium underline">
+              Мои заказы →
+            </a>
+            <span className="text-gray-300">|</span>
+            <span className="text-xs text-gray-400">{auth.name || auth.phone}</span>
             <button
               onClick={() => { localStorage.removeItem('wa_session'); setAuth({ status: 'idle' }); }}
-              className="ml-2 underline"
+              className="text-xs text-gray-400 underline"
             >
               Выйти
             </button>
-          </p>
+          </div>
         )}
 
         {error && (

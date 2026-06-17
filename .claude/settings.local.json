@@ -36,7 +36,10 @@
       "Bash(node -e ' *)",
       "Bash(pip install *)",
       "Bash(python get_refresh_token.py)",
-      "Bash(python check_campaigns.py)"
+      "Bash(python check_campaigns.py)",
+      "Bash(Select-String -Pattern \"next|auth|prisma|supabase|database\")",
+      "Bash(Get-Content \"c:\\\\Users\\\\pc\\\\Desktop\\\\mushebi.ge\\\\package.json\")",
+      "Bash(Select-String -Pattern \"next|auth|prisma|supabase|database|mongo\")"
     ]
   }
 }

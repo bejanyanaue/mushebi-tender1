@@ -581,10 +581,58 @@ bot.command('offer', async (ctx) => {
 
 const BID_AMOUNTS = [100, 130, 150, 180];
 
+const SPEC_LABELS: Record<string, string> = {
+  mover: '🚛 Грузчик',
+  driver: '🚐 Водитель',
+  handyman: '🔧 Разнорабочий',
+};
+
+function buildOrderText(
+  order: Record<string, unknown>,
+  lang: string,
+  driverName: string
+): string {
+  // Используем локализованное описание если оно есть (после AI-обработки)
+  const localized = order.localized_description as Record<string, string> | null;
+  const description = localized?.[lang] ?? localized?.['ru'] ?? order.cargo_description ?? 'не указано';
+
+  const scheduledAt = order.scheduled_at as string | null;
+  const notes = order.notes as string | null;
+  const hasMedia = Array.isArray(order.media_urls) && order.media_urls.length > 0;
+
+  const when = scheduledAt
+    ? new Date(scheduledAt).toLocaleString(lang === 'ka' ? 'ka-GE' : lang === 'en' ? 'en-US' : 'ru-RU', { timeZone: 'Asia/Tbilisi' })
+    : (lang === 'ka' ? 'რაც შეიძლება მალე' : lang === 'en' ? 'As soon as possible' : 'как можно скорее');
+
+  const headers: Record<string, string> = {
+    ru: `📦 *НОВЫЙ ЗАКАЗ — mushebi.ge*`,
+    ka: `📦 *ახალი შეკვეთა — mushebi.ge*`,
+    en: `📦 *NEW ORDER — mushebi.ge*`,
+  };
+
+  const labels: Record<string, Record<string, string>> = {
+    ru: { when: '📅 Когда', task: '📋 Задача', notes: '📝 Примечания', media: '📷 Есть фото', bid: '💰 Выберите ставку' },
+    ka: { when: '📅 როდის', task: '📋 დავალება', notes: '📝 შენიშვნები', media: '📷 ფოტო არის', bid: '💰 აირჩიეთ შეთავაზება' },
+    en: { when: '📅 When', task: '📋 Task', notes: '📝 Notes', media: '📷 Has photos', bid: '💰 Choose your bid' },
+  };
+
+  const l = labels[lang] ?? labels['ru'];
+  const header = headers[lang] ?? headers['ru'];
+
+  return (
+    `${header}\n\n` +
+    `${l.task}: ${description}\n` +
+    `${l.when}: ${when}\n` +
+    (notes ? `${l.notes}: ${notes}\n` : '') +
+    (hasMedia ? `${l.media}\n` : '') +
+    `\n${l.bid}:`
+  );
+}
+
 export async function sendTenderToDrivers(orderId: string): Promise<void> {
   const { data: order } = await supabaseAdmin
     .from('tender_orders')
-    .select('*')
+    .select('id, token, cargo_description, localized_description, scheduled_at, notes, media_urls, status')
     .eq('id', orderId)
     .single();
 
@@ -592,43 +640,41 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
 
   const { data: drivers } = await supabaseAdmin
     .from('tender_drivers')
-    .select('id, telegram_id, name')
+    .select('id, telegram_id, name, driver_language, telegram_chat_id')
     .eq('status', 'active')
     .not('telegram_id', 'is', null);
 
   if (!drivers || drivers.length === 0) return;
 
-  const scheduledText = order.scheduled_at
-    ? `📅 Когда: ${new Date(order.scheduled_at).toLocaleString('ru-RU', { timeZone: 'Asia/Tbilisi' })}`
-    : '📅 Когда: как можно скорее';
-
-  const orderUrl = `https://mushebi.ge/tender/order/${order.token}`;
-  const hasMedia = order.media_urls && order.media_urls.length > 0;
-
-  const text =
-    `🚛 *НОВЫЙ ТЕНДЕР — mushebi.ge*\n\n` +
-    `📍 Откуда: ${order.address_from}\n` +
-    `📍 Куда: ${order.address_to}\n` +
-    `📦 Груз: ${order.cargo_description ?? 'не указано'}\n` +
-    `👷 Грузчиков: ${order.workers_needed}\n` +
-    `🚐 Машин: ${order.vehicles_needed}\n` +
-    `${scheduledText}\n` +
-    (order.notes ? `📝 Примечания: ${order.notes}\n` : '') +
-    (hasMedia ? `📷 Есть фото/видео груза\n` : '') +
-    `\n💰 Выберите вашу ставку:`;
-
-  const keyboard = new InlineKeyboard();
-  BID_AMOUNTS.forEach((amount) => { keyboard.text(`${amount} ₾`, `bid:${orderId}:${amount}`); });
-  keyboard.row().text('✍️ Своя цена', `offer:${orderId}`);
-  if (hasMedia) { keyboard.row().url('📷 Посмотреть фото/видео', orderUrl); }
+  const hasMedia = Array.isArray(order.media_urls) && order.media_urls.length > 0;
 
   for (const driver of drivers) {
     if (!driver.telegram_id) continue;
     try {
+      const lang = driver.driver_language ?? 'ru';
+      const text = buildOrderText(order as Record<string, unknown>, lang, driver.name);
+
+      // Ссылка на заказ с driver_id — чтобы исполнитель мог задавать вопросы
+      const orderUrl = `https://mushebi.ge/feed/${order.token}?driver_id=${driver.id}`;
+
+      const keyboard = new InlineKeyboard();
+      BID_AMOUNTS.forEach((amount) => { keyboard.text(`${amount} ₾`, `bid:${orderId}:${amount}`); });
+      keyboard.row().text('✍️ Своя цена', `offer:${orderId}`);
+      keyboard.row().url('❓ Задать вопрос / посмотреть заказ', orderUrl);
+      if (hasMedia) { keyboard.row().url('📷 Фото груза', orderUrl); }
+
       const sent = await bot.api.sendMessage(driver.telegram_id, text, {
         parse_mode: 'Markdown',
         reply_markup: keyboard,
       });
+
+      // Сохраняем telegram_chat_id для уведомлений об ответах
+      if (!driver.telegram_chat_id) {
+        await supabaseAdmin
+          .from('tender_drivers')
+          .update({ telegram_chat_id: driver.telegram_id })
+          .eq('id', driver.id);
+      }
 
       await supabaseAdmin.from('tender_bids').upsert(
         { order_id: orderId, driver_id: driver.id, amount: 0, status: 'pending',
@@ -638,5 +684,49 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
     } catch (err) {
       console.error(`[sendTenderToDrivers] driver ${driver.id}:`, err);
     }
+  }
+
+  // Anti-Churn: если через 10 мин нет ставок — напоминаем исполнителям
+  setTimeout(() => checkAndNudgeDrivers(orderId), 10 * 60 * 1000);
+}
+
+// Если через 10 мин нет ни одной реальной ставки — шлём напоминание
+async function checkAndNudgeDrivers(orderId: string): Promise<void> {
+  const { data: bids } = await supabaseAdmin
+    .from('tender_bids')
+    .select('id')
+    .eq('order_id', orderId)
+    .gt('amount', 0);
+
+  if (bids && bids.length > 0) return; // уже есть ставки
+
+  const { data: order } = await supabaseAdmin
+    .from('tender_orders')
+    .select('token, cargo_description, status')
+    .eq('id', orderId)
+    .single();
+
+  if (!order || order.status !== 'bidding') return;
+
+  const { data: drivers } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('telegram_id, driver_language')
+    .eq('status', 'active')
+    .not('telegram_id', 'is', null);
+
+  if (!drivers) return;
+
+  const msgs: Record<string, string> = {
+    ru: `🔔 Напоминание: есть новый заказ без предложений!\n\n📋 ${order.cargo_description ?? ''}\n\nБудьте первым → https://mushebi.ge/feed/${order.token}`,
+    ka: `🔔 შეხსენება: ახალი შეკვეთა შეთავაზებების გარეშე!\n\n📋 ${order.cargo_description ?? ''}\n\nიყავი პირველი → https://mushebi.ge/feed/${order.token}`,
+    en: `🔔 Reminder: new order with no bids yet!\n\n📋 ${order.cargo_description ?? ''}\n\nBe first → https://mushebi.ge/feed/${order.token}`,
+  };
+
+  for (const driver of drivers) {
+    if (!driver.telegram_id) continue;
+    const lang = driver.driver_language ?? 'ru';
+    try {
+      await bot.api.sendMessage(driver.telegram_id, msgs[lang] ?? msgs['ru']);
+    } catch {}
   }
 }

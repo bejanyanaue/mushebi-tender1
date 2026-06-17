@@ -13,7 +13,7 @@ from google.ads.googleads.client import GoogleAdsClient
 from google.ads.googleads.errors import GoogleAdsException
 
 # Клиентский аккаунт (не MCC), для которого нужны кампании
-CUSTOMER_ID = "6168782193"
+CUSTOMER_ID = "7520387168"
 
 
 def get_active_campaigns(client: GoogleAdsClient, customer_id: str) -> None:

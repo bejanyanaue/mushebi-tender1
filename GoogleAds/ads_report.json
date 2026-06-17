@@ -1,0 +1,892 @@
+{
+    "campaigns": [
+        {
+            "name": "Mushebi_Moving_EN",
+            "impressions": 972,
+            "clicks": 117,
+            "cost": 48.570116,
+            "conversions": 20.0,
+            "cost_per_conversion": 2.4285058
+        }
+    ],
+    "ad_groups": [
+        {
+            "name": "Apartment_Moving_RU",
+            "campaign": "Mushebi_Moving_EN",
+            "impressions": 377,
+            "clicks": 59,
+            "cost": 22.921627,
+            "conversions": 10.0
+        },
+        {
+            "name": "Apartment_Moving_EN",
+            "campaign": "Mushebi_Moving_EN",
+            "impressions": 32,
+            "clicks": 4,
+            "cost": 1.981985,
+            "conversions": 0.0
+        },
+        {
+            "name": "Apartment_Moving_GE",
+            "campaign": "Mushebi_Moving_EN",
+            "impressions": 563,
+            "clicks": 54,
+            "cost": 23.666504,
+            "conversions": 10.0
+        }
+    ],
+    "keywords": [
+        {
+            "text": "грузоперевозки тбилиси",
+            "match_type": "PHRASE",
+            "quality_score": 6,
+            "impressions": 191,
+            "clicks": 26,
+            "cost": 9.373802,
+            "conversions": 3.0,
+            "avg_cpc": 0.3605308461538461
+        },
+        {
+            "text": "გადაზიდვის სერვისი",
+            "match_type": "BROAD",
+            "quality_score": 6,
+            "impressions": 150,
+            "clicks": 13,
+            "cost": 6.186837,
+            "conversions": 3.0,
+            "avg_cpc": 0.4759105384615384
+        },
+        {
+            "text": "ავეჯის გადაზიდვა",
+            "match_type": "PHRASE",
+            "quality_score": 3,
+            "impressions": 126,
+            "clicks": 15,
+            "cost": 5.84,
+            "conversions": 5.0,
+            "avg_cpc": 0.3893333333333333
+        },
+        {
+            "text": "транспортная компания тбилиси",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 85,
+            "clicks": 10,
+            "cost": 4.847825,
+            "conversions": 2.0,
+            "avg_cpc": 0.4847825
+        },
+        {
+            "text": "квартирный переезд тбилиси",
+            "match_type": "PHRASE",
+            "quality_score": 7,
+            "impressions": 32,
+            "clicks": 10,
+            "cost": 3.06,
+            "conversions": 1.0,
+            "avg_cpc": 0.306
+        },
+        {
+            "text": "დღიური მუშა თბილისი",
+            "match_type": "BROAD",
+            "quality_score": 5,
+            "impressions": 37,
+            "clicks": 6,
+            "cost": 2.94,
+            "conversions": 0.0,
+            "avg_cpc": 0.49
+        },
+        {
+            "text": "ავეჯის გადაზიდვა 30 ლარი",
+            "match_type": "PHRASE",
+            "quality_score": 6,
+            "impressions": 24,
+            "clicks": 6,
+            "cost": 2.36,
+            "conversions": 0.0,
+            "avg_cpc": 0.3933333333333333
+        },
+        {
+            "text": "გადაზიდვა ავეჯის",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 83,
+            "clicks": 4,
+            "cost": 1.586865,
+            "conversions": 1.0,
+            "avg_cpc": 0.39671625
+        },
+        {
+            "text": "moving company tbilisi",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 18,
+            "clicks": 3,
+            "cost": 1.491985,
+            "conversions": 0.0,
+            "avg_cpc": 0.4973283333333333
+        },
+        {
+            "text": "ტვირთის გადაზიდვა თბილისში",
+            "match_type": "BROAD",
+            "quality_score": 5,
+            "impressions": 30,
+            "clicks": 3,
+            "cost": 1.49,
+            "conversions": 1.0,
+            "avg_cpc": 0.4966666666666667
+        },
+        {
+            "text": "переезд тбилиси",
+            "match_type": "BROAD",
+            "quality_score": 10,
+            "impressions": 12,
+            "clicks": 3,
+            "cost": 1.48,
+            "conversions": 0.0,
+            "avg_cpc": 0.4933333333333333
+        },
+        {
+            "text": "ავეჯის გადაზიდვა თბილისში",
+            "match_type": "BROAD",
+            "quality_score": 5,
+            "impressions": 12,
+            "clicks": 2,
+            "cost": 1.0,
+            "conversions": 0.0,
+            "avg_cpc": 0.5
+        },
+        {
+            "text": "грузовое такси тбилиси",
+            "match_type": "BROAD",
+            "quality_score": 6,
+            "impressions": 8,
+            "clicks": 2,
+            "cost": 0.98,
+            "conversions": 1.0,
+            "avg_cpc": 0.49
+        },
+        {
+            "text": "переезд под ключ",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 3,
+            "clicks": 1,
+            "cost": 0.5,
+            "conversions": 0.0,
+            "avg_cpc": 0.5
+        },
+        {
+            "text": "грузчики тбилиси",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 4,
+            "clicks": 1,
+            "cost": 0.5,
+            "conversions": 1.0,
+            "avg_cpc": 0.5
+        },
+        {
+            "text": "грузчики в тбилиси",
+            "match_type": "BROAD",
+            "quality_score": 8,
+            "impressions": 2,
+            "clicks": 1,
+            "cost": 0.5,
+            "conversions": 1.0,
+            "avg_cpc": 0.5
+        },
+        {
+            "text": "ავეჯის გადაზიდვა მუშები",
+            "match_type": "PHRASE",
+            "quality_score": 1,
+            "impressions": 4,
+            "clicks": 1,
+            "cost": 0.5,
+            "conversions": 0.0,
+            "avg_cpc": 0.5
+        },
+        {
+            "text": "გადაზიდვის სერვისი თბილისი",
+            "match_type": "PHRASE",
+            "quality_score": 5,
+            "impressions": 7,
+            "clicks": 1,
+            "cost": 0.492802,
+            "conversions": 0.0,
+            "avg_cpc": 0.492802
+        },
+        {
+            "text": "перевозка мебели тбилиси",
+            "match_type": "PHRASE",
+            "quality_score": 8,
+            "impressions": 14,
+            "clicks": 1,
+            "cost": 0.49,
+            "conversions": 0.0,
+            "avg_cpc": 0.49
+        },
+        {
+            "text": "moving services",
+            "match_type": "PHRASE",
+            "quality_score": 8,
+            "impressions": 3,
+            "clicks": 1,
+            "cost": 0.49,
+            "conversions": 0.0,
+            "avg_cpc": 0.49
+        },
+        {
+            "text": "მუშები",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 8,
+            "clicks": 1,
+            "cost": 0.49,
+            "conversions": 0.0,
+            "avg_cpc": 0.49
+        },
+        {
+            "text": "ავეჯის გადაზიდვა იაფად",
+            "match_type": "PHRASE",
+            "quality_score": 3,
+            "impressions": 12,
+            "clicks": 1,
+            "cost": 0.48,
+            "conversions": 0.0,
+            "avg_cpc": 0.48
+        },
+        {
+            "text": "ხანძარსაწინააღმდეგო კარების მონტაჟი",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "სახანძრო კარების დაყენება",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "ხანძარსაწინააღმდეგო კარები თბილისი მონტაჟი",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "სახანძრო კარების მონტაჟი ფასი",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "რა ტიპის სახანძრო კარები არსებობს",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "სახანძრო კარების ტიპები საქართველოში",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "სად ვიყიდო სახანძრო კარი თბილისში",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "სახანძრო კარების სპეციფიკაცია საქართველოში",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "მოთხოვნები სახანძრო კარებზე პროექტში საქართველოში",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "სახანძრო კარების კლასიფიკაცია საქართველოში",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "კარების მოთხოვნები სამშენებლო პროექტებში საქართველოში",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "სახანძრო უსაფრთხოების ნორმები საქართველოში",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "საქართველოს სამშენებლო ნორმები და წესები ხანძარსაწინააღმდეგო უსაფრთხოება",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "khandzarsatsinaagmdego karebis montazhi",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "sakhandzro karebis dakeneba",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "khandzarsatsinaagmdego karebi tbilisi montazhi",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "sakhandzro karebis montazhi fasi",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "ra tipis sakhandzro karebi arsebobs",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "sakhandzro karebis tipebi sakartveloshi",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "sad vikido sakhandzro kari tbilisshi",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "sakhandzro karebis specifikacia sakartveloshi",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "motkhovnebi sakhandzro karebze proektshi sakartveloshi",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "sakhandzro karebis klasifikacia sakartveloshi",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "karebis motkhovnebi samsheneblo proektebshi sakartveloshi",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "sakhandzro usafrtkhoebis normebi sakartveloshi",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "sakartvelos samsheneblo normebi da wesebi khandzarsatsinaagmdego usafrtkhoe",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "porn",
+            "match_type": "BROAD",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        },
+        {
+            "text": "job",
+            "match_type": "PHRASE",
+            "quality_score": 0,
+            "impressions": 0,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0,
+            "avg_cpc": 0
+        }
+    ],
+    "search_terms": [
+        {
+            "text": "ავეჯის გადაზიდვა",
+            "impressions": 94,
+            "clicks": 8,
+            "cost": 3.36,
+            "conversions": 2.0
+        },
+        {
+            "text": "ავეჯის გადაზიდვა 30 ლარი",
+            "impressions": 24,
+            "clicks": 6,
+            "cost": 2.36,
+            "conversions": 0.0
+        },
+        {
+            "text": "переезд тбилиси",
+            "impressions": 7,
+            "clicks": 4,
+            "cost": 1.58,
+            "conversions": 1.0
+        },
+        {
+            "text": "გადაზიდვა",
+            "impressions": 16,
+            "clicks": 4,
+            "cost": 1.368639,
+            "conversions": 1.0
+        },
+        {
+            "text": "ავეჯის გადაზიდვა ფასები",
+            "impressions": 10,
+            "clicks": 4,
+            "cost": 1.35,
+            "conversions": 3.0
+        },
+        {
+            "text": "სამუშაო დღიური ანაზღაურებით",
+            "impressions": 6,
+            "clicks": 2,
+            "cost": 0.98,
+            "conversions": 0.0
+        },
+        {
+            "text": "ტვირთების გადაზიდვა",
+            "impressions": 3,
+            "clicks": 2,
+            "cost": 0.98,
+            "conversions": 1.0
+        },
+        {
+            "text": "ტვირთის გადაზიდვა",
+            "impressions": 41,
+            "clicks": 2,
+            "cost": 0.98,
+            "conversions": 0.0
+        },
+        {
+            "text": "грузоперевозки тбилиси",
+            "impressions": 26,
+            "clicks": 3,
+            "cost": 0.8,
+            "conversions": 1.0
+        },
+        {
+            "text": "gold way group",
+            "impressions": 2,
+            "clicks": 1,
+            "cost": 0.5,
+            "conversions": 0.0
+        },
+        {
+            "text": "грузоперевозки грузия",
+            "impressions": 5,
+            "clicks": 1,
+            "cost": 0.5,
+            "conversions": 0.0
+        },
+        {
+            "text": "переезд под ключ",
+            "impressions": 2,
+            "clicks": 1,
+            "cost": 0.5,
+            "conversions": 0.0
+        },
+        {
+            "text": "помочь с переездом",
+            "impressions": 2,
+            "clicks": 1,
+            "cost": 0.5,
+            "conversions": 0.0
+        },
+        {
+            "text": "ავეჯის გადაზიდვა მუშები",
+            "impressions": 4,
+            "clicks": 1,
+            "cost": 0.5,
+            "conversions": 0.0
+        },
+        {
+            "text": "დღიური სამუშაოები",
+            "impressions": 2,
+            "clicks": 1,
+            "cost": 0.5,
+            "conversions": 0.0
+        },
+        {
+            "text": "ტვირთის გადაზიდვა თბილისში",
+            "impressions": 13,
+            "clicks": 1,
+            "cost": 0.5,
+            "conversions": 1.0
+        },
+        {
+            "text": "ტვირთის გადაზიდვა რეგიონებში",
+            "impressions": 10,
+            "clicks": 1,
+            "cost": 0.5,
+            "conversions": 1.0
+        },
+        {
+            "text": "ტვირთის გადაზიდვა საქართველოს მასშტაბით",
+            "impressions": 2,
+            "clicks": 1,
+            "cost": 0.5,
+            "conversions": 0.0
+        },
+        {
+            "text": "გადაზიდვის სერვისი თბილისი",
+            "impressions": 6,
+            "clicks": 1,
+            "cost": 0.492802,
+            "conversions": 0.0
+        },
+        {
+            "text": "logistic companies in georgia tbilisi",
+            "impressions": 2,
+            "clicks": 1,
+            "cost": 0.491985,
+            "conversions": 0.0
+        },
+        {
+            "text": "georgian cargo",
+            "impressions": 7,
+            "clicks": 1,
+            "cost": 0.49,
+            "conversions": 0.0
+        },
+        {
+            "text": "грузоперевозка",
+            "impressions": 2,
+            "clicks": 1,
+            "cost": 0.49,
+            "conversions": 1.0
+        },
+        {
+            "text": "грузоперевозки москва тбилиси",
+            "impressions": 3,
+            "clicks": 1,
+            "cost": 0.49,
+            "conversions": 0.0
+        },
+        {
+            "text": "moving services",
+            "impressions": 2,
+            "clicks": 1,
+            "cost": 0.49,
+            "conversions": 0.0
+        },
+        {
+            "text": "forsa express",
+            "impressions": 9,
+            "clicks": 1,
+            "cost": 0.49,
+            "conversions": 0.0
+        },
+        {
+            "text": "mushebi tbilisi",
+            "impressions": 2,
+            "clicks": 1,
+            "cost": 0.49,
+            "conversions": 0.0
+        },
+        {
+            "text": "ბარგის გადაზიდვა",
+            "impressions": 1,
+            "clicks": 1,
+            "cost": 0.49,
+            "conversions": 0.0
+        },
+        {
+            "text": "დღიური მუშა თბილისი",
+            "impressions": 4,
+            "clicks": 1,
+            "cost": 0.49,
+            "conversions": 0.0
+        },
+        {
+            "text": "ავეჯის გადაზიდვა იაფად",
+            "impressions": 12,
+            "clicks": 1,
+            "cost": 0.48,
+            "conversions": 0.0
+        },
+        {
+            "text": "დღიური სამუშაოები თბილისში",
+            "impressions": 8,
+            "clicks": 1,
+            "cost": 0.48,
+            "conversions": 0.0
+        },
+        {
+            "text": "грузоперевозки по грузии",
+            "impressions": 1,
+            "clicks": 1,
+            "cost": 0.467825,
+            "conversions": 0.0
+        },
+        {
+            "text": "грузовое такси тбилиси",
+            "impressions": 10,
+            "clicks": 1,
+            "cost": 0.3,
+            "conversions": 2.0
+        },
+        {
+            "text": "грузчики тбилиси",
+            "impressions": 4,
+            "clicks": 1,
+            "cost": 0.3,
+            "conversions": 1.0
+        },
+        {
+            "text": "დღიური 100 ლარიანი სამუშაო",
+            "impressions": 14,
+            "clicks": 1,
+            "cost": 0.3,
+            "conversions": 0.0
+        },
+        {
+            "text": "ავეჯის გადაზიდვა ვარკეთილი",
+            "impressions": 3,
+            "clicks": 1,
+            "cost": 0.29,
+            "conversions": 0.0
+        },
+        {
+            "text": "aramex georgia",
+            "impressions": 1,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "cargo express georgia",
+            "impressions": 3,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "cargo tbilisi",
+            "impressions": 2,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "delivo",
+            "impressions": 1,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "dhl tbilisi",
+            "impressions": 1,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "elitcargo",
+            "impressions": 3,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "express logistic services",
+            "impressions": 4,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "gebruder weiss georgia",
+            "impressions": 4,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "gebrüder weiss tbilisi",
+            "impressions": 1,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "gfs express",
+            "impressions": 2,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "gfs express georgia",
+            "impressions": 1,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "gfs express tbilisi",
+            "impressions": 1,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "girteka georgia",
+            "impressions": 1,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "girteka tbilisi",
+            "impressions": 2,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        },
+        {
+            "text": "glb logistics",
+            "impressions": 1,
+            "clicks": 0,
+            "cost": 0.0,
+            "conversions": 0.0
+        }
+    ]
+}

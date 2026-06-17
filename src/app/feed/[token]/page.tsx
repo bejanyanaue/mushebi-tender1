@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 
 interface Bid {
@@ -53,6 +53,7 @@ function normalizeBids(data: unknown[] | null): Bid[] {
 
 export default function FeedOrderPage() {
   const { token } = useParams<{ token: string }>();
+  const searchParams = useSearchParams();
   const [order, setOrder] = useState<Order | null>(null);
   const [bids, setBids] = useState<Bid[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -65,7 +66,7 @@ export default function FeedOrderPage() {
   const [answerText, setAnswerText] = useState<Record<string, string>>({});
   const [answeringId, setAnsweringId] = useState<string | null>(null);
 
-  // Получаем данные из localStorage
+  // Получаем данные пользователя: клиент из localStorage, исполнитель из URL ?driver_id=
   useEffect(() => {
     try {
       const saved = localStorage.getItem('wa_session');
@@ -73,13 +74,33 @@ export default function FeedOrderPage() {
         const parsed = JSON.parse(saved);
         setClientPhone(parsed.phone ?? null);
       }
+
+      // Если пришёл по ссылке из Telegram с driver_id — сохраняем
+      const urlDriverId = searchParams.get('driver_id');
+      if (urlDriverId) {
+        supabaseBrowser
+          .from('tender_drivers')
+          .select('id, name, driver_language')
+          .eq('id', urlDriverId)
+          .single()
+          .then(({ data }) => {
+            if (data) {
+              const info = { id: data.id, name: data.name };
+              setDriverInfo(info);
+              localStorage.setItem('tg_driver', JSON.stringify(info));
+            }
+          });
+        return;
+      }
+
+      // Иначе берём из localStorage
       const driverSaved = localStorage.getItem('tg_driver');
       if (driverSaved) {
         const parsed = JSON.parse(driverSaved);
         if (parsed.id) setDriverInfo({ id: parsed.id, name: parsed.name ?? '' });
       }
     } catch {}
-  }, []);
+  }, [searchParams]);
 
   // Загружаем заказ
   useEffect(() => {

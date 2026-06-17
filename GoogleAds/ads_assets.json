@@ -1,0 +1,192 @@
+{
+    "ads": [
+        {
+            "ad_group": "Apartment_Moving_RU",
+            "headlines": [
+                "Грузчики в Тбилиси | Mushebi",
+                "Аккуратный переезд Тбилиси",
+                "Цены от собственника",
+                "от 20 ₾/час Выезд за 45 мин",
+                "Выезд за 45 мин",
+                "Грузоперевозки Тбилиси",
+                "Квартирный переезд Тбилиси",
+                "Транспортная компания Тбилиси",
+                "Перевозка мебели Тбилиси",
+                "Грузовое такси Тбилиси",
+                "Квартирный переезд под ключ",
+                "Услуги сборки мебели"
+            ],
+            "descriptions": [
+                "Профессиональные грузчики и чистые грузовики. Перевезем мебель и вещи без хлопот.",
+                "Надежный сервис Mushebi.ge. Работаем быстро и бережно по всему Тбилиси. Звоните!"
+            ],
+            "urls": [
+                "https://mushebi.ge/ru/transport/moving-service/tbilisi"
+            ]
+        },
+        {
+            "ad_group": "Apartment_Moving_RU",
+            "headlines": [
+                "Переезд в Тбилиси под ключ",
+                "Услуги грузчиков и сервис",
+                "Mushebi: Бережный переезд"
+            ],
+            "descriptions": [
+                "Поможем перевезти квартиру или офис сегодня. Опытная команда и свой автопарк.",
+                "Закажите профессиональный переезд в Тбилиси. Работаем 24/7. Гарантия сохранности вещей!"
+            ],
+            "urls": [
+                "https://mushebi.ge/ru"
+            ]
+        },
+        {
+            "ad_group": "Apartment_Moving_RU",
+            "headlines": [
+                "Грузоперевозки в Тбилиси",
+                "Грузчики + Грузовик",
+                "Сервис Mushebi.ge",
+                "Квартирный переезд Тбилиси",
+                "Перевозки в Тблиси",
+                "Перевозки мебели в Тблиси",
+                "Переезды под ключ",
+                "Услуги по сборке мебели",
+                "Грузовое такси в Тбилиси",
+                "Транспортная компания Тбилиси"
+            ],
+            "descriptions": [
+                "Быстрая подача машины и трезвые грузчики. Перевозка мебели и личных вещей по городу.",
+                "Переезжайте без стресса с Mushebi. Оптимальные цены и высокое качество сервиса. Жмите!"
+            ],
+            "urls": [
+                "https://mushebi.ge/ru"
+            ]
+        },
+        {
+            "ad_group": "Apartment_Moving_EN",
+            "headlines": [
+                "Movers in Tbilisi | Mushebi",
+                "Professional Moving Service",
+                "Apartment & Office Relocation",
+                "Reliable Movers in Tbilisi",
+                "Fast & Safe Relocation",
+                "Get a Free Quote Today",
+                "English Speaking Team",
+                "Furniture Assembly Service",
+                "Trusted Moving Company",
+                "Mushebi: Premium Service",
+                "Moving Company in Tbilisi"
+            ],
+            "descriptions": [
+                "Professional movers and clean trucks. We handle your belongings with care 24/7.",
+                "Stress-free relocation in Tbilisi. Experienced team for home or office moving. Book now!",
+                "Moving Company In Tbilisi -- Movers, Transport & Handymen",
+                "Apartment & office moves, cargo taxi, piano specialists, hourly workers"
+            ],
+            "urls": [
+                "https://mushebi.ge/en"
+            ]
+        },
+        {
+            "ad_group": "Apartment_Moving_EN",
+            "headlines": [
+                "Truck & Professional Movers",
+                "Moving Company in Tbilisi",
+                "Top Movers in Tbilisi Today",
+                "Full-Service Apartment Movers",
+                "Get a Free Moving Quote"
+            ],
+            "descriptions": [
+                "Full turnkey moving: we provide a clean truck and pro loaders.",
+                "Stress-free relocation in Tbilisi. Pro team handles everything."
+            ],
+            "urls": [
+                "https://mushebi.ge/en"
+            ]
+        },
+        {
+            "ad_group": "Apartment_Moving_GE",
+            "headlines": [
+                "Avejis Gadazidva 20 GEL",
+                "Mushebi.ge Tbilisi",
+                "Mushebi Gamodzaxebit",
+                "Fast Moving Service",
+                "Tvirtis Gadazidva 24/7",
+                "Binis Gadasaxleba",
+                "Safe & Cheap Moving",
+                "Professional Moving",
+                "Iafi Avejis Gadazidva",
+                "Moving Company Tbilisi",
+                "Avejis Dashla Awyoba",
+                "Best Price in Tbilisi",
+                "24/7 Service Mushebi",
+                "Fast Delivery Tbilisi",
+                "Trusted Moving Team"
+            ],
+            "descriptions": [
+                "Avejis gadazidva tbilishi 20 laridan. Swrafi momsaxureba 24/7. Dareket!",
+                "Tvirtis gadazidva da avejis dashla-awyoba. Mushebi.ge - Viber & WhatsApp.",
+                "Binis gadasaxleba da tvirtis gadatana. Mushebi gamodzaxebit 20 laridan.",
+                "Best moving prices in Tbilisi. Fast and safe transportation. Call us now!"
+            ],
+            "urls": [
+                "https://mushebi.ge/en/avejis_gadazidva"
+            ]
+        }
+    ],
+    "sitelinks": [
+        {
+            "text": "Цены на переезд",
+            "desc1": "Прозрачный расчет стоимости",
+            "desc2": "Никаких скрытых доплат в конце"
+        },
+        {
+            "text": "Калькулятор онлайн",
+            "desc1": "Рассчитайте цену за 1 минуту",
+            "desc2": "Удобный сервис для оценки"
+        },
+        {
+            "text": "Наши грузчики",
+            "desc1": "Крепкие и опытные ребята",
+            "desc2": "Сборка и разборка мебели"
+        },
+        {
+            "text": "Связаться в WhatsApp",
+            "desc1": "Пишите нам 24/7",
+            "desc2": "Быстрый ответ и бронирование"
+        },
+        {
+            "text": "Our Prices",
+            "desc1": "Transparent pricing policy",
+            "desc2": "No hidden fees at the end"
+        },
+        {
+            "text": "Online Calculator",
+            "desc1": "Estimate your move in 1 min",
+            "desc2": "Easy to use calculation tool"
+        },
+        {
+            "text": "Our Services",
+            "desc1": "Furniture assembly & packing",
+            "desc2": "Professional loaders and trucks"
+        },
+        {
+            "text": "WhatsApp Support",
+            "desc1": "Contact us 24/7",
+            "desc2": "Quick response and booking"
+        }
+    ],
+    "callouts": [
+        "Open 24/7",
+        "Experienced Movers",
+        "Own Truck Fleet",
+        "Furniture Assembly",
+        "Packing Included",
+        "Safe & Secure Moving",
+        "Подача за 30 минут",
+        "Трезвые грузчики",
+        "Собственный автопарк",
+        "Работаем 24/7",
+        "Оплата картой и налом",
+        "Гарантия сохранности"
+    ]
+}

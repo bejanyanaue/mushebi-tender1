@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Просмотр страницы",
+    "status": "ENABLED",
+    "type": "WEBPAGE",
+    "counting_type": "MANY_PER_CLICK",
+    "include_in_conversions": true,
+    "lookback_days": 30
+  },
+  {
+    "name": "NNNN (web) purchase",
+    "status": "HIDDEN",
+    "type": "GOOGLE_ANALYTICS_4_PURCHASE",
+    "counting_type": "MANY_PER_CLICK",
+    "include_in_conversions": false,
+    "lookback_days": 90
+  },
+  {
+    "name": "mushebi.ge (web) purchase",
+    "status": "HIDDEN",
+    "type": "GOOGLE_ANALYTICS_4_PURCHASE",
+    "counting_type": "MANY_PER_CLICK",
+    "include_in_conversions": false,
+    "lookback_days": 90
+  },
+  {
+    "name": "mushebi.ge (web) generate_lead",
+    "status": "HIDDEN",
+    "type": "GOOGLE_ANALYTICS_4_GENERATE_LEAD",
+    "counting_type": "MANY_PER_CLICK",
+    "include_in_conversions": false,
+    "lookback_days": 90
+  },
+  {
+    "name": "mushebi.ge (web) click_viber",
+    "status": "ENABLED",
+    "type": "GOOGLE_ANALYTICS_4_CUSTOM",
+    "counting_type": "MANY_PER_CLICK",
+    "include_in_conversions": true,
+    "lookback_days": 90
+  },
+  {
+    "name": "mushebi.ge (web) click_whatsapp",
+    "status": "ENABLED",
+    "type": "GOOGLE_ANALYTICS_4_CUSTOM",
+    "counting_type": "MANY_PER_CLICK",
+    "include_in_conversions": true,
+    "lookback_days": 90
+  },
+  {
+    "name": "mushebi.ge (web) click_phone",
+    "status": "ENABLED",
+    "type": "GOOGLE_ANALYTICS_4_CUSTOM",
+    "counting_type": "MANY_PER_CLICK",
+    "include_in_conversions": true,
+    "lookback_days": 90
+  }
+]
