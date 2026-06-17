@@ -126,7 +126,7 @@ export default function FeedPage() {
           <h2 className="text-xl font-bold mb-2">Заявка опубликована!</h2>
           <p className="text-gray-500 mb-6">Исполнители уже видят вашу заявку и скоро ответят.</p>
           <a
-            href={`/tender/order/${done.token}`}
+            href={`/feed/${done.token}`}
             className="block bg-green-500 text-white rounded-xl py-3 font-semibold hover:bg-green-600 transition"
           >
             Посмотреть заявку →
