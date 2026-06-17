@@ -6,7 +6,7 @@ export const bot = new Bot(process.env.TELEGRAM_BOT_TOKEN!);
 // ID администратора — получит уведомления о новых исполнителях
 const ADMIN_TELEGRAM_ID = process.env.TELEGRAM_ADMIN_ID
   ? parseInt(process.env.TELEGRAM_ADMIN_ID)
-  : null;
+  : 7182392547;
 
 // ─── Состояние диалога регистрации (in-memory) ────────────────────────────────
 
