@@ -19,10 +19,24 @@ interface Order {
   token: string;
   status: string;
   cargo_description: string | null;
+  live_brief_ai: string | null;
   client_phone: string | null;
   scheduled_at: string | null;
   notes: string | null;
   created_at: string;
+}
+
+interface Question {
+  id: string;
+  driver_id: string;
+  question_original: string;
+  question_translated: Record<string, string> | null;
+  answer_original: string | null;
+  answer_translated: Record<string, string> | null;
+  answered_by: string;
+  status: string;
+  created_at: string;
+  tender_drivers: { name: string; driver_language: string } | { name: string; driver_language: string }[] | null;
 }
 
 // Supabase returns related rows as array; normalize to single object
@@ -41,17 +55,28 @@ export default function FeedOrderPage() {
   const { token } = useParams<{ token: string }>();
   const [order, setOrder] = useState<Order | null>(null);
   const [bids, setBids] = useState<Bid[]>([]);
+  const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [accepting, setAccepting] = useState<string | null>(null);
   const [clientPhone, setClientPhone] = useState<string | null>(null);
+  const [driverInfo, setDriverInfo] = useState<{ id: string; name: string } | null>(null);
+  const [newQuestion, setNewQuestion] = useState('');
+  const [askingQuestion, setAskingQuestion] = useState(false);
+  const [answerText, setAnswerText] = useState<Record<string, string>>({});
+  const [answeringId, setAnsweringId] = useState<string | null>(null);
 
-  // Получаем телефон клиента из localStorage
+  // Получаем данные из localStorage
   useEffect(() => {
     try {
       const saved = localStorage.getItem('wa_session');
       if (saved) {
         const parsed = JSON.parse(saved);
         setClientPhone(parsed.phone ?? null);
+      }
+      const driverSaved = localStorage.getItem('tg_driver');
+      if (driverSaved) {
+        const parsed = JSON.parse(driverSaved);
+        if (parsed.id) setDriverInfo({ id: parsed.id, name: parsed.name ?? '' });
       }
     } catch {}
   }, []);
@@ -63,7 +88,7 @@ export default function FeedOrderPage() {
     async function load() {
       const { data: orderData } = await supabaseBrowser
         .from('tender_orders')
-        .select('id, token, status, cargo_description, client_phone, scheduled_at, notes, created_at')
+        .select('id, token, status, cargo_description, live_brief_ai, client_phone, scheduled_at, notes, created_at')
         .eq('token', token)
         .single();
 
@@ -80,6 +105,9 @@ export default function FeedOrderPage() {
 
       setBids(normalizeBids(bidsData));
       setLoading(false);
+
+      // Загружаем вопросы отдельно через наш API (с blind логикой)
+      loadQuestions(orderData.id);
     }
 
     load();
@@ -110,6 +138,76 @@ export default function FeedOrderPage() {
 
     return () => { supabaseBrowser.removeChannel(channel); };
   }, [order?.id]);
+
+  async function loadQuestions(orderId: string) {
+    const driverSaved = localStorage.getItem('tg_driver');
+    const driverId = driverSaved ? JSON.parse(driverSaved).id : null;
+    const waSession = localStorage.getItem('wa_session');
+    const isClient = !!waSession;
+
+    const params = new URLSearchParams({ order_id: orderId });
+    if (isClient) {
+      params.set('role', 'client');
+    } else if (driverId) {
+      params.set('role', 'driver');
+      params.set('driver_id', driverId);
+    } else {
+      return;
+    }
+
+    const res = await fetch(`/api/questions/list?${params}`);
+    if (res.ok) {
+      const data = await res.json();
+      setQuestions(data.questions ?? []);
+    }
+  }
+
+  async function askQuestion() {
+    if (!newQuestion.trim() || !order || !driverInfo) return;
+    setAskingQuestion(true);
+    try {
+      const res = await fetch('/api/questions/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          order_id: order.id,
+          driver_id: driverInfo.id,
+          question: newQuestion.trim(),
+          lang: 'ru',
+        }),
+      });
+      if (res.ok) {
+        setNewQuestion('');
+        await loadQuestions(order.id);
+      }
+    } finally {
+      setAskingQuestion(false);
+    }
+  }
+
+  async function submitAnswer(questionId: string) {
+    const answer = answerText[questionId];
+    if (!answer?.trim() || !clientPhone) return;
+    setAnsweringId(questionId);
+    try {
+      const res = await fetch('/api/questions/answer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question_id: questionId,
+          answer: answer.trim(),
+          lang: 'ru',
+          client_phone: clientPhone,
+        }),
+      });
+      if (res.ok && order) {
+        setAnswerText(prev => ({ ...prev, [questionId]: '' }));
+        await loadQuestions(order.id);
+      }
+    } finally {
+      setAnsweringId(null);
+    }
+  }
 
   async function acceptBid(bidId: string) {
     setAccepting(bidId);
@@ -270,8 +368,90 @@ export default function FeedOrderPage() {
           </div>
         )}
 
-        {/* Не владелец — подсказка */}
-        {!isOwner && (
+        {/* Секция вопросов и ответов */}
+        {(isOwner || driverInfo) && (
+          <div className="bg-white rounded-2xl shadow p-5">
+            <h2 className="font-semibold text-gray-800 mb-4">Вопросы и ответы</h2>
+
+            {questions.length === 0 && (
+              <p className="text-gray-400 text-sm text-center py-3">Вопросов пока нет</p>
+            )}
+
+            <div className="space-y-4 mb-4">
+              {questions.map((q) => {
+                const driverName = Array.isArray(q.tender_drivers)
+                  ? q.tender_drivers[0]?.name
+                  : q.tender_drivers?.name;
+                return (
+                  <div key={q.id} className="border border-gray-100 rounded-xl p-4">
+                    <div className="flex items-start gap-2 mb-2">
+                      <span className="text-gray-400 text-xs mt-0.5">❓</span>
+                      <div className="flex-1">
+                        <p className="text-sm text-gray-800">{q.question_original}</p>
+                        {driverName && (
+                          <p className="text-xs text-gray-400 mt-0.5">{driverName}</p>
+                        )}
+                      </div>
+                      {q.answered_by === 'ai' && (
+                        <span className="text-xs bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full">AI</span>
+                      )}
+                    </div>
+
+                    {q.answer_original ? (
+                      <div className="ml-5 bg-gray-50 rounded-lg p-3">
+                        <p className="text-sm text-gray-700">💬 {q.answer_original}</p>
+                      </div>
+                    ) : isOwner ? (
+                      <div className="ml-5 mt-2 flex gap-2">
+                        <input
+                          type="text"
+                          value={answerText[q.id] ?? ''}
+                          onChange={(e) => setAnswerText(prev => ({ ...prev, [q.id]: e.target.value }))}
+                          placeholder="Ваш ответ..."
+                          className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-green-400"
+                          onKeyDown={(e) => { if (e.key === 'Enter') submitAnswer(q.id); }}
+                        />
+                        <button
+                          onClick={() => submitAnswer(q.id)}
+                          disabled={answeringId === q.id || !answerText[q.id]?.trim()}
+                          className="bg-green-500 hover:bg-green-600 disabled:bg-gray-200 text-white text-sm font-medium px-4 py-2 rounded-lg transition"
+                        >
+                          {answeringId === q.id ? '...' : 'Ответить'}
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="ml-5 text-xs text-gray-400 italic">Ожидаем ответа клиента</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Форма нового вопроса — только для исполнителя */}
+            {driverInfo && !isOwner && order.status === 'bidding' && (
+              <div className="flex gap-2 mt-2">
+                <input
+                  type="text"
+                  value={newQuestion}
+                  onChange={(e) => setNewQuestion(e.target.value)}
+                  placeholder="Задать вопрос клиенту..."
+                  className="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-green-400"
+                  onKeyDown={(e) => { if (e.key === 'Enter') askQuestion(); }}
+                />
+                <button
+                  onClick={askQuestion}
+                  disabled={askingQuestion || !newQuestion.trim()}
+                  className="bg-green-500 hover:bg-green-600 disabled:bg-gray-200 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition"
+                >
+                  {askingQuestion ? '...' : 'Спросить'}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Не владелец и не исполнитель — подсказка */}
+        {!isOwner && !driverInfo && (
           <p className="text-center text-xs text-gray-400">
             Авторизуйтесь через WhatsApp чтобы управлять заявкой
           </p>
