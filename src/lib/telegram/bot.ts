@@ -204,7 +204,10 @@ bot.callbackQuery(/^reg_spec:(.+)$/, async (ctx) => {
   regSessions.delete(telegramId);
 
   if (error) {
-    await ctx.editMessageText('❌ Ошибка при регистрации. Попробуйте позже или обратитесь к менеджеру.');
+    console.error('[BOT REGISTER ERROR]', JSON.stringify(error));
+    await ctx.editMessageText(
+      `❌ Ошибка при регистрации.\n\nКод: ${error.code}\n${error.message}`
+    );
     return;
   }
 
