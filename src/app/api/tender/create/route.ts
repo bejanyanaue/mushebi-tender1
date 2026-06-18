@@ -71,29 +71,34 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    sendTenderToDrivers(data.id).catch((err) =>
-      console.error('[sendTenderToDrivers]', err)
-    );
+    // AI-анализ сначала, потом рассылка — чтобы исполнители видели переведённое описание
+    const rawText = [
+      body.cargo_description,
+      body.address_from && body.address_to
+        ? `Откуда: ${body.address_from}, Куда: ${body.address_to}`
+        : null,
+      body.notes,
+    ].filter(Boolean).join('. ');
 
-    // AI-анализ: структурируем и переводим в фоне (non-blocking)
     if (process.env.OPENROUTER_API_KEY) {
-      const rawText = [
-        body.cargo_description,
-        body.address_from && body.address_to
-          ? `Откуда: ${body.address_from}, Куда: ${body.address_to}`
-          : null,
-        body.notes,
-      ].filter(Boolean).join('. ');
-
       analyzeOrder(rawText).then(async (analysis) => {
-        if (!analysis) return;
-        await supabaseAdmin.from('tender_orders').update({
-          category: analysis.category,
-          ai_summary: analysis.ai_summary,
-          localized_description: analysis.localized_description,
-          ai_processing_done: true,
-        }).eq('id', data.id);
-      }).catch((err) => console.error('[ai.analyzeOrder]', err));
+        if (analysis) {
+          await supabaseAdmin.from('tender_orders').update({
+            category: analysis.category,
+            ai_summary: analysis.ai_summary,
+            localized_description: analysis.localized_description,
+            ai_processing_done: true,
+          }).eq('id', data.id);
+        }
+        // Рассылаем после AI — исполнители получат переведённый текст
+        await sendTenderToDrivers(data.id);
+      }).catch((err) => {
+        console.error('[ai.analyzeOrder]', err);
+        // Если AI упал — всё равно шлём уведомление с оригинальным текстом
+        sendTenderToDrivers(data.id).catch((e) => console.error('[sendTenderToDrivers]', e));
+      });
+    } else {
+      sendTenderToDrivers(data.id).catch((err) => console.error('[sendTenderToDrivers]', err));
     }
 
     const clientUrl = `https://mushebi.ge/tender/order/${data.token}`;

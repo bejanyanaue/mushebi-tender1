@@ -678,26 +678,45 @@ function buildOrderText(
   );
 }
 
+// Какие специализации получают заказы какой категории
+const CATEGORY_TO_SPECS: Record<string, string[]> = {
+  moving:      ['mover', 'driver'],
+  transport:   ['driver', 'mover'],
+  cleaning:    ['handyman', 'cleaner'],
+  repair:      ['handyman', 'electrician', 'plumber'],
+  electricity: ['electrician', 'handyman'],
+  plumbing:    ['plumber', 'handyman'],
+  general:     ['mover', 'driver', 'handyman', 'electrician', 'plumber', 'cleaner'],
+};
+
 export async function sendTenderToDrivers(orderId: string): Promise<void> {
   const { data: order } = await supabaseAdmin
     .from('tender_orders')
-    .select('id, token, cargo_description, localized_description, scheduled_at, notes, media_urls, status')
+    .select('id, token, cargo_description, localized_description, scheduled_at, notes, media_urls, status, category')
     .eq('id', orderId)
     .single();
 
   if (!order) return;
 
+  const category = (order.category as string) ?? 'general';
+  const allowedSpecs = CATEGORY_TO_SPECS[category] ?? CATEGORY_TO_SPECS['general'];
+
   const { data: drivers } = await supabaseAdmin
     .from('tender_drivers')
-    .select('id, telegram_id, name, driver_language, telegram_chat_id')
+    .select('id, telegram_id, name, driver_language, telegram_chat_id, specialization')
     .eq('status', 'active')
     .not('telegram_id', 'is', null);
 
-  if (!drivers || drivers.length === 0) return;
+  // Фильтруем по специализации (если у исполнителя нет специализации — показываем всё)
+  const filteredDrivers = (drivers ?? []).filter(
+    (d) => !d.specialization || allowedSpecs.includes(d.specialization)
+  );
+
+  if (filteredDrivers.length === 0) return;
 
   const hasMedia = Array.isArray(order.media_urls) && order.media_urls.length > 0;
 
-  for (const driver of drivers) {
+  for (const driver of filteredDrivers) {
     if (!driver.telegram_id) continue;
     try {
       const lang = driver.driver_language ?? 'ru';
