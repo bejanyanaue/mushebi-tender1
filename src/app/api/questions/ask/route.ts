@@ -55,8 +55,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Ошибка сохранения вопроса' }, { status: 500 });
     }
 
-    // AI перевод + проверка дедупликации в фоне (non-blocking)
-    processQuestion(questionRow.id, order_id, driver_id, question.trim(), lang as 'ru' | 'ka' | 'en', order).catch(
+    // await — Vercel убивает фоновые задачи после отправки ответа
+    await processQuestion(questionRow.id, order_id, driver_id, question.trim(), lang as 'ru' | 'ka' | 'en', order).catch(
       (err) => console.error('[questions/ask] processQuestion error:', err)
     );
 

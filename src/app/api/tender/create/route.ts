@@ -80,8 +80,10 @@ export async function POST(req: NextRequest) {
       body.notes,
     ].filter(Boolean).join('. ');
 
+    // AI-анализ выполняем синхронно — Vercel убивает фоновые задачи после ответа
     if (process.env.OPENROUTER_API_KEY) {
-      analyzeOrder(rawText).then(async (analysis) => {
+      try {
+        const analysis = await analyzeOrder(rawText);
         if (analysis) {
           await supabaseAdmin.from('tender_orders').update({
             category: analysis.category,
@@ -89,16 +91,13 @@ export async function POST(req: NextRequest) {
             localized_description: analysis.localized_description,
           }).eq('id', data.id);
         }
-        // Рассылаем после AI — исполнители получат переведённый текст
-        await sendTenderToDrivers(data.id);
-      }).catch((err) => {
+      } catch (err) {
         console.error('[ai.analyzeOrder]', err);
-        // Если AI упал — всё равно шлём уведомление с оригинальным текстом
-        sendTenderToDrivers(data.id).catch((e) => console.error('[sendTenderToDrivers]', e));
-      });
-    } else {
-      sendTenderToDrivers(data.id).catch((err) => console.error('[sendTenderToDrivers]', err));
+      }
     }
+
+    // Рассылаем уведомления исполнителям (тоже синхронно)
+    sendTenderToDrivers(data.id).catch((e) => console.error('[sendTenderToDrivers]', e));
 
     const clientUrl = `https://mushebi.ge/tender/order/${data.token}`;
     return NextResponse.json({ order: data, client_url: clientUrl }, { status: 201 });
