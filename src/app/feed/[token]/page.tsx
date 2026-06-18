@@ -60,7 +60,7 @@ export default function FeedOrderPage() {
   const [loading, setLoading] = useState(true);
   const [accepting, setAccepting] = useState<string | null>(null);
   const [clientPhone, setClientPhone] = useState<string | null>(null);
-  const [driverInfo, setDriverInfo] = useState<{ id: string; name: string } | null>(null);
+  const [driverInfo, setDriverInfo] = useState<{ id: string; name: string; lang?: string } | null>(null);
   const [newQuestion, setNewQuestion] = useState('');
   const [askingQuestion, setAskingQuestion] = useState(false);
   const [answerText, setAnswerText] = useState<Record<string, string>>({});
@@ -91,7 +91,7 @@ export default function FeedOrderPage() {
           .single()
           .then(({ data }) => {
             if (data) {
-              const info = { id: data.id, name: data.name };
+              const info = { id: data.id, name: data.name, lang: data.driver_language ?? 'ru' };
               setDriverInfo(info);
               localStorage.setItem('tg_driver', JSON.stringify(info));
             }
@@ -439,7 +439,9 @@ export default function FeedOrderPage() {
                     <div className="flex items-start gap-2 mb-2">
                       <span className="text-gray-400 text-xs mt-0.5">❓</span>
                       <div className="flex-1">
-                        <p className="text-sm text-gray-800">{q.question_original}</p>
+                        <p className="text-sm text-gray-800">
+                          {q.question_translated?.ru ?? q.question_translated?.ka ?? q.question_translated?.en ?? q.question_original}
+                        </p>
                         {driverName && (
                           <p className="text-xs text-gray-400 mt-0.5">{driverName}</p>
                         )}
@@ -451,7 +453,11 @@ export default function FeedOrderPage() {
 
                     {q.answer_original ? (
                       <div className="ml-5 bg-gray-50 rounded-lg p-3">
-                        <p className="text-sm text-gray-700">💬 {q.answer_original}</p>
+                        <p className="text-sm text-gray-700">💬 {
+                          driverInfo?.lang && q.answer_translated?.[driverInfo.lang]
+                            ? q.answer_translated[driverInfo.lang]
+                            : q.answer_original
+                        }</p>
                       </div>
                     ) : isOwner ? (
                       <div className="ml-5 mt-2 flex gap-2">
