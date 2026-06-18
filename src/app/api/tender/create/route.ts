@@ -87,7 +87,6 @@ export async function POST(req: NextRequest) {
             category: analysis.category,
             ai_summary: analysis.ai_summary,
             localized_description: analysis.localized_description,
-            ai_processing_done: true,
           }).eq('id', data.id);
         }
         // Рассылаем после AI — исполнители получат переведённый текст

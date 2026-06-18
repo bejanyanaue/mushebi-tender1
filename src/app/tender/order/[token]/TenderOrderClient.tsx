@@ -50,7 +50,7 @@ interface Order {
   executor_id: string | null;
   localized_description: LocalizedText | null;
   dynamic_faq: FaqEntry[] | null;
-  ai_processing_done: boolean | null;
+  ai_processing_done?: boolean | null;
   tender_bids: Bid[];
 }
 
