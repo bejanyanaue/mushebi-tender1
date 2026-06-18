@@ -131,5 +131,6 @@ async function saveMarketSnapshot(orderId: string, category: string | null, fina
     min_bid: min,
     max_bid: max,
     bid_count: amounts.length,
-  }).then(() => {}).catch(() => {});
+  });
+
 }
