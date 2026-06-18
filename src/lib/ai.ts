@@ -46,7 +46,7 @@ const CATEGORIES = [
 export async function analyzeOrder(rawText: string): Promise<AiOrderAnalysis | null> {
   try {
     const response = await getClient().chat.completions.create({
-      model: 'google/gemini-flash-1.5',
+      model: 'google/gemini-2.5-flash',
       temperature: 0.2,
       response_format: { type: 'json_object' },
       messages: [
@@ -94,7 +94,7 @@ export async function translateFaqEntry(
 ): Promise<LocalizedDescription | null> {
   try {
     const response = await getClient().chat.completions.create({
-      model: 'google/gemini-flash-1.5',
+      model: 'google/gemini-2.5-flash',
       temperature: 0.1,
       response_format: { type: 'json_object' },
       messages: [
@@ -128,7 +128,7 @@ export async function translateFaqAnswer(
 ): Promise<LocalizedDescription | null> {
   try {
     const response = await getClient().chat.completions.create({
-      model: 'google/gemini-flash-1.5',
+      model: 'google/gemini-2.5-flash',
       temperature: 0.1,
       response_format: { type: 'json_object' },
       messages: [
@@ -159,7 +159,7 @@ export async function generateWhatsAppGreeting(
 ): Promise<string> {
   try {
     const response = await getClient().chat.completions.create({
-      model: 'google/gemini-flash-1.5',
+      model: 'google/gemini-2.5-flash',
       temperature: 0.3,
       messages: [
         {

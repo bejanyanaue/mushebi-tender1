@@ -17,7 +17,7 @@ export async function GET(_req: NextRequest, { params }: Props) {
         workers_needed, vehicles_needed, notes,
         client_name, client_phone,
         renegotiation_amount, media_urls, category, ai_summary,
-        localized_description, dynamic_faq,
+        localized_description,
         executor_id
       `)
       .eq('token', token)
