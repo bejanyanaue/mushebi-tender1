@@ -597,7 +597,6 @@ bot.on('callback_query:data', async (ctx) => {
   if (data.startsWith('msg_client:')) return;
   if (data.startsWith('complete_order:')) return;
   if (data.startsWith('sos_order:')) return;
-  if (data.startsWith('ask_question:')) return;
 
   await ctx.answerCallbackQuery();
 });
