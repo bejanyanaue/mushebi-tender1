@@ -91,6 +91,9 @@ export default function TenderOrderClient({ token }: { token: string }) {
   const [questions, setQuestions] = useState<ClientQuestion[]>([]);
   const [answerText, setAnswerText] = useState<Record<string, string>>({});
   const [answeringId, setAnsweringId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<{ id: string; sender_role: string; text: string; created_at: string }[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [sendingMsg, setSendingMsg] = useState(false);
 
   const fetchOrder = useCallback(async () => {
     try {
@@ -106,12 +109,38 @@ export default function TenderOrderClient({ token }: { token: string }) {
         const qData = await qRes.json();
         setQuestions(qData.questions ?? []);
       }
+      // Загружаем сообщения чата (после выбора исполнителя)
+      if (['selected', 'completed', 'in_progress'].includes(data.status)) {
+        const mRes = await fetch(`/api/messages/list?order_id=${data.id}`);
+        if (mRes.ok) {
+          const mData = await mRes.json();
+          setMessages(mData.messages ?? []);
+        }
+      }
     } catch {
       setError('Ошибка загрузки. Попробуйте обновить страницу.');
     } finally {
       setLoading(false);
     }
   }, [token]);
+
+  const sendMessage = async () => {
+    if (!chatInput.trim() || !order) return;
+    setSendingMsg(true);
+    const text = chatInput.trim();
+    setChatInput('');
+    try {
+      await fetch('/api/messages/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_id: order.id, sender_role: 'client', sender_id: order.client_phone ?? 'client', text }),
+      });
+      // Оптимистичное обновление
+      setMessages(prev => [...prev, { id: Date.now().toString(), sender_role: 'client', text, created_at: new Date().toISOString() }]);
+    } finally {
+      setSendingMsg(false);
+    }
+  };
 
   const submitAnswer = async (questionId: string) => {
     const answer = answerText[questionId];
@@ -160,6 +189,18 @@ export default function TenderOrderClient({ token }: { token: string }) {
         filter: `id=eq.${order.id}`,
       }, (payload) => {
         setOrder((prev) => prev ? { ...prev, ...(payload.new as Partial<Order>) } : prev);
+      })
+      .on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'order_messages',
+        filter: `order_id=eq.${order.id}`,
+      }, (payload) => {
+        const m = payload.new as { id: string; sender_role: string; text: string; created_at: string };
+        setMessages(prev => {
+          // не дублируем оптимистичные сообщения клиента
+          if (m.sender_role === 'client' && prev.some(p => p.text === m.text && p.id === Date.now().toString())) return prev;
+          if (prev.some(p => p.id === m.id)) return prev;
+          return [...prev, m];
+        });
       })
       .subscribe();
     return () => { supabaseBrowser.removeChannel(channel); };
@@ -424,6 +465,53 @@ export default function TenderOrderClient({ token }: { token: string }) {
                 {completing ? '…' : '🎉 Работа завершена'}
               </button>
             </div>
+          </div>
+        )}
+
+        {/* ── Чат с исполнителем ────────────────────────────────────────── */}
+        {['selected', 'completed', 'in_progress'].includes(order.status) && (
+          <div className="bg-white rounded-3xl border border-gray-100 p-5">
+            <h3 className="font-bold text-gray-800 text-sm mb-3">💬 Переписка с исполнителем</h3>
+            <div className="flex flex-col gap-2 mb-3 max-h-64 overflow-y-auto">
+              {messages.length === 0 && (
+                <p className="text-gray-400 text-sm text-center py-4">Напишите исполнителю — он получит уведомление в Telegram</p>
+              )}
+              {messages.map((m) => (
+                <div key={m.id} className={`flex ${m.sender_role === 'client' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[80%] px-3 py-2 rounded-2xl text-sm leading-relaxed ${
+                    m.sender_role === 'client'
+                      ? 'bg-orange-500 text-white'
+                      : 'bg-gray-100 text-gray-800'
+                  }`}>
+                    {m.sender_role === 'driver' && <span className="text-xs text-gray-400 block mb-0.5">Исполнитель</span>}
+                    {m.text}
+                    <span className="block text-xs opacity-60 mt-0.5 text-right">
+                      {new Date(m.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {order.status !== 'completed' && (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !sendingMsg) sendMessage(); }}
+                  placeholder="Написать исполнителю..."
+                  className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-orange-400"
+                  disabled={sendingMsg}
+                />
+                <button
+                  onClick={sendMessage}
+                  disabled={sendingMsg || !chatInput.trim()}
+                  className="bg-orange-500 hover:bg-orange-600 disabled:bg-gray-200 text-white font-bold px-4 py-2 rounded-xl text-sm transition"
+                >
+                  →
+                </button>
+              </div>
+            )}
           </div>
         )}
 

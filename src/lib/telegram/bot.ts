@@ -21,6 +21,9 @@ interface RegState {
 
 const regSessions = new Map<number, RegState>();
 
+// Ожидание ответа через бот: telegramId → { orderId, orderToken }
+const replyWaiting = new Map<number, { orderId: string; orderToken: string }>();
+
 // ─── /start ───────────────────────────────────────────────────────────────────
 
 bot.command('start', async (ctx) => {
@@ -55,6 +58,23 @@ bot.on('message:text', async (ctx) => {
   const telegramId = ctx.from!.id;
   const text = ctx.message.text.trim();
   const state = regSessions.get(telegramId);
+
+  // Ожидаем ответ клиенту через /reply_XXXXXXXX
+  const replyCtx = replyWaiting.get(telegramId);
+  if (replyCtx) {
+    replyWaiting.delete(telegramId);
+    // Получаем driver.id по telegram_id
+    const { data: driverForReply } = await supabaseAdmin
+      .from('tender_drivers')
+      .select('id')
+      .eq('telegram_id', telegramId)
+      .single();
+    if (driverForReply) {
+      await saveAndNotify(replyCtx.orderId, replyCtx.orderToken, driverForReply.id, text);
+      await ctx.reply('✅ Сообщение отправлено заказчику.');
+    }
+    return;
+  }
 
   // В процессе регистрации — обрабатываем шаги
   if (state) {
@@ -349,6 +369,89 @@ bot.callbackQuery(/^admin_reject:(.+)$/, async (ctx) => {
     );
   }
 });
+
+// ─── /reply_XXXXXXXX — исполнитель отвечает клиенту через бот ────────────────
+
+bot.hears(/^\/reply_([a-f0-9]{8})(.*)$/i, async (ctx) => {
+  const tokenSlug = ctx.match[1];
+  const inlineText = ctx.match[2]?.trim();
+
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('id, name, status, driver_language')
+    .eq('telegram_id', ctx.from!.id)
+    .single();
+
+  if (!driver || driver.status !== 'active') {
+    await ctx.reply('⛔ Вы не зарегистрированы или не активны.');
+    return;
+  }
+
+  // Ищем заказ по первым 8 символам токена
+  const { data: order } = await supabaseAdmin
+    .from('tender_orders')
+    .select('id, token, executor_id, status')
+    .like('token', `${tokenSlug}%`)
+    .single();
+
+  if (!order) {
+    await ctx.reply('❌ Заказ не найден.');
+    return;
+  }
+
+  if (order.executor_id !== driver.id) {
+    await ctx.reply('⛔ Вы не являетесь исполнителем этого заказа.');
+    return;
+  }
+
+  if (inlineText) {
+    // Текст сразу в команде: /reply_XXXXXXXX Привет, буду в 15:00
+    await saveAndNotify(order.id, order.token, driver.id, inlineText);
+    await ctx.reply('✅ Сообщение отправлено заказчику.');
+  } else {
+    // Ждём следующее сообщение
+    replyWaiting.set(ctx.from!.id, { orderId: order.id, orderToken: order.token });
+    const lang = driver.driver_language ?? 'ru';
+    const prompts: Record<string, string> = {
+      ru: '✏️ Напишите ваше сообщение заказчику:',
+      ka: '✏️ დაწერეთ თქვენი შეტყობინება კლიენტს:',
+      en: '✏️ Type your message to the client:',
+    };
+    await ctx.reply(prompts[lang] ?? prompts.ru);
+  }
+});
+
+async function saveAndNotify(orderId: string, orderToken: string, driverId: string, text: string) {
+  // Сохраняем в order_messages
+  await supabaseAdmin.from('order_messages').insert({
+    order_id: orderId,
+    sender_role: 'driver',
+    sender_id: driverId,
+    text,
+  });
+
+  // Уведомляем клиента в WhatsApp
+  const { data: order } = await supabaseAdmin
+    .from('tender_orders')
+    .select('client_phone')
+    .eq('id', orderId)
+    .single();
+
+  if (!order?.client_phone) return;
+
+  const wappiToken = process.env.WAPPI_TOKEN;
+  const wappiProfile = process.env.WAPPI_PROFILE_ID;
+  if (!wappiToken || !wappiProfile) return;
+
+  const url = `https://mushebi.ge/tender/order/${orderToken}`;
+  const msg = `💬 Исполнитель написал вам:\n\n"${text}"\n\nОткройте заказ: ${url}`;
+
+  await fetch(`https://wappi.pro/api/sync/message/send?profile_id=${wappiProfile}`, {
+    method: 'POST',
+    headers: { Authorization: wappiToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ body: msg, recipient: order.client_phone.replace('+', '') }),
+  }).catch(console.error);
+}
 
 // ─── /approve <phone> — одобрение исполнителя (только для админа) ─────────────
 

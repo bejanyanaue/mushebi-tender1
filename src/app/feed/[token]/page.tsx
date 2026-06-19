@@ -67,6 +67,11 @@ export default function FeedOrderPage() {
   const [answerText, setAnswerText] = useState<Record<string, string>>({});
   const [answeringId, setAnsweringId] = useState<string | null>(null);
 
+  // Чат с заказчиком
+  const [messages, setMessages] = useState<{ id: string; sender_role: string; text: string; created_at: string }[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [sendingMsg, setSendingMsg] = useState(false);
+
   // AI Advisor
   const [advisorOpen, setAdvisorOpen] = useState(false);
   const [advisorMessages, setAdvisorMessages] = useState<{ role: 'user' | 'ai'; text: string }[]>([]);
@@ -136,17 +141,35 @@ export default function FeedOrderPage() {
 
       // Загружаем вопросы отдельно через наш API (с blind логикой)
       loadQuestions(orderData.id);
+
+      // Загружаем сообщения чата если заказ уже в работе
+      if (['selected', 'completed', 'in_progress'].includes(orderData.status)) {
+        const mRes = await fetch(`/api/messages/list?order_id=${orderData.id}`);
+        if (mRes.ok) {
+          const mData = await mRes.json();
+          setMessages(mData.messages ?? []);
+        }
+      }
     }
 
     load();
   }, [token]);
 
-  // Realtime — обновляем ставки
+  // Realtime — обновляем ставки и сообщения
   useEffect(() => {
     if (!order?.id) return;
 
     const channel = supabaseBrowser
       .channel(`order-bids-${order.id}`)
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'order_messages',
+        filter: `order_id=eq.${order.id}`,
+      }, (payload) => {
+        const m = payload.new as { id: string; sender_role: string; text: string; created_at: string };
+        setMessages(prev => prev.some(p => p.id === m.id) ? prev : [...prev, m]);
+      })
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
@@ -187,6 +210,23 @@ export default function FeedOrderPage() {
     if (res.ok) {
       const data = await res.json();
       setQuestions(data.questions ?? []);
+    }
+  }
+
+  async function sendChatMessage() {
+    if (!chatInput.trim() || !order || !driverInfo) return;
+    setSendingMsg(true);
+    const text = chatInput.trim();
+    setChatInput('');
+    try {
+      await fetch('/api/messages/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_id: order.id, sender_role: 'driver', sender_id: driverInfo.id, text }),
+      });
+      setMessages(prev => [...prev, { id: Date.now().toString(), sender_role: 'driver', text, created_at: new Date().toISOString() }]);
+    } finally {
+      setSendingMsg(false);
     }
   }
 
@@ -420,6 +460,53 @@ export default function FeedOrderPage() {
               ✅ Вы выбрали {winner.tender_drivers?.name} за {winner.amount} ₾
             </p>
             <p className="text-green-600 text-sm mt-1">Исполнитель получил уведомление</p>
+          </div>
+        )}
+
+        {/* Чат с заказчиком — только после выбора исполнителя */}
+        {driverInfo && ['selected', 'completed', 'in_progress'].includes(order.status) && (
+          <div className="bg-white rounded-2xl shadow p-5">
+            <h2 className="font-semibold text-gray-800 mb-3">💬 Переписка с заказчиком</h2>
+            <div className="flex flex-col gap-2 mb-3 max-h-64 overflow-y-auto">
+              {messages.length === 0 && (
+                <p className="text-gray-400 text-sm text-center py-4">Напишите заказчику — он получит уведомление</p>
+              )}
+              {messages.map((m) => (
+                <div key={m.id} className={`flex ${m.sender_role === 'driver' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[80%] px-3 py-2 rounded-2xl text-sm leading-relaxed ${
+                    m.sender_role === 'driver'
+                      ? 'bg-green-500 text-white'
+                      : 'bg-gray-100 text-gray-800'
+                  }`}>
+                    {m.sender_role === 'client' && <span className="text-xs text-gray-400 block mb-0.5">Заказчик</span>}
+                    {m.text}
+                    <span className="block text-xs opacity-60 mt-0.5 text-right">
+                      {new Date(m.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {order.status !== 'completed' && (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !sendingMsg) sendChatMessage(); }}
+                  placeholder="Написать заказчику..."
+                  className="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-green-400"
+                  disabled={sendingMsg}
+                />
+                <button
+                  onClick={sendChatMessage}
+                  disabled={sendingMsg || !chatInput.trim()}
+                  className="bg-green-500 hover:bg-green-600 disabled:bg-gray-200 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition"
+                >
+                  →
+                </button>
+              </div>
+            )}
           </div>
         )}
 
