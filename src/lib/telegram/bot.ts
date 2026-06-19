@@ -31,6 +31,9 @@ const pendingMessages = new Map<number, string>();
 // Ожидание вопроса клиенту: telegramId → { orderId, orderToken }
 const questionWaiting = new Map<number, { orderId: string; orderToken: string }>();
 
+// Ожидание своей цены: telegramId → orderId
+const offerWaiting = new Map<number, string>();
+
 // ─── /start ───────────────────────────────────────────────────────────────────
 
 bot.command('start', async (ctx) => {
@@ -65,6 +68,31 @@ bot.on('message:text', async (ctx) => {
   const telegramId = ctx.from!.id;
   const text = ctx.message.text.trim();
   const state = regSessions.get(telegramId);
+
+  // Ожидаем свою цену через кнопку "Своя цена"
+  const offerOrderId = offerWaiting.get(telegramId);
+  if (offerOrderId) {
+    offerWaiting.delete(telegramId);
+    const amount = parseInt(text);
+    if (isNaN(amount) || amount <= 0) {
+      await ctx.reply('❌ Введите корректную сумму числом, например: 150');
+      offerWaiting.set(telegramId, offerOrderId);
+      return;
+    }
+    const { data: driver } = await supabaseAdmin
+      .from('tender_drivers')
+      .select('id')
+      .eq('telegram_id', telegramId)
+      .single();
+    if (!driver) return;
+    const { error } = await supabaseAdmin.from('tender_bids').upsert(
+      { order_id: offerOrderId, driver_id: driver.id, amount, status: 'pending' },
+      { onConflict: 'order_id,driver_id' }
+    );
+    if (error) { await ctx.reply('❌ Ошибка при отправке ставки.'); return; }
+    await ctx.reply(`✅ Ваша ставка ${amount} ₾ отправлена клиенту.`);
+    return;
+  }
 
   // Ожидаем вопрос клиенту через кнопку "Задать вопрос"
   const qWait = questionWaiting.get(telegramId);
@@ -767,7 +795,8 @@ bot.command('newprice', async (ctx) => {
 async function handleOfferPrompt(ctx: Context) {
   const orderId = ctx.callbackQuery!.data!.split(':')[1];
   await ctx.answerCallbackQuery();
-  await ctx.reply(`Введите вашу цену:\n/offer ${orderId} 200 Комментарий`);
+  offerWaiting.set(ctx.from!.id, orderId);
+  await ctx.reply('✍️ Введите вашу цену (только число):');
 }
 
 bot.command('offer', async (ctx) => {
