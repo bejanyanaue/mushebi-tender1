@@ -91,7 +91,7 @@ export default function TenderOrderClient({ token }: { token: string }) {
   const [questions, setQuestions] = useState<ClientQuestion[]>([]);
   const [answerText, setAnswerText] = useState<Record<string, string>>({});
   const [answeringId, setAnsweringId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<{ id: string; sender_role: string; text: string; created_at: string }[]>([]);
+  const [messages, setMessages] = useState<{ id: string; sender_role: string; text: string; original_text?: string; created_at: string }[]>([]);
   const [chatInput, setChatInput] = useState('');
   const [sendingMsg, setSendingMsg] = useState(false);
 
@@ -111,7 +111,7 @@ export default function TenderOrderClient({ token }: { token: string }) {
       }
       // Загружаем сообщения чата (после выбора исполнителя)
       if (['selected', 'completed', 'in_progress'].includes(data.status)) {
-        const mRes = await fetch(`/api/messages/list?order_id=${data.id}`);
+        const mRes = await fetch(`/api/messages/list?order_id=${data.id}&viewer_role=client`);
         if (mRes.ok) {
           const mData = await mRes.json();
           setMessages(mData.messages ?? []);
@@ -485,6 +485,9 @@ export default function TenderOrderClient({ token }: { token: string }) {
                   }`}>
                     {m.sender_role === 'driver' && <span className="text-xs text-gray-400 block mb-0.5">Исполнитель</span>}
                     {m.text}
+                    {m.original_text && m.original_text !== m.text && (
+                      <span className="block text-xs opacity-50 mt-0.5 italic">{m.original_text}</span>
+                    )}
                     <span className="block text-xs opacity-60 mt-0.5 text-right">
                       {new Date(m.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
                     </span>

@@ -68,7 +68,7 @@ export default function FeedOrderPage() {
   const [answeringId, setAnsweringId] = useState<string | null>(null);
 
   // Чат с заказчиком
-  const [messages, setMessages] = useState<{ id: string; sender_role: string; text: string; created_at: string }[]>([]);
+  const [messages, setMessages] = useState<{ id: string; sender_role: string; text: string; original_text?: string; created_at: string }[]>([]);
   const [chatInput, setChatInput] = useState('');
   const [sendingMsg, setSendingMsg] = useState(false);
 
@@ -144,7 +144,7 @@ export default function FeedOrderPage() {
 
       // Загружаем сообщения чата если заказ уже в работе
       if (['selected', 'completed', 'in_progress'].includes(orderData.status)) {
-        const mRes = await fetch(`/api/messages/list?order_id=${orderData.id}`);
+        const mRes = await fetch(`/api/messages/list?order_id=${orderData.id}&viewer_role=driver`);
         if (mRes.ok) {
           const mData = await mRes.json();
           setMessages(mData.messages ?? []);
@@ -222,7 +222,7 @@ export default function FeedOrderPage() {
       await fetch('/api/messages/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ order_id: order.id, sender_role: 'driver', sender_id: driverInfo.id, text }),
+        body: JSON.stringify({ order_id: order.id, sender_role: 'driver', sender_id: driverInfo.id, text, lang: driverInfo.lang ?? 'ru' }),
       });
       setMessages(prev => [...prev, { id: Date.now().toString(), sender_role: 'driver', text, created_at: new Date().toISOString() }]);
     } finally {
@@ -480,6 +480,9 @@ export default function FeedOrderPage() {
                   }`}>
                     {m.sender_role === 'client' && <span className="text-xs text-gray-400 block mb-0.5">Заказчик</span>}
                     {m.text}
+                    {m.original_text && m.original_text !== m.text && (
+                      <span className="block text-xs opacity-50 mt-0.5 italic">{m.original_text}</span>
+                    )}
                     <span className="block text-xs opacity-60 mt-0.5 text-right">
                       {new Date(m.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
                     </span>

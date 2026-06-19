@@ -150,6 +150,32 @@ Georgian must use Georgian script. Keep it natural.`,
   }
 }
 
+// ─── Перевод сообщения чата на целевой язык ──────────────────────────────────
+
+export async function translateChatMessage(
+  text: string,
+  fromLang: 'ru' | 'ka' | 'en',
+  toLang: 'ru' | 'ka' | 'en',
+): Promise<string> {
+  if (fromLang === toLang) return text;
+  try {
+    const response = await getClient().chat.completions.create({
+      model: 'google/gemini-2.5-flash',
+      temperature: 0.1,
+      messages: [
+        {
+          role: 'system',
+          content: `You are a translator for a home services marketplace chat. Translate the message naturally and concisely. Return only the translated text, nothing else. Target language: ${toLang === 'ka' ? 'Georgian (Georgian script)' : toLang === 'ru' ? 'Russian' : 'English'}.`,
+        },
+        { role: 'user', content: text },
+      ],
+    });
+    return response.choices[0]?.message?.content?.trim() ?? text;
+  } catch {
+    return text; // fallback — оригинал если перевод не удался
+  }
+}
+
 // ─── Генерация WhatsApp-шаблона ───────────────────────────────────────────────
 
 export async function generateWhatsAppGreeting(

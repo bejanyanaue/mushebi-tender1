@@ -1,6 +1,7 @@
 import { Bot, Context, InlineKeyboard } from 'grammy';
 import { supabaseAdmin } from '@/lib/supabase';
-import { chatWithAdvisor } from '@/lib/ai-advisor';
+import { chatWithAdvisor, } from '@/lib/ai-advisor';
+import { translateChatMessage } from '@/lib/ai';
 
 export const bot = new Bot(process.env.TELEGRAM_BOT_TOKEN!);
 
@@ -422,13 +423,34 @@ bot.hears(/^\/reply_([a-f0-9]{8})(.*)$/i, async (ctx) => {
 });
 
 async function saveAndNotify(orderId: string, orderToken: string, driverId: string, text: string) {
+  // Определяем язык исполнителя
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('driver_language')
+    .eq('id', driverId)
+    .single();
+  const driverLang = (driver?.driver_language as 'ru' | 'ka' | 'en') ?? 'ru';
+
+  // Переводим на русский для клиента
+  const translatedText = await translateChatMessage(text, driverLang, 'ru').catch(() => text);
+
   // Сохраняем в order_messages
   await supabaseAdmin.from('order_messages').insert({
     order_id: orderId,
     sender_role: 'driver',
     sender_id: driverId,
     text,
-  });
+    translated_text: translatedText,
+    sender_lang: driverLang,
+  }).catch(() =>
+    // fallback без новых колонок
+    supabaseAdmin.from('order_messages').insert({
+      order_id: orderId,
+      sender_role: 'driver',
+      sender_id: driverId,
+      text,
+    })
+  );
 
   // Уведомляем клиента в WhatsApp
   const { data: order } = await supabaseAdmin
@@ -444,7 +466,11 @@ async function saveAndNotify(orderId: string, orderToken: string, driverId: stri
   if (!wappiToken || !wappiProfile) return;
 
   const url = `https://mushebi.ge/tender/order/${orderToken}`;
-  const msg = `💬 Исполнитель написал вам:\n\n"${text}"\n\nОткройте заказ: ${url}`;
+  const showOriginal = translatedText !== text;
+  const msg =
+    `💬 Исполнитель написал вам:\n\n"${translatedText}"` +
+    (showOriginal ? `\n(ориг: "${text}")` : '') +
+    `\n\nОткройте заказ: ${url}`;
 
   await fetch(`https://wappi.pro/api/sync/message/send?profile_id=${wappiProfile}`, {
     method: 'POST',

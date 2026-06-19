@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
+import { translateChatMessage } from '@/lib/ai';
 
 // POST /api/messages/send
-// Body: { order_id, sender_role: 'client'|'driver', sender_id, text }
+// Body: { order_id, sender_role: 'client'|'driver', sender_id, text, lang? }
 export async function POST(req: NextRequest) {
   try {
-    const { order_id, sender_role, sender_id, text } = await req.json();
+    const { order_id, sender_role, sender_id, text, lang = 'ru' } = await req.json();
 
     if (!order_id || !sender_role || !sender_id || !text?.trim()) {
       return NextResponse.json({ error: 'order_id, sender_role, sender_id, text обязательны' }, { status: 400 });
@@ -22,9 +23,31 @@ export async function POST(req: NextRequest) {
 
     if (!order) return NextResponse.json({ error: 'Заказ не найден' }, { status: 404 });
 
+    const senderLang = (lang as 'ru' | 'ka' | 'en') ?? 'ru';
+
+    // Переводим перед сохранением
+    let translatedText: string = text.trim();
+    let recipientLang: 'ru' | 'ka' | 'en' = 'ru';
+
+    if (sender_role === 'client') {
+      recipientLang = await getDriverLang(order.executor_id);
+      translatedText = await translateChatMessage(text.trim(), senderLang, recipientLang);
+    } else {
+      // Исполнитель → клиент всегда на русском
+      recipientLang = 'ru';
+      translatedText = await translateChatMessage(text.trim(), senderLang, 'ru');
+    }
+
     const { data: msg, error } = await supabaseAdmin
       .from('order_messages')
-      .insert({ order_id, sender_role, sender_id, text: text.trim() })
+      .insert({
+        order_id,
+        sender_role,
+        sender_id,
+        text: text.trim(),
+        translated_text: translatedText,
+        sender_lang: senderLang,
+      })
       .select('id, created_at')
       .single();
 
@@ -33,23 +56,31 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    // Уведомляем получателя
+    // Уведомляем получателя с переводом
     if (sender_role === 'client') {
-      // Клиент написал → уведомить исполнителя в Telegram
-      await notifyDriver(order.executor_id, text.trim(), order.token).catch(console.error);
+      await notifyDriver(order.executor_id, translatedText, text.trim(), order.token).catch(console.error);
     } else {
-      // Исполнитель написал → уведомить клиента в WhatsApp
-      await notifyClient(order.client_phone, text.trim(), order.token).catch(console.error);
+      await notifyClient(order.client_phone, translatedText, text.trim(), order.token).catch(console.error);
     }
 
-    return NextResponse.json({ ok: true, message_id: msg.id });
+    return NextResponse.json({ ok: true, message_id: msg!.id });
   } catch (err) {
     console.error('[messages/send]', err);
     return NextResponse.json({ error: 'Внутренняя ошибка' }, { status: 500 });
   }
 }
 
-async function notifyDriver(executorId: string | null, text: string, orderToken: string) {
+async function getDriverLang(executorId: string | null): Promise<'ru' | 'ka' | 'en'> {
+  if (!executorId) return 'ru';
+  const { data } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('driver_language')
+    .eq('id', executorId)
+    .single();
+  return (data?.driver_language as 'ru' | 'ka' | 'en') ?? 'ru';
+}
+
+async function notifyDriver(executorId: string | null, translatedText: string, originalText: string, orderToken: string) {
   if (!executorId) return;
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   if (!botToken) return;
@@ -64,27 +95,43 @@ async function notifyDriver(executorId: string | null, text: string, orderToken:
 
   const url = `https://mushebi.ge/feed/${orderToken}`;
   const lang = driver.driver_language ?? 'ru';
-  const msgs: Record<string, string> = {
-    ru: `💬 Клиент написал вам:\n\n"${text}"\n\nОткройте заказ: ${url}\n\nОтветьте прямо здесь в боте — напишите /reply_${orderToken.slice(0, 8)}`,
-    ka: `💬 კლიენტი მოგწერათ:\n\n"${text}"\n\nგახსენით შეკვეთა: ${url}\n\nუპასუხეთ პირდაპირ აქ ბოტში — დაწერეთ /reply_${orderToken.slice(0, 8)}`,
-    en: `💬 Client sent you a message:\n\n"${text}"\n\nOpen order: ${url}\n\nReply right here in the bot — type /reply_${orderToken.slice(0, 8)}`,
+  const prefix: Record<string, string> = {
+    ru: '💬 Заказчик написал вам',
+    ka: '💬 კლიენტი მოგწერათ',
+    en: '💬 Client sent you a message',
   };
+  const replyHint: Record<string, string> = {
+    ru: `Ответьте командой /reply_${orderToken.slice(0, 8)}`,
+    ka: `უპასუხეთ ბრძანებით /reply_${orderToken.slice(0, 8)}`,
+    en: `Reply with /reply_${orderToken.slice(0, 8)}`,
+  };
+
+  const showOriginal = translatedText !== originalText;
+  const text =
+    `${prefix[lang] ?? prefix.ru}:\n\n` +
+    `"${translatedText}"` +
+    (showOriginal ? `\n_(ориг: "${originalText}")_` : '') +
+    `\n\n${replyHint[lang] ?? replyHint.ru}\n${url}`;
 
   await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: driver.telegram_chat_id, text: msgs[lang] ?? msgs.ru }),
+    body: JSON.stringify({ chat_id: driver.telegram_chat_id, text, parse_mode: 'Markdown' }),
   });
 }
 
-async function notifyClient(clientPhone: string | null, text: string, orderToken: string) {
+async function notifyClient(clientPhone: string | null, translatedText: string, originalText: string, orderToken: string) {
   if (!clientPhone) return;
   const wappiToken = process.env.WAPPI_TOKEN;
   const wappiProfile = process.env.WAPPI_PROFILE_ID;
   if (!wappiToken || !wappiProfile) return;
 
   const url = `https://mushebi.ge/tender/order/${orderToken}`;
-  const msg = `💬 Исполнитель написал вам:\n\n"${text}"\n\nОткройте заказ: ${url}`;
+  const showOriginal = translatedText !== originalText;
+  const msg =
+    `💬 Исполнитель написал вам:\n\n"${translatedText}"` +
+    (showOriginal ? `\n(ориг: "${originalText}")` : '') +
+    `\n\nОткройте заказ: ${url}`;
 
   await fetch(`https://wappi.pro/api/sync/message/send?profile_id=${wappiProfile}`, {
     method: 'POST',
