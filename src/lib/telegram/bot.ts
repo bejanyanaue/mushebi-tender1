@@ -1168,6 +1168,32 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
           telegram_message_id: sent.message_id },
         { onConflict: 'order_id,driver_id' }
       );
+
+      // Отправляем медиафайлы прямо в Telegram
+      const mediaUrls = order.media_urls as string[] | null;
+      if (mediaUrls && mediaUrls.length > 0) {
+        const images = mediaUrls.filter(u => !u.match(/\.(mp4|mov|webm)$/i));
+        const videos = mediaUrls.filter(u => u.match(/\.(mp4|mov|webm)$/i));
+
+        // Фото — группой если несколько, иначе по одному
+        if (images.length === 1) {
+          await bot.api.sendPhoto(driver.telegram_id, images[0]).catch(() => {});
+        } else if (images.length > 1) {
+          await bot.api.sendMediaGroup(
+            driver.telegram_id,
+            images.slice(0, 10).map((url, i) => ({
+              type: 'photo' as const,
+              media: url,
+              ...(i === 0 ? { caption: '📷 Фото к заказу' } : {}),
+            }))
+          ).catch(() => {});
+        }
+
+        // Видео — по одному
+        for (const url of videos.slice(0, 3)) {
+          await bot.api.sendVideo(driver.telegram_id, url).catch(() => {});
+        }
+      }
     } catch (err) {
       console.error(`[sendTenderToDrivers] driver ${driver.id}:`, err);
     }
