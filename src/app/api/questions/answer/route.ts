@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
       .eq('id', question_id);
 
     // Уведомляем исполнителя в Telegram — await, Vercel убивает фон
-    await notifyDriverTelegram(question.driver_id, question.question_original, answer.trim(), order.token).catch(console.error);
+    await notifyDriverTelegram(question.driver_id, question.question_original, answer.trim(), translated, order.token).catch(console.error);
 
     // Order Intelligence: пересобираем FAQ и live_brief_ai — await
     await rebuildOrderFaq(order.id).catch(console.error);
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-async function notifyDriverTelegram(driverId: string, question: string, answer: string, orderToken: string) {
+async function notifyDriverTelegram(driverId: string, question: string, answer: string, translatedAnswer: Record<string, string>, orderToken: string) {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   if (!botToken) return;
 
@@ -74,13 +74,13 @@ async function notifyDriverTelegram(driverId: string, question: string, answer: 
   if (!driver?.telegram_chat_id) return;
 
   const url = `https://mushebi.ge/feed/${orderToken}`;
-  const msgs: Record<string, string> = {
-    ru: `✅ Клиент ответил на ваш вопрос!\n\n❓ ${question}\n💬 ${answer}\n\n${url}`,
-    ka: `✅ კლიენტმა უპასუხა თქვენს კითხვას!\n\n❓ ${question}\n💬 ${answer}\n\n${url}`,
-    en: `✅ Client answered your question!\n\n❓ ${question}\n💬 ${answer}\n\n${url}`,
-  };
-
   const lang = driver.driver_language ?? 'ru';
+  const answerInDriverLang = translatedAnswer?.[lang] ?? translatedAnswer?.['ru'] ?? answer;
+  const msgs: Record<string, string> = {
+    ru: `✅ Клиент ответил на ваш вопрос!\n\n❓ ${question}\n💬 ${answerInDriverLang}\n\n${url}`,
+    ka: `✅ კლიენტმა უპასუხა თქვენს კითხვას!\n\n❓ ${question}\n💬 ${answerInDriverLang}\n\n${url}`,
+    en: `✅ Client answered your question!\n\n❓ ${question}\n💬 ${answerInDriverLang}\n\n${url}`,
+  };
   await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
