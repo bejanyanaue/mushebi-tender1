@@ -20,6 +20,7 @@ interface Order {
   status: string;
   cargo_description: string | null;
   live_brief_ai: string | null;
+  localized_description: Record<string, string> | null;
   client_phone: string | null;
   scheduled_at: string | null;
   notes: string | null;
@@ -115,7 +116,7 @@ export default function FeedOrderPage() {
     async function load() {
       const { data: orderData } = await supabaseBrowser
         .from('tender_orders')
-        .select('id, token, status, cargo_description, live_brief_ai, client_phone, scheduled_at, notes, created_at')
+        .select('id, token, status, cargo_description, live_brief_ai, localized_description, client_phone, scheduled_at, notes, created_at')
         .eq('token', token)
         .single();
 
@@ -338,7 +339,9 @@ export default function FeedOrderPage() {
           </div>
 
           <p className="text-gray-800 text-base leading-relaxed">
-            {order.cargo_description ?? 'Описание не указано'}
+            {(driverInfo?.lang && order.localized_description?.[driverInfo.lang])
+              ? order.localized_description[driverInfo.lang]
+              : (order.localized_description?.ru ?? order.localized_description?.en ?? order.localized_description?.ka ?? order.cargo_description ?? 'Описание не указано')}
           </p>
 
           {order.scheduled_at && (

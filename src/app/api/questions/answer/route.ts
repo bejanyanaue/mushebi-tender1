@@ -48,11 +48,11 @@ export async function POST(req: NextRequest) {
       })
       .eq('id', question_id);
 
-    // Уведомляем исполнителя в Telegram (фон)
-    notifyDriverTelegram(question.driver_id, question.question_original, answer.trim(), order.token).catch(console.error);
+    // Уведомляем исполнителя в Telegram — await, Vercel убивает фон
+    await notifyDriverTelegram(question.driver_id, question.question_original, answer.trim(), order.token).catch(console.error);
 
-    // Order Intelligence: пересобираем FAQ и live_brief_ai (фон)
-    rebuildOrderFaq(order.id).catch(console.error);
+    // Order Intelligence: пересобираем FAQ и live_brief_ai — await
+    await rebuildOrderFaq(order.id).catch(console.error);
 
     return NextResponse.json({ ok: true });
   } catch (err) {

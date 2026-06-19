@@ -65,6 +65,19 @@ function detectLang(): 'ru' | 'ka' | 'en' {
   return 'en';
 }
 
+interface ClientQuestion {
+  id: string;
+  driver_id: string;
+  question_original: string;
+  question_translated: Record<string, string> | null;
+  answer_original: string | null;
+  answer_translated: Record<string, string> | null;
+  answered_by: string;
+  status: string;
+  created_at: string;
+  tender_drivers: { name: string; driver_language: string } | { name: string; driver_language: string }[] | null;
+}
+
 export default function TenderOrderClient({ token }: { token: string }) {
   const [order, setOrder] = useState<Order | null>(null);
   const [bids, setBids] = useState<Bid[]>([]);
@@ -75,6 +88,9 @@ export default function TenderOrderClient({ token }: { token: string }) {
   const [uiLang, setUiLang] = useState<'ru' | 'ka' | 'en'>('ru');
   const [faqAnswer, setFaqAnswer] = useState<{ index: number; text: string } | null>(null);
   const [sendingAnswer, setSendingAnswer] = useState(false);
+  const [questions, setQuestions] = useState<ClientQuestion[]>([]);
+  const [answerText, setAnswerText] = useState<Record<string, string>>({});
+  const [answeringId, setAnsweringId] = useState<string | null>(null);
 
   const fetchOrder = useCallback(async () => {
     try {
@@ -84,12 +100,37 @@ export default function TenderOrderClient({ token }: { token: string }) {
       const data: Order = json.order;
       setOrder(data);
       setBids((data.tender_bids ?? []).filter((b) => b.amount > 0));
+      // Загружаем вопросы от исполнителей
+      const qRes = await fetch(`/api/questions/list?order_id=${data.id}&role=client`);
+      if (qRes.ok) {
+        const qData = await qRes.json();
+        setQuestions(qData.questions ?? []);
+      }
     } catch {
       setError('Ошибка загрузки. Попробуйте обновить страницу.');
     } finally {
       setLoading(false);
     }
   }, [token]);
+
+  const submitAnswer = async (questionId: string) => {
+    const answer = answerText[questionId];
+    if (!answer?.trim()) return;
+    setAnsweringId(questionId);
+    try {
+      const res = await fetch('/api/questions/answer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question_id: questionId, answer: answer.trim(), lang: uiLang }),
+      });
+      if (res.ok) {
+        setAnswerText(prev => ({ ...prev, [questionId]: '' }));
+        fetchOrder();
+      }
+    } finally {
+      setAnsweringId(null);
+    }
+  };
 
   useEffect(() => { fetchOrder(); setUiLang(detectLang()); }, [fetchOrder]);
 
@@ -391,6 +432,55 @@ export default function TenderOrderClient({ token }: { token: string }) {
             <div className="text-4xl mb-2">🎉</div>
             <p className="font-bold text-blue-800">Заказ завершён!</p>
             <p className="text-blue-600 text-sm mt-1">Спасибо, что воспользовались mushebi.ge</p>
+          </div>
+        )}
+
+        {/* ── Вопросы от исполнителей ───────────────────────────────────── */}
+        {questions.length > 0 && (
+          <div className="bg-white rounded-3xl border border-gray-100 p-5">
+            <h3 className="font-bold text-gray-800 text-sm mb-3">❓ Вопросы исполнителей</h3>
+            <div className="flex flex-col gap-4">
+              {questions.map((q) => {
+                const driverName = Array.isArray(q.tender_drivers)
+                  ? q.tender_drivers[0]?.name
+                  : q.tender_drivers?.name;
+                const questionText = q.question_translated?.ru ?? q.question_translated?.ka ?? q.question_translated?.en ?? q.question_original;
+                return (
+                  <div key={q.id} className="border border-gray-100 rounded-xl p-4">
+                    <div className="flex items-start gap-2 mb-2">
+                      <span className="text-gray-400 text-xs mt-0.5">❓</span>
+                      <div className="flex-1">
+                        <p className="text-sm text-gray-800">{questionText}</p>
+                        {driverName && <p className="text-xs text-gray-400 mt-0.5">{driverName}</p>}
+                      </div>
+                    </div>
+                    {q.answer_original ? (
+                      <div className="ml-5 bg-gray-50 rounded-lg p-3">
+                        <p className="text-sm text-gray-700">💬 {q.answer_original}</p>
+                      </div>
+                    ) : (
+                      <div className="ml-5 mt-2 flex gap-2">
+                        <input
+                          type="text"
+                          value={answerText[q.id] ?? ''}
+                          onChange={(e) => setAnswerText(prev => ({ ...prev, [q.id]: e.target.value }))}
+                          placeholder="Ваш ответ…"
+                          className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-orange-400"
+                          onKeyDown={(e) => { if (e.key === 'Enter') submitAnswer(q.id); }}
+                        />
+                        <button
+                          onClick={() => submitAnswer(q.id)}
+                          disabled={answeringId === q.id || !answerText[q.id]?.trim()}
+                          className="bg-orange-500 hover:bg-orange-600 disabled:bg-gray-200 text-white text-sm font-bold px-4 py-2 rounded-xl transition"
+                        >
+                          {answeringId === q.id ? '…' : 'OK'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
