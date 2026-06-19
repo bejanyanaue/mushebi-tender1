@@ -28,11 +28,11 @@ const replyWaiting = new Map<number, { orderId: string; orderToken: string }>();
 // Pending сообщение пока исполнитель выбирает заказ
 const pendingMessages = new Map<number, string>();
 
-// Ожидание вопроса клиенту: telegramId → { orderId, orderToken }
-const questionWaiting = new Map<number, { orderId: string; orderToken: string }>();
+// Ожидание вопроса клиенту: telegramId → { orderId, orderToken, messageId }
+const questionWaiting = new Map<number, { orderId: string; orderToken: string; messageId?: number }>();
 
-// Ожидание своей цены: telegramId → orderId
-const offerWaiting = new Map<number, string>();
+// Ожидание своей цены: telegramId → { orderId, messageId }
+const offerWaiting = new Map<number, { orderId: string; messageId?: number }>();
 
 // ─── /start ───────────────────────────────────────────────────────────────────
 
@@ -70,27 +70,29 @@ bot.on('message:text', async (ctx) => {
   const state = regSessions.get(telegramId);
 
   // Ожидаем свою цену через кнопку "Своя цена"
-  const offerOrderId = offerWaiting.get(telegramId);
-  if (offerOrderId) {
-    offerWaiting.delete(telegramId);
+  const offerCtx = offerWaiting.get(telegramId);
+  if (offerCtx) {
+    const { orderId: offerOrderId, messageId: offerMsgId } = offerCtx;
     const amount = parseInt(text);
     if (isNaN(amount) || amount <= 0) {
       await ctx.reply('❌ Введите корректную сумму числом, например: 150');
-      offerWaiting.set(telegramId, offerOrderId);
       return;
     }
+    offerWaiting.delete(telegramId);
     const { data: driver } = await supabaseAdmin
       .from('tender_drivers')
       .select('id')
       .eq('telegram_id', telegramId)
       .single();
     if (!driver) return;
-    const { error } = await supabaseAdmin.from('tender_bids').upsert(
+    await supabaseAdmin.from('tender_bids').upsert(
       { order_id: offerOrderId, driver_id: driver.id, amount, status: 'pending' },
       { onConflict: 'order_id,driver_id' }
     );
-    if (error) { await ctx.reply('❌ Ошибка при отправке ставки.'); return; }
-    await ctx.reply(`✅ Ваша ставка ${amount} ₾ отправлена клиенту.`);
+    if (offerMsgId) {
+      await refreshOrderCard(telegramId, offerMsgId, offerOrderId);
+    }
+    await ctx.reply(`✅ Ставка ${amount} ₾ отправлена!`);
     return;
   }
 
@@ -132,18 +134,16 @@ bot.on('message:text', async (ctx) => {
       return;
     }
 
-    // Успех — уведомляем исполнителя и добавляем кнопку задать ещё
+    // Обновляем карточку заказа с новым вопросом
+    if (qWait.messageId) {
+      await refreshOrderCard(telegramId, qWait.messageId, qWait.orderId);
+    }
     const confirms: Record<string, string> = {
-      ru: '✅ Вопрос отправлен клиенту. Как только ответит — вы получите уведомление здесь.',
-      ka: '✅ კითხვა გაგზავნილია კლიენტთან. როგორც კი უპასუხებს — მიიღებთ შეტყობინებას.',
-      en: '✅ Question sent to the client. You\'ll be notified here when they reply.',
+      ru: '✅ Вопрос отправлен клиенту.',
+      ka: '✅ კითხვა გაგზავნილია კლიენტთან.',
+      en: '✅ Question sent to the client.',
     };
-    const moreBtn: Record<string, string> = {
-      ru: '❓ Задать ещё вопрос', ka: '❓ კიდევ ერთი კითხვა', en: '❓ Ask another question',
-    };
-    const keyboard = new InlineKeyboard()
-      .text(moreBtn[lang] ?? moreBtn.ru, `ask_question:${qWait.orderId}`);
-    await ctx.reply(confirms[lang] ?? confirms.ru, { reply_markup: keyboard });
+    await ctx.reply(confirms[lang] ?? confirms.ru);
     return;
   }
 
@@ -691,16 +691,8 @@ async function handleBid(ctx: Context) {
   }
 
   await ctx.answerCallbackQuery({ text: `Ставка ${amount} ₾ принята!` });
-
-  const actionKeyboard = new InlineKeyboard()
-    .text('✏️ Изменить цену', `renegotiate:${orderId}`)
-    .text('❌ Отозвать', `withdraw:${orderId}`);
-
-  await ctx.editMessageText(
-    (ctx.callbackQuery!.message?.text ?? '') +
-      `\n\n✅ Ваша ставка: *${amount} ₾* отправлена клиенту. Ожидайте решения.`,
-    { parse_mode: 'Markdown', reply_markup: actionKeyboard }
-  );
+  const msgId = ctx.callbackQuery!.message?.message_id;
+  if (msgId) await refreshOrderCard(ctx.from!.id, msgId, orderId);
 }
 
 async function handleWithdraw(ctx: Context) {
@@ -721,18 +713,22 @@ async function handleWithdraw(ctx: Context) {
     .eq('driver_id', driver.id);
 
   await ctx.answerCallbackQuery({ text: 'Ставка отозвана.' });
-  await ctx.editMessageText(
-    (ctx.callbackQuery!.message?.text ?? '').split('\n\n✅')[0] +
-      '\n\n❌ Вы отозвали свою ставку по этому заказу.'
-  );
+  const msgId = ctx.callbackQuery!.message?.message_id;
+  if (msgId) await refreshOrderCard(ctx.from!.id, msgId, orderId);
 }
 
 async function handleRenegotiate(ctx: Context) {
   const orderId = ctx.callbackQuery!.data!.split(':')[1];
   await ctx.answerCallbackQuery();
-  await ctx.reply(
-    `Введите новую цену командой:\n/newprice ${orderId} 180`
-  );
+  const msgId = ctx.callbackQuery!.message?.message_id;
+  offerWaiting.set(ctx.from!.id, { orderId, messageId: msgId });
+  const lang = (await supabaseAdmin.from('tender_drivers').select('driver_language').eq('telegram_id', ctx.from!.id).single()).data?.driver_language ?? 'ru';
+  const prompts: Record<string, string> = {
+    ru: '✏️ Введите новую цену (число):',
+    ka: '✏️ შეიყვანეთ ახალი ფასი (რიცხვი):',
+    en: '✏️ Enter new price (number):',
+  };
+  await ctx.reply(prompts[lang] ?? prompts.ru);
 }
 
 // ─── /newprice [order_id] [amount] ───────────────────────────────────────────
@@ -794,9 +790,16 @@ bot.command('newprice', async (ctx) => {
 
 async function handleOfferPrompt(ctx: Context) {
   const orderId = ctx.callbackQuery!.data!.split(':')[1];
+  const messageId = ctx.callbackQuery!.message?.message_id;
   await ctx.answerCallbackQuery();
-  offerWaiting.set(ctx.from!.id, orderId);
-  await ctx.reply('✍️ Введите вашу цену (только число):');
+  offerWaiting.set(ctx.from!.id, { orderId, messageId });
+  const lang = (await supabaseAdmin.from('tender_drivers').select('driver_language').eq('telegram_id', ctx.from!.id).single()).data?.driver_language ?? 'ru';
+  const prompts: Record<string, string> = {
+    ru: '✍️ Введите вашу цену (только число):',
+    ka: '✍️ შეიყვანეთ თქვენი ფასი (რიცხვი):',
+    en: '✍️ Enter your price (number only):',
+  };
+  await ctx.reply(prompts[lang] ?? prompts.ru);
 }
 
 bot.command('offer', async (ctx) => {
@@ -882,7 +885,8 @@ async function handleAskQuestion(ctx: Context, orderId: string) {
     return;
   }
 
-  questionWaiting.set(ctx.from!.id, { orderId, orderToken: order.token });
+  const messageId = ctx.callbackQuery?.message?.message_id;
+  questionWaiting.set(ctx.from!.id, { orderId, orderToken: order.token, messageId });
 
   const lang = driver.driver_language ?? 'ru';
   const prompts: Record<string, string> = {
@@ -1068,6 +1072,87 @@ async function handleDriverMessage(
     console.error('[driver advisor]', err);
     await ctx.api.editMessageText(ctx.chat!.id, thinking.message_id, '❌ Ошибка. Попробуйте ещё раз.');
   }
+}
+
+// ─── Живая карточка заказа ───────────────────────────────────────────────────
+
+async function refreshOrderCard(telegramId: number, messageId: number, orderId: string) {
+  const { data: order } = await supabaseAdmin
+    .from('tender_orders')
+    .select('id, token, cargo_description, localized_description, scheduled_at, notes, media_urls, status, category, client_budget')
+    .eq('id', orderId)
+    .single();
+  if (!order) return;
+
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('id, driver_language')
+    .eq('telegram_id', telegramId)
+    .single();
+  if (!driver) return;
+
+  const lang = driver.driver_language ?? 'ru';
+
+  // Текущая ставка исполнителя
+  const { data: bid } = await supabaseAdmin
+    .from('tender_bids')
+    .select('amount, status')
+    .eq('order_id', orderId)
+    .eq('driver_id', driver.id)
+    .single();
+
+  // Вопросы исполнителя по этому заказу
+  const { data: questions } = await supabaseAdmin
+    .from('order_questions')
+    .select('question_original, answer_translated, status')
+    .eq('order_id', orderId)
+    .eq('driver_id', driver.id)
+    .order('created_at', { ascending: true });
+
+  const localized = order.localized_description as Record<string, string> | null;
+  const description = localized?.[lang] ?? localized?.['ru'] ?? order.cargo_description ?? 'не указано';
+  const budget = order.client_budget as number | null;
+  const hasMedia = Array.isArray(order.media_urls) && order.media_urls.length > 0;
+
+  const headers: Record<string, string> = {
+    ru: '📦 ЗАКАЗ — mushebi.ge', ka: '📦 შეკვეთა — mushebi.ge', en: '📦 ORDER — mushebi.ge',
+  };
+
+  let text = `${headers[lang] ?? headers.ru}\n\n📋 ${description}\n`;
+  if (budget) text += (lang === 'ka' ? `💰 ბიუჯეტი: ${budget} ₾\n` : lang === 'en' ? `💰 Budget: up to ${budget} ₾\n` : `💰 Бюджет: до ${budget} ₾\n`);
+  if (hasMedia) text += (lang === 'ka' ? '📷 ფოტო არის\n' : lang === 'en' ? '📷 Has photos\n' : '📷 Есть фото\n');
+
+  // Вопросы и ответы
+  if (questions && questions.length > 0) {
+    text += '\n';
+    for (const q of questions) {
+      const ans = q.answer_translated as Record<string, string> | null;
+      const ansText = ans?.[lang] ?? ans?.['ru'];
+      if (q.status === 'answered' && ansText) {
+        text += `❓ ${q.question_original}\n💬 ${ansText}\n`;
+      } else {
+        text += `❓ ${q.question_original}\n⏳ ${lang === 'ka' ? 'პასუხს ელოდება' : lang === 'en' ? 'Awaiting answer' : 'Ожидает ответа'}\n`;
+      }
+    }
+  }
+
+  // Статус ставки
+  const keyboard = new InlineKeyboard();
+  if (bid && bid.status === 'pending' && bid.amount > 0) {
+    text += `\n✅ ${lang === 'ka' ? 'თქვენი შეთავაზება' : lang === 'en' ? 'Your bid' : 'Ваша ставка'}: ${bid.amount} ₾`;
+    keyboard.text(lang === 'ka' ? '✏️ შეცვლა' : lang === 'en' ? '✏️ Change price' : '✏️ Изменить цену', `offer:${orderId}`)
+      .text(lang === 'ka' ? '❌ გაუქმება' : lang === 'en' ? '❌ Withdraw' : '❌ Отозвать', `withdraw:${orderId}`);
+    keyboard.row().text(lang === 'ka' ? '❓ კითხვა' : lang === 'en' ? '❓ Ask question' : '❓ Задать вопрос', `ask_question:${orderId}`);
+  } else if (!bid || bid.amount === 0) {
+    BID_AMOUNTS.forEach(a => keyboard.text(`${a} ₾`, `bid:${orderId}:${a}`));
+    keyboard.row().text(lang === 'ka' ? '✍️ სხვა ფასი' : lang === 'en' ? '✍️ Custom price' : '✍️ Своя цена', `offer:${orderId}`);
+    keyboard.row().text(lang === 'ka' ? '❓ კითხვა' : lang === 'en' ? '❓ Ask question' : '❓ Задать вопрос', `ask_question:${orderId}`);
+  }
+
+  await bot.api.editMessageText(telegramId, messageId, text, {
+    parse_mode: 'Markdown',
+    reply_markup: keyboard,
+  }).catch(() => {});
 }
 
 // ─── Рассылка заказа всем активным водителям ─────────────────────────────────
