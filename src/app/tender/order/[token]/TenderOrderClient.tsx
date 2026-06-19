@@ -45,6 +45,7 @@ interface Order {
   client_name: string;
   client_phone: string | null;
   renegotiation_amount: number | null;
+  client_budget: number | null;
   media_urls: string[] | null;
   category: string | null;
   executor_id: string | null;
@@ -372,6 +373,12 @@ export default function TenderOrderClient({ token }: { token: string }) {
                   timeZone: 'Asia/Tbilisi', day: 'numeric', month: 'long',
                   hour: '2-digit', minute: '2-digit',
                 })}</span>
+              </div>
+            )}
+            {order.client_budget && (
+              <div className="flex gap-2 items-center">
+                <span className="text-gray-400">💰</span>
+                <span className="font-medium text-orange-600">Бюджет: до {order.client_budget} ₾</span>
               </div>
             )}
             {order.notes && (

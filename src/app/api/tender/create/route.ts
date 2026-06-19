@@ -24,6 +24,7 @@ interface CreateOrderBody {
   // Категория и AI-поля (готово к AI-классификации)
   category?: string;
   ai_summary?: string;
+  client_budget?: number | null;
 }
 
 export async function POST(req: NextRequest) {
@@ -57,6 +58,7 @@ export async function POST(req: NextRequest) {
         media_urls: body.media_urls ?? null,
         category: body.category ?? 'general',
         ai_summary: body.ai_summary ?? null,
+        client_budget: body.client_budget ?? null,
         status: 'bidding',
         bidding_started_at: new Date().toISOString(),
       })

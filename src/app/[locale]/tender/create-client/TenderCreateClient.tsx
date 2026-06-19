@@ -31,6 +31,10 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
   const [copied, setCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // Бюджет: 'market' = рынок предложит, 'fixed' = клиент ставит бюджет
+  const [pricingMode, setPricingMode] = useState<'market' | 'fixed' | null>(null);
+  const [budget, setBudget] = useState('');
+
   const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files ?? []);
     setFiles(selected);
@@ -63,15 +67,20 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
       return;
     }
 
+    if (!pricingMode) {
+      alert('Пожалуйста, выберите вариант ценообразования');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const media_urls = await uploadFiles();
+      const budgetVal = pricingMode === 'fixed' && budget ? parseInt(budget) : null;
 
       const res = await fetch('/api/tender/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          // Маппим description в поля схемы
           address_from: '-',
           address_to: '-',
           cargo_description: description.trim(),
@@ -79,6 +88,7 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
           client_phone: phone.trim(),
           media_urls: media_urls.length > 0 ? media_urls : undefined,
           category: 'general',
+          client_budget: budgetVal,
         }),
       });
 
@@ -158,6 +168,63 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
             required
             className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm text-gray-900 resize-none focus:outline-none focus:ring-2 focus:ring-orange-300 transition-shadow leading-relaxed"
           />
+        </div>
+
+        {/* Бюджет */}
+        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-5">
+          <p className="text-sm font-semibold text-gray-700 mb-3">💰 Как определить цену?</p>
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => setPricingMode('market')}
+              className={`flex items-start gap-3 p-4 rounded-2xl border-2 text-left transition-all ${
+                pricingMode === 'market'
+                  ? 'border-orange-400 bg-orange-50'
+                  : 'border-gray-100 hover:border-orange-200'
+              }`}
+            >
+              <span className="text-2xl">🏆</span>
+              <div>
+                <p className="font-semibold text-gray-900 text-sm">Рынок предложит цену</p>
+                <p className="text-xs text-gray-500 mt-0.5">Исполнители сами назовут стоимость — вы выберете лучшее предложение</p>
+              </div>
+              {pricingMode === 'market' && <span className="ml-auto text-orange-500 text-lg">✓</span>}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPricingMode('fixed')}
+              className={`flex items-start gap-3 p-4 rounded-2xl border-2 text-left transition-all ${
+                pricingMode === 'fixed'
+                  ? 'border-orange-400 bg-orange-50'
+                  : 'border-gray-100 hover:border-orange-200'
+              }`}
+            >
+              <span className="text-2xl">🎯</span>
+              <div>
+                <p className="font-semibold text-gray-900 text-sm">Укажу свой бюджет</p>
+                <p className="text-xs text-gray-500 mt-0.5">Исполнители увидят ваш максимум и предложат в его рамках</p>
+              </div>
+              {pricingMode === 'fixed' && <span className="ml-auto text-orange-500 text-lg">✓</span>}
+            </button>
+          </div>
+
+          {pricingMode === 'fixed' && (
+            <div className="mt-3">
+              <label className="block text-xs font-semibold text-gray-600 mb-1">Максимальный бюджет (₾)</label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min="1"
+                  placeholder="например: 500"
+                  value={budget}
+                  onChange={(e) => setBudget(e.target.value)}
+                  className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-300"
+                />
+                <span className="text-gray-500 font-bold text-lg">₾</span>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Телефон */}

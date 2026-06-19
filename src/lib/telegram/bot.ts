@@ -987,11 +987,17 @@ function buildOrderText(
 
   const l = labels[lang] ?? labels['ru'];
   const header = headers[lang] ?? headers['ru'];
+  const budget = order.client_budget as number | null;
+
+  const budgetLine = budget
+    ? (lang === 'ka' ? `💰 ბიუჯეტი: მაქსიმუმ ${budget} ₾\n` : lang === 'en' ? `💰 Budget: up to ${budget} ₾\n` : `💰 Бюджет клиента: до ${budget} ₾\n`)
+    : '';
 
   return (
     `${header}\n\n` +
     `${l.task}: ${description}\n` +
     `${l.when}: ${when}\n` +
+    budgetLine +
     (notes ? `${l.notes}: ${notes}\n` : '') +
     (hasMedia ? `${l.media}\n` : '') +
     `\n${l.bid}:`
@@ -1012,7 +1018,7 @@ const CATEGORY_TO_SPECS: Record<string, string[]> = {
 export async function sendTenderToDrivers(orderId: string): Promise<void> {
   const { data: order } = await supabaseAdmin
     .from('tender_orders')
-    .select('id, token, cargo_description, localized_description, scheduled_at, notes, media_urls, status, category')
+    .select('id, token, cargo_description, localized_description, scheduled_at, notes, media_urls, status, category, client_budget')
     .eq('id', orderId)
     .single();
 
