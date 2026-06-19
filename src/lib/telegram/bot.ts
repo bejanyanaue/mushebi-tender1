@@ -465,22 +465,23 @@ async function saveAndNotify(orderId: string, orderToken: string, driverId: stri
   const translatedText = await translateChatMessage(text, driverLang, 'ru').catch(() => text);
 
   // Сохраняем в order_messages
-  await supabaseAdmin.from('order_messages').insert({
+  const { error: insertError } = await supabaseAdmin.from('order_messages').insert({
     order_id: orderId,
     sender_role: 'driver',
     sender_id: driverId,
     text,
     translated_text: translatedText,
     sender_lang: driverLang,
-  }).catch(() =>
-    // fallback без новых колонок
-    supabaseAdmin.from('order_messages').insert({
+  });
+  if (insertError) {
+    // fallback без новых колонок (если ещё не добавлены через SQL)
+    await supabaseAdmin.from('order_messages').insert({
       order_id: orderId,
       sender_role: 'driver',
       sender_id: driverId,
       text,
-    })
-  );
+    });
+  }
 
   // Уведомляем клиента в WhatsApp
   const { data: order } = await supabaseAdmin
