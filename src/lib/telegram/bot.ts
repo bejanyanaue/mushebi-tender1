@@ -22,8 +22,11 @@ interface RegState {
 
 const regSessions = new Map<number, RegState>();
 
-// Ожидание ответа через бот: telegramId → { orderId, orderToken }
+// Ожидание ответа клиенту: telegramId → { orderId, orderToken }
 const replyWaiting = new Map<number, { orderId: string; orderToken: string }>();
+
+// Pending сообщение пока исполнитель выбирает заказ
+const pendingMessages = new Map<number, string>();
 
 // ─── /start ───────────────────────────────────────────────────────────────────
 
@@ -129,34 +132,61 @@ bot.on('message:text', async (ctx) => {
     return;
   }
 
-  // Нет активного заказа в контексте — просим выбрать
-  if (!driver.active_order_id) {
-    await ctx.reply(
-      '💬 Чтобы я мог помочь — выберите заказ из уведомления выше (нажмите кнопку "Задать вопрос") ' +
-      'или введите /myorders чтобы увидеть текущие заявки.'
-    );
+  const lang = driver.driver_language ?? 'ru';
+
+  // Получаем активные заказы исполнителя (где он сделал ставку или выбран)
+  const { data: activeBids } = await supabaseAdmin
+    .from('tender_bids')
+    .select('order_id, tender_orders(id, token, cargo_description, localized_description, status)')
+    .eq('driver_id', driver.id)
+    .in('status', ['pending', 'winner'])
+    .limit(5);
+
+  const activeOrders = (activeBids ?? [])
+    .map(b => Array.isArray(b.tender_orders) ? b.tender_orders[0] : b.tender_orders)
+    .filter(o => o && ['bidding', 'selected', 'in_progress'].includes(o.status));
+
+  // Если нет активных заказов
+  if (activeOrders.length === 0) {
+    const msgs: Record<string, string> = {
+      ru: '📭 У вас нет активных заказов. Ожидайте новых заявок.',
+      ka: '📭 თქვენ არ გაქვთ აქტიური შეკვეთები. დაელოდეთ ახალ განაცხადებს.',
+      en: '📭 You have no active orders. Wait for new requests.',
+    };
+    await ctx.reply(msgs[lang] ?? msgs.ru);
     return;
   }
 
-  // Отправляем к AI-советнику
-  const lang = driver.driver_language ?? 'ru';
-  const thinking = await ctx.reply('🤔 Анализирую...');
-
-  try {
-    const reply = await chatWithAdvisor({
-      role: 'driver',
-      userId: driver.id,
-      orderId: driver.active_order_id,
-      userMessage: text,
-      userName: driver.name,
-      lang,
-    });
-
-    await ctx.api.editMessageText(ctx.chat!.id, thinking.message_id, reply);
-  } catch (err) {
-    console.error('[driver advisor]', err);
-    await ctx.api.editMessageText(ctx.chat!.id, thinking.message_id, '❌ Ошибка. Попробуйте ещё раз.');
+  // Если ровно один активный заказ — используем его без вопросов
+  if (activeOrders.length === 1) {
+    const order = activeOrders[0]!;
+    await supabaseAdmin.from('tender_drivers').update({ active_order_id: order.id }).eq('id', driver.id);
+    await handleDriverMessage(ctx, driver, order.id, text, lang);
+    return;
   }
+
+  // Несколько заказов — спрашиваем к какому относится сообщение
+  // Сохраняем pending сообщение чтобы отправить после выбора
+  pendingMessages.set(telegramId, text);
+
+  const localized = (o: Record<string, unknown>) => {
+    const ld = o.localized_description as Record<string, string> | null;
+    return ld?.[lang] ?? ld?.ru ?? (o.cargo_description as string) ?? 'Заказ';
+  };
+
+  const keyboard = new InlineKeyboard();
+  for (const order of activeOrders) {
+    if (!order) continue;
+    const label = localized(order as Record<string, unknown>).slice(0, 40);
+    keyboard.row().text(`📦 ${label}`, `select_order:${order.id}`);
+  }
+
+  const prompts: Record<string, string> = {
+    ru: '📋 К какому заказу относится ваше сообщение?',
+    ka: '📋 რომელ შეკვეთას ეხება თქვენი შეტყობინება?',
+    en: '📋 Which order does your message refer to?',
+  };
+  await ctx.reply(prompts[lang] ?? prompts.ru, { reply_markup: keyboard });
 });
 
 // ─── Получение контакта (кнопка "Поделиться контактом") ──────────────────────
@@ -527,6 +557,7 @@ bot.on('callback_query:data', async (ctx) => {
   if (data.startsWith('withdraw:')) { await handleWithdraw(ctx); return; }
   if (data.startsWith('renegotiate:')) { await handleRenegotiate(ctx); return; }
   if (data.startsWith('offer:')) { await handleOfferPrompt(ctx); return; }
+  if (data.startsWith('select_order:')) return; // обрабатывается отдельным хендлером выше
 
   await ctx.answerCallbackQuery();
 });
@@ -754,6 +785,67 @@ bot.command('offer', async (ctx) => {
     { parse_mode: 'Markdown', reply_markup: actionKeyboard }
   );
 });
+
+// ─── Выбор заказа из списка ───────────────────────────────────────────────────
+
+bot.callbackQuery(/^select_order:(.+)$/, async (ctx) => {
+  const orderId = ctx.match[1];
+  const telegramId = ctx.from!.id;
+
+  await ctx.answerCallbackQuery();
+
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('id, name, status, driver_language')
+    .eq('telegram_id', telegramId)
+    .single();
+
+  if (!driver || driver.status !== 'active') return;
+
+  // Запоминаем выбранный заказ
+  await supabaseAdmin.from('tender_drivers').update({ active_order_id: orderId }).eq('id', driver.id);
+
+  const pending = pendingMessages.get(telegramId);
+  pendingMessages.delete(telegramId);
+
+  const lang = driver.driver_language ?? 'ru';
+
+  if (pending) {
+    await ctx.editMessageText('✅ Заказ выбран. Обрабатываю...');
+    await handleDriverMessage(ctx, driver, orderId, pending, lang);
+  } else {
+    const confirms: Record<string, string> = {
+      ru: '✅ Заказ выбран. Теперь пишите — отвечу в контексте этого заказа.',
+      ka: '✅ შეკვეთა არჩეულია. ახლა დაწერეთ — ვუპასუხებ ამ შეკვეთის კონტექსტში.',
+      en: '✅ Order selected. Write your message — I\'ll reply in the context of this order.',
+    };
+    await ctx.editMessageText(confirms[lang] ?? confirms.ru);
+  }
+});
+
+async function handleDriverMessage(
+  ctx: Context,
+  driver: { id: string; name: string; driver_language: string | null },
+  orderId: string,
+  text: string,
+  lang: string,
+) {
+  const thinking = await ctx.reply('🤔 ...');
+  try {
+    const reply = await chatWithAdvisor({
+      role: 'driver',
+      userId: driver.id,
+      orderId,
+      userMessage: text,
+      userName: driver.name,
+      lang,
+    });
+    await ctx.api.editMessageText(ctx.chat!.id, thinking.message_id, reply);
+  } catch (err) {
+    console.error('[driver advisor]', err);
+    await ctx.api.editMessageText(ctx.chat!.id, thinking.message_id, '❌ Ошибка. Попробуйте ещё раз.');
+  }
+}
 
 // ─── Рассылка заказа всем активным водителям ─────────────────────────────────
 
