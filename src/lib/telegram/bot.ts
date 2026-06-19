@@ -1156,10 +1156,10 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
       let sent: { message_id: number };
 
       if (images.length >= 1) {
-        // Первое фото — с caption (текст заказа) и кнопками
+        // Первое фото — caption без Markdown (пользовательский текст может ломать парсер)
+        const plainCaption = text.replace(/\*/g, '').slice(0, 1024);
         sent = await bot.api.sendPhoto(driver.telegram_id, images[0], {
-          caption: text.slice(0, 1024),
-          parse_mode: 'Markdown',
+          caption: plainCaption,
           reply_markup: keyboard,
         });
         // Остальные фото — медиагруппой следом
