@@ -1156,11 +1156,12 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
       let sent: { message_id: number };
 
       if (images.length === 1) {
-        // Одно фото — отправляем с caption и кнопками
-        sent = await bot.api.sendPhoto(driver.telegram_id, images[0], {
-          caption: text,
+        // Одно фото — сначала фото, потом карточка с кнопками (reply к фото)
+        const photoMsg = await bot.api.sendPhoto(driver.telegram_id, images[0]);
+        sent = await bot.api.sendMessage(driver.telegram_id, text, {
           parse_mode: 'Markdown',
           reply_markup: keyboard,
+          reply_parameters: { message_id: photoMsg.message_id },
         });
       } else {
         // Нет фото или несколько — сначала медиагруппа (если есть), потом карточка с кнопками
