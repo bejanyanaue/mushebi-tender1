@@ -28,6 +28,9 @@ const replyWaiting = new Map<number, { orderId: string; orderToken: string }>();
 // Pending сообщение пока исполнитель выбирает заказ
 const pendingMessages = new Map<number, string>();
 
+// Ожидание вопроса клиенту: telegramId → { orderId, orderToken }
+const questionWaiting = new Map<number, { orderId: string; orderToken: string }>();
+
 // ─── /start ───────────────────────────────────────────────────────────────────
 
 bot.command('start', async (ctx) => {
@@ -62,6 +65,59 @@ bot.on('message:text', async (ctx) => {
   const telegramId = ctx.from!.id;
   const text = ctx.message.text.trim();
   const state = regSessions.get(telegramId);
+
+  // Ожидаем вопрос клиенту через кнопку "Задать вопрос"
+  const qWait = questionWaiting.get(telegramId);
+  if (qWait) {
+    questionWaiting.delete(telegramId);
+
+    const { data: driver } = await supabaseAdmin
+      .from('tender_drivers')
+      .select('id, name, driver_language')
+      .eq('telegram_id', telegramId)
+      .single();
+
+    if (!driver) return;
+
+    const lang = (driver.driver_language ?? 'ru') as 'ru' | 'ka' | 'en';
+
+    // Сохраняем вопрос через API
+    const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL ?? 'https://mushebi.ge'}/api/questions/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        order_id: qWait.orderId,
+        driver_id: driver.id,
+        question: text,
+        lang,
+      }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      const errMsgs: Record<string, string> = {
+        ru: `❌ Не удалось отправить вопрос: ${err.error ?? 'ошибка'}`,
+        ka: `❌ კითხვის გაგზავნა ვერ მოხერხდა: ${err.error ?? 'შეცდომა'}`,
+        en: `❌ Failed to send question: ${err.error ?? 'error'}`,
+      };
+      await ctx.reply(errMsgs[lang] ?? errMsgs.ru);
+      return;
+    }
+
+    // Успех — уведомляем исполнителя и добавляем кнопку задать ещё
+    const confirms: Record<string, string> = {
+      ru: '✅ Вопрос отправлен клиенту. Как только ответит — вы получите уведомление здесь.',
+      ka: '✅ კითხვა გაგზავნილია კლიენტთან. როგორც კი უპასუხებს — მიიღებთ შეტყობინებას.',
+      en: '✅ Question sent to the client. You\'ll be notified here when they reply.',
+    };
+    const moreBtn: Record<string, string> = {
+      ru: '❓ Задать ещё вопрос', ka: '❓ კიდევ ერთი კითხვა', en: '❓ Ask another question',
+    };
+    const keyboard = new InlineKeyboard()
+      .text(moreBtn[lang] ?? moreBtn.ru, `ask_question:${qWait.orderId}`);
+    await ctx.reply(confirms[lang] ?? confirms.ru, { reply_markup: keyboard });
+    return;
+  }
 
   // Ожидаем ответ или действие (msg_client / sos)
   const replyCtx = replyWaiting.get(telegramId);
@@ -541,6 +597,7 @@ bot.on('callback_query:data', async (ctx) => {
   if (data.startsWith('msg_client:')) return;
   if (data.startsWith('complete_order:')) return;
   if (data.startsWith('sos_order:')) return;
+  if (data.startsWith('ask_question:')) return;
 
   await ctx.answerCallbackQuery();
 });
@@ -767,6 +824,42 @@ bot.command('offer', async (ctx) => {
       (comment ? `\n💬 "${comment}"` : '') + '\n\nОжидайте решения.',
     { parse_mode: 'Markdown', reply_markup: actionKeyboard }
   );
+});
+
+// ─── ❓ Задать вопрос клиенту ────────────────────────────────────────────────
+
+bot.callbackQuery(/^ask_question:(.+)$/, async (ctx) => {
+  const orderId = ctx.match[1];
+  await ctx.answerCallbackQuery();
+
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('id, driver_language, status')
+    .eq('telegram_id', ctx.from!.id)
+    .single();
+
+  if (!driver || driver.status !== 'active') return;
+
+  const { data: order } = await supabaseAdmin
+    .from('tender_orders')
+    .select('token, status')
+    .eq('id', orderId)
+    .single();
+
+  if (!order || !['bidding', 'selected'].includes(order.status)) {
+    await ctx.reply('❌ Заказ закрыт для вопросов.');
+    return;
+  }
+
+  questionWaiting.set(ctx.from!.id, { orderId, orderToken: order.token });
+
+  const lang = driver.driver_language ?? 'ru';
+  const prompts: Record<string, string> = {
+    ru: '❓ Напишите ваш вопрос клиенту:',
+    ka: '❓ დაწერეთ თქვენი კითხვა კლიენტს:',
+    en: '❓ Type your question to the client:',
+  };
+  await ctx.reply(prompts[lang] ?? prompts.ru);
 });
 
 // ─── 💬 Написать клиенту ─────────────────────────────────────────────────────
@@ -1054,7 +1147,7 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
       const keyboard = new InlineKeyboard();
       BID_AMOUNTS.forEach((amount) => { keyboard.text(`${amount} ₾`, `bid:${orderId}:${amount}`); });
       keyboard.row().text('✍️ Своя цена', `offer:${orderId}`);
-      keyboard.row().url('❓ Задать вопрос / посмотреть заказ', orderUrl);
+      keyboard.row().text('❓ Задать вопрос клиенту', `ask_question:${orderId}`);
       if (hasMedia) { keyboard.row().url('📷 Фото груза', orderUrl); }
 
       const sent = await bot.api.sendMessage(driver.telegram_id, text, {
