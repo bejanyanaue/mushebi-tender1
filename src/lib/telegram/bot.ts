@@ -597,6 +597,10 @@ bot.on('callback_query:data', async (ctx) => {
   if (data.startsWith('msg_client:')) return;
   if (data.startsWith('complete_order:')) return;
   if (data.startsWith('sos_order:')) return;
+  if (data.startsWith('ask_question:')) {
+    await handleAskQuestion(ctx, data.slice('ask_question:'.length));
+    return;
+  }
 
   await ctx.answerCallbackQuery();
 });
@@ -827,22 +831,16 @@ bot.command('offer', async (ctx) => {
 
 // ─── ❓ Задать вопрос клиенту ────────────────────────────────────────────────
 
-bot.callbackQuery(/^ask_question:(.+)$/, async (ctx) => {
-  const orderId = ctx.match[1];
-  console.log('[ask_question] from:', ctx.from?.id, 'orderId:', orderId);
+async function handleAskQuestion(ctx: Context, orderId: string) {
   await ctx.answerCallbackQuery();
 
-  const { data: driver, error: driverErr } = await supabaseAdmin
+  const { data: driver } = await supabaseAdmin
     .from('tender_drivers')
     .select('id, driver_language, status')
     .eq('telegram_id', ctx.from!.id)
     .single();
 
-  console.log('[ask_question] driver:', driver?.id, 'error:', driverErr?.message);
-  if (!driver || driver.status !== 'active') {
-    console.log('[ask_question] driver not found or inactive, returning');
-    return;
-  }
+  if (!driver || driver.status !== 'active') return;
 
   const { data: order } = await supabaseAdmin
     .from('tender_orders')
@@ -864,7 +862,7 @@ bot.callbackQuery(/^ask_question:(.+)$/, async (ctx) => {
     en: '❓ Type your question to the client:',
   };
   await ctx.reply(prompts[lang] ?? prompts.ru);
-});
+}
 
 // ─── 💬 Написать клиенту ─────────────────────────────────────────────────────
 
