@@ -535,7 +535,7 @@ export default function TenderOrderClient({ token }: { token: string }) {
                 const driverName = Array.isArray(q.tender_drivers)
                   ? q.tender_drivers[0]?.name
                   : q.tender_drivers?.name;
-                const questionText = q.question_translated?.ru ?? q.question_translated?.ka ?? q.question_translated?.en ?? q.question_original;
+                const questionText = q.question_translated?.[uiLang] ?? q.question_translated?.ru ?? q.question_translated?.ka ?? q.question_translated?.en ?? q.question_original;
                 return (
                   <div key={q.id} className="border border-gray-100 rounded-xl p-4">
                     <div className="flex items-start gap-2 mb-2">
