@@ -1148,12 +1148,42 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
       BID_AMOUNTS.forEach((amount) => { keyboard.text(`${amount} ₾`, `bid:${orderId}:${amount}`); });
       keyboard.row().text('✍️ Своя цена', `offer:${orderId}`);
       keyboard.row().text('❓ Задать вопрос клиенту', `ask_question:${orderId}`);
-      if (hasMedia) { keyboard.row().url('📷 Фото груза', orderUrl); }
 
-      const sent = await bot.api.sendMessage(driver.telegram_id, text, {
-        parse_mode: 'Markdown',
-        reply_markup: keyboard,
-      });
+      const mediaUrls = order.media_urls as string[] | null;
+      const images = mediaUrls ? mediaUrls.filter(u => !u.match(/\.(mp4|mov|webm)$/i)) : [];
+      const videos = mediaUrls ? mediaUrls.filter(u => u.match(/\.(mp4|mov|webm)$/i)) : [];
+
+      let sent: { message_id: number };
+
+      if (images.length === 1) {
+        // Одно фото — отправляем с caption и кнопками
+        sent = await bot.api.sendPhoto(driver.telegram_id, images[0], {
+          caption: text,
+          parse_mode: 'Markdown',
+          reply_markup: keyboard,
+        });
+      } else {
+        // Нет фото или несколько — сначала медиагруппа (если есть), потом карточка с кнопками
+        if (images.length > 1) {
+          await bot.api.sendMediaGroup(
+            driver.telegram_id,
+            images.slice(0, 10).map((url, i) => ({
+              type: 'photo' as const,
+              media: url,
+              ...(i === 0 ? { caption: '📷 Фото к заказу' } : {}),
+            }))
+          ).catch(() => {});
+        }
+        sent = await bot.api.sendMessage(driver.telegram_id, text, {
+          parse_mode: 'Markdown',
+          reply_markup: keyboard,
+        });
+      }
+
+      // Видео — по одному после основного сообщения
+      for (const url of videos.slice(0, 3)) {
+        await bot.api.sendVideo(driver.telegram_id, url).catch(() => {});
+      }
 
       // Сохраняем telegram_chat_id для уведомлений об ответах
       if (!driver.telegram_chat_id) {
@@ -1168,32 +1198,6 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
           telegram_message_id: sent.message_id },
         { onConflict: 'order_id,driver_id' }
       );
-
-      // Отправляем медиафайлы прямо в Telegram
-      const mediaUrls = order.media_urls as string[] | null;
-      if (mediaUrls && mediaUrls.length > 0) {
-        const images = mediaUrls.filter(u => !u.match(/\.(mp4|mov|webm)$/i));
-        const videos = mediaUrls.filter(u => u.match(/\.(mp4|mov|webm)$/i));
-
-        // Фото — группой если несколько, иначе по одному
-        if (images.length === 1) {
-          await bot.api.sendPhoto(driver.telegram_id, images[0]).catch(() => {});
-        } else if (images.length > 1) {
-          await bot.api.sendMediaGroup(
-            driver.telegram_id,
-            images.slice(0, 10).map((url, i) => ({
-              type: 'photo' as const,
-              media: url,
-              ...(i === 0 ? { caption: '📷 Фото к заказу' } : {}),
-            }))
-          ).catch(() => {});
-        }
-
-        // Видео — по одному
-        for (const url of videos.slice(0, 3)) {
-          await bot.api.sendVideo(driver.telegram_id, url).catch(() => {});
-        }
-      }
     } catch (err) {
       console.error(`[sendTenderToDrivers] driver ${driver.id}:`, err);
     }
