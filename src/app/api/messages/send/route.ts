@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
 
     // Уведомляем получателя с переводом
     if (sender_role === 'client') {
-      await notifyDriver(order.executor_id, translatedText, text.trim(), order.token).catch(console.error);
+      await notifyDriver(order.executor_id, translatedText, text.trim(), order.token, order_id).catch(console.error);
     } else {
       await notifyClient(order.client_phone, translatedText, text.trim(), order.token).catch(console.error);
     }
@@ -80,7 +80,7 @@ async function getDriverLang(executorId: string | null): Promise<'ru' | 'ka' | '
   return (data?.driver_language as 'ru' | 'ka' | 'en') ?? 'ru';
 }
 
-async function notifyDriver(executorId: string | null, translatedText: string, originalText: string, orderToken: string) {
+async function notifyDriver(executorId: string | null, translatedText: string, originalText: string, orderToken: string, orderId?: string) {
   if (!executorId) return;
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   if (!botToken) return;
@@ -100,23 +100,22 @@ async function notifyDriver(executorId: string | null, translatedText: string, o
     ka: '💬 კლიენტი მოგწერათ',
     en: '💬 Client sent you a message',
   };
-  const replyHint: Record<string, string> = {
-    ru: `Ответьте командой /reply_${orderToken.slice(0, 8)}`,
-    ka: `უპასუხეთ ბრძანებით /reply_${orderToken.slice(0, 8)}`,
-    en: `Reply with /reply_${orderToken.slice(0, 8)}`,
-  };
 
   const showOriginal = translatedText !== originalText;
   const text =
     `${prefix[lang] ?? prefix.ru}:\n\n` +
     `"${translatedText}"` +
-    (showOriginal ? `\n_(ориг: "${originalText}")_` : '') +
-    `\n\n${replyHint[lang] ?? replyHint.ru}\n${url}`;
+    (showOriginal ? `\n_(ориг: "${originalText}")_` : '');
+
+  const replyBtn = lang === 'ka' ? '✏️ უპასუხე' : lang === 'en' ? '✏️ Reply' : '✏️ Ответить';
+  const keyboard = orderId
+    ? { inline_keyboard: [[{ text: replyBtn, callback_data: `msg_client:${orderId}` }]] }
+    : undefined;
 
   await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: driver.telegram_chat_id, text, parse_mode: 'Markdown' }),
+    body: JSON.stringify({ chat_id: driver.telegram_chat_id, text, parse_mode: 'Markdown', reply_markup: keyboard }),
   });
 }
 
