@@ -80,7 +80,6 @@ export async function POST(req: NextRequest) {
     }
 
     await bot.api.editMessageText(telegram_id, message_id, text, {
-      parse_mode: 'Markdown',
       reply_markup: keyboard,
     });
 

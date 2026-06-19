@@ -86,7 +86,8 @@ bot.on('message:text', async (ctx) => {
       .single();
     if (!driver) return;
     await supabaseAdmin.from('tender_bids').upsert(
-      { order_id: offerOrderId, driver_id: driver.id, amount, status: 'pending' },
+      { order_id: offerOrderId, driver_id: driver.id, amount, status: 'pending',
+        telegram_message_id: offerMsgId ?? null },
       { onConflict: 'order_id,driver_id' }
     );
     if (offerMsgId) {
@@ -1150,7 +1151,6 @@ async function refreshOrderCard(telegramId: number, messageId: number, orderId: 
   }
 
   await bot.api.editMessageText(telegramId, messageId, text, {
-    parse_mode: 'Markdown',
     reply_markup: keyboard,
   }).catch(() => {});
 }
