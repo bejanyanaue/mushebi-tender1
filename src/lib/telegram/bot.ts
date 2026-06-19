@@ -829,15 +829,20 @@ bot.command('offer', async (ctx) => {
 
 bot.callbackQuery(/^ask_question:(.+)$/, async (ctx) => {
   const orderId = ctx.match[1];
+  console.log('[ask_question] from:', ctx.from?.id, 'orderId:', orderId);
   await ctx.answerCallbackQuery();
 
-  const { data: driver } = await supabaseAdmin
+  const { data: driver, error: driverErr } = await supabaseAdmin
     .from('tender_drivers')
     .select('id, driver_language, status')
     .eq('telegram_id', ctx.from!.id)
     .single();
 
-  if (!driver || driver.status !== 'active') return;
+  console.log('[ask_question] driver:', driver?.id, 'error:', driverErr?.message);
+  if (!driver || driver.status !== 'active') {
+    console.log('[ask_question] driver not found or inactive, returning');
+    return;
+  }
 
   const { data: order } = await supabaseAdmin
     .from('tender_orders')
