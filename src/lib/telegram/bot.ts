@@ -680,13 +680,13 @@ function buildOrderText(
 
 // Какие специализации получают заказы какой категории
 const CATEGORY_TO_SPECS: Record<string, string[]> = {
-  moving:      ['mover', 'driver'],
-  transport:   ['driver', 'mover'],
-  cleaning:    ['handyman', 'cleaner'],
-  repair:      ['handyman', 'electrician', 'plumber'],
-  electricity: ['electrician', 'handyman'],
-  plumbing:    ['plumber', 'handyman'],
-  general:     ['mover', 'driver', 'handyman', 'electrician', 'plumber', 'cleaner'],
+  moving:      ['mover', 'driver', 'moving', 'handyman'],
+  transport:   ['driver', 'mover', 'moving'],
+  cleaning:    ['handyman', 'cleaner', 'cleaning'],
+  repair:      ['handyman', 'electrician', 'plumber', 'repair'],
+  electricity: ['electrician', 'handyman', 'electrical'],
+  plumbing:    ['plumber', 'handyman', 'plumbing'],
+  general:     ['mover', 'driver', 'handyman', 'electrician', 'plumber', 'cleaner', 'moving', 'cleaning', 'electrical', 'plumbing', 'repair'],
 };
 
 export async function sendTenderToDrivers(orderId: string): Promise<void> {
