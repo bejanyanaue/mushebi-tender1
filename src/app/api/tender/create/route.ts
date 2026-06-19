@@ -96,8 +96,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Рассылаем уведомления исполнителям (тоже синхронно)
-    sendTenderToDrivers(data.id).catch((e) => console.error('[sendTenderToDrivers]', e));
+    // Рассылаем уведомления синхронно — без await Vercel убивает задачу
+    try {
+      await sendTenderToDrivers(data.id);
+    } catch (e) {
+      console.error('[sendTenderToDrivers]', e);
+    }
 
     const clientUrl = `https://mushebi.ge/tender/order/${data.token}`;
     return NextResponse.json({ order: data, client_url: clientUrl }, { status: 201 });
