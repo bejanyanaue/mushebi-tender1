@@ -581,6 +581,13 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
         >
           {submitting ? t.submitting : t.submit}
         </button>
+        <p className="text-center text-xs text-gray-400">
+          {locale === 'ka'
+            ? '⚡ პირველი წინადადებები ჩვეულებრივ 10–15 წუთში'
+            : locale === 'en'
+            ? '⚡ First offers usually arrive within 10–15 minutes'
+            : '⚡ Первые предложения обычно за 10–15 минут'}
+        </p>
       </form>
     </div>
   );
