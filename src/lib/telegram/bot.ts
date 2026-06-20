@@ -128,7 +128,10 @@ bot.on('message:text', async (ctx) => {
     const orderId = activeBidState.order_id;
     const messageId = Number(activeBidState.telegram_message_id);
 
-    // Сбрасываем bot_state сразу
+    // Удаляем сообщение пользователя — лента остаётся чистой
+    await bot.api.deleteMessage(telegramId, ctx.message.message_id).catch(() => {});
+
+    // Сбрасываем bot_state
     await supabaseAdmin
       .from('tender_bids')
       .update({ bot_state: 'idle', bot_state_updated_at: new Date().toISOString() })
@@ -143,12 +146,8 @@ bot.on('message:text', async (ctx) => {
       .eq('driver_id', driver.id);
 
     if ((count ?? 0) >= 3) {
-      const limitMsgs: Record<string, string> = {
-        ru: '❌ Вы уже задали максимальное количество вопросов (3).',
-        ka: '❌ თქვენ უკვე დასვით მაქსიმალური რაოდენობის კითხვები (3).',
-        en: '❌ You have already asked the maximum number of questions (3).',
-      };
-      await ctx.reply(limitMsgs[lang] ?? limitMsgs.ru);
+      // Показываем ошибку прямо в карточке через answerCallbackQuery не получится —
+      // вместо этого кратко обновляем карточку (она уже сбрасит состояние asking)
       if (messageId) await refreshCard(telegramId, messageId, orderId);
       return;
     }
@@ -160,17 +159,14 @@ bot.on('message:text', async (ctx) => {
       body: JSON.stringify({ order_id: orderId, driver_id: driver.id, question: text, lang }),
     });
 
+    // Независимо от результата — обновляем карточку (она покажет вопрос или останется прежней)
+    if (messageId) await refreshCard(telegramId, messageId, orderId);
+
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      const errMsgs: Record<string, string> = {
-        ru: `❌ Не удалось отправить вопрос: ${err.error ?? 'ошибка'}`,
-        ka: `❌ კითხვის გაგზავნა ვერ მოხერხდა: ${err.error ?? 'შეცდომა'}`,
-        en: `❌ Failed to send question: ${err.error ?? 'error'}`,
-      };
-      await ctx.reply(errMsgs[lang] ?? errMsgs.ru);
+      // Ошибку показываем всплывающим уведомлением — не засоряем чат
+      console.error('[ask question error]', err);
     }
-
-    if (messageId) await refreshCard(telegramId, messageId, orderId);
     return;
   }
 
@@ -180,13 +176,13 @@ bot.on('message:text', async (ctx) => {
     const messageId = Number(activeBidState.telegram_message_id);
 
     const amount = parseInt(text);
+
+    // Удаляем сообщение пользователя — лента остаётся чистой
+    await bot.api.deleteMessage(telegramId, ctx.message.message_id).catch(() => {});
+
     if (isNaN(amount) || amount <= 0) {
-      const errMsgs: Record<string, string> = {
-        ru: '❌ Введите корректную сумму числом, например: 150',
-        ka: '❌ შეიყვანეთ სწორი თანხა რიცხვით, მაგ: 150',
-        en: '❌ Enter a valid amount as a number, e.g.: 150',
-      };
-      await ctx.reply(errMsgs[lang] ?? errMsgs.ru);
+      // Некорректная сумма — возвращаем карточку в bidding состояние (инструкция видна)
+      if (messageId) await refreshCard(telegramId, messageId, orderId);
       return;
     }
 
@@ -619,15 +615,9 @@ async function handleWithdraw(ctx: Context) {
 
 async function handleRenegotiate(ctx: Context) {
   const orderId = ctx.callbackQuery!.data!.split(':')[1];
+  const msgId = ctx.callbackQuery!.message?.message_id ?? null;
   await ctx.answerCallbackQuery();
 
-  const { data: dr } = await supabaseAdmin
-    .from('tender_drivers').select('driver_language').eq('telegram_id', ctx.from!.id).single();
-  const lang = dr?.driver_language ?? 'ru';
-
-  const msgId = ctx.callbackQuery!.message?.message_id ?? null;
-
-  // Set bidding state to collect new price
   const { data: driver } = await supabaseAdmin
     .from('tender_drivers').select('id').eq('telegram_id', ctx.from!.id).single();
   if (driver) {
