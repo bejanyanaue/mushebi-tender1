@@ -10,8 +10,25 @@ const ADMIN_TELEGRAM_ID = process.env.TELEGRAM_ADMIN_ID
   ? parseInt(process.env.TELEGRAM_ADMIN_ID)
   : 7182392547;
 
-// replyWaiting kept in-memory (msg_client / sos flows — not critical for serverless restart recovery)
-const replyWaiting = new Map<number, { orderId: string; orderToken: string; promptMessageId?: number }>();
+type ReplyWaitingState = { orderId: string; orderToken: string; promptMessageId?: number };
+
+async function getReplyWaiting(telegramId: number): Promise<ReplyWaitingState | null> {
+  const { data } = await supabaseAdmin
+    .from('tender_drivers').select('reg_state').eq('telegram_id', telegramId).single();
+  return (data?.reg_state as Record<string, unknown>)?.reply_waiting as ReplyWaitingState ?? null;
+}
+
+async function setReplyWaiting(telegramId: number, state: ReplyWaitingState | null) {
+  const { data } = await supabaseAdmin
+    .from('tender_drivers').select('reg_state').eq('telegram_id', telegramId).single();
+  const current = (data?.reg_state as Record<string, unknown>) ?? {};
+  if (state === null) {
+    delete current.reply_waiting;
+  } else {
+    current.reply_waiting = state;
+  }
+  await supabaseAdmin.from('tender_drivers').update({ reg_state: current }).eq('telegram_id', telegramId);
+}
 
 // ─── /start ───────────────────────────────────────────────────────────────────
 
@@ -204,10 +221,10 @@ bot.on('message:text', async (ctx) => {
     return;
   }
 
-  // ─── Ожидание ответа клиенту (replyWaiting — in-memory для msg_client / sos) ─
-  const replyCtx = replyWaiting.get(telegramId);
+  // ─── Ожидание ответа клиенту (reply_waiting в reg_state БД) ─────────────────
+  const replyCtx = await getReplyWaiting(telegramId);
   if (replyCtx) {
-    replyWaiting.delete(telegramId);
+    await setReplyWaiting(telegramId, null);
 
     // Удаляем сообщение пользователя и промпт бота
     await bot.api.deleteMessage(telegramId, ctx.message.message_id).catch(() => {});
@@ -219,7 +236,7 @@ bot.on('message:text', async (ctx) => {
       const orderId = replyCtx.orderToken.replace('__sos__', '');
       const newPrice = parseFloat(text.replace(/[^\d.]/g, ''));
       if (isNaN(newPrice) || newPrice <= 0) {
-        replyWaiting.set(telegramId, replyCtx);
+        await setReplyWaiting(telegramId, replyCtx);
         return;
       }
       await supabaseAdmin.from('tender_orders')
@@ -735,7 +752,7 @@ bot.callbackQuery(/^msg_client:(.+)$/, async (ctx) => {
     en: '✏️ Type your message to the client:',
   };
   const promptMsg = await ctx.reply(prompts[lang] ?? prompts.ru);
-  replyWaiting.set(ctx.from!.id, { orderId, orderToken: order.token, promptMessageId: promptMsg.message_id });
+  await setReplyWaiting(ctx.from!.id, { orderId, orderToken: order.token, promptMessageId: promptMsg.message_id });
 });
 
 // ─── ✅ Завершить заказ ───────────────────────────────────────────────────────
@@ -791,7 +808,7 @@ bot.callbackQuery(/^sos_order:(.+)$/, async (ctx) => {
     en: '⚠️ Enter the new price (number only, e.g.: 250):',
   };
   const promptMsg = await ctx.reply(prompts[lang] ?? prompts.ru);
-  replyWaiting.set(ctx.from!.id, { orderId, orderToken: `__sos__${orderId}`, promptMessageId: promptMsg.message_id });
+  await setReplyWaiting(ctx.from!.id, { orderId, orderToken: `__sos__${orderId}`, promptMessageId: promptMsg.message_id });
 });
 
 // ─── Выбор заказа из списка ───────────────────────────────────────────────────
