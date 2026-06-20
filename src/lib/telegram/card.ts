@@ -28,6 +28,7 @@ export interface CardBid {
   amount: number;
   status: string;
   bot_state: CardState;
+  card_type?: string | null;
 }
 
 export interface CardQuestion {
@@ -214,7 +215,7 @@ export async function refreshCard(
 
   const { data: bid } = await supabaseAdmin
     .from('tender_bids')
-    .select('amount, status, bot_state')
+    .select('amount, status, bot_state, card_type')
     .eq('order_id', orderId)
     .eq('driver_id', driver.id)
     .single();
@@ -241,9 +242,17 @@ export async function refreshCard(
     allAnswered ?? [],
   );
 
-  await bot.api.editMessageText(telegramId, messageId, text, {
-    reply_markup: keyboard,
-  }).catch(() => {});
+  const isPhoto = bid?.card_type === 'photo';
+  if (isPhoto) {
+    await bot.api.editMessageCaption(telegramId, messageId, {
+      caption: text.slice(0, 1024),
+      reply_markup: keyboard,
+    }).catch(() => {});
+  } else {
+    await bot.api.editMessageText(telegramId, messageId, text, {
+      reply_markup: keyboard,
+    }).catch(() => {});
+  }
 }
 
 // Обновляет карточки ВСЕХ исполнителей по заказу (вызывается когда клиент отвечает)
@@ -257,7 +266,7 @@ export async function refreshAllCards(orderId: string): Promise<void> {
 
   const { data: bids } = await supabaseAdmin
     .from('tender_bids')
-    .select('driver_id, amount, status, bot_state, telegram_message_id')
+    .select('driver_id, amount, status, bot_state, card_type, telegram_message_id')
     .eq('order_id', orderId);
   if (!bids || bids.length === 0) return;
 
@@ -295,12 +304,21 @@ export async function refreshAllCards(orderId: string): Promise<void> {
         allAnswered ?? [],
       );
 
-      await bot.api.editMessageText(
-        Number(driver.telegram_id),
-        Number(bid.telegram_message_id),
-        text,
-        { reply_markup: keyboard },
-      ).catch(() => {});
+      const isPhoto = bid.card_type === 'photo';
+      if (isPhoto) {
+        await bot.api.editMessageCaption(
+          Number(driver.telegram_id),
+          Number(bid.telegram_message_id),
+          { caption: text.slice(0, 1024), reply_markup: keyboard },
+        ).catch(() => {});
+      } else {
+        await bot.api.editMessageText(
+          Number(driver.telegram_id),
+          Number(bid.telegram_message_id),
+          text,
+          { reply_markup: keyboard },
+        ).catch(() => {});
+      }
     })
   );
 }

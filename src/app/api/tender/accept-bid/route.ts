@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
     // Берём все ставки с данными исполнителей
     const { data: allBids } = await supabaseAdmin
       .from('tender_bids')
-      .select('id, status, bot_state, amount, telegram_message_id, driver_id, tender_drivers(id, telegram_id, name, driver_language)')
+      .select('id, status, bot_state, amount, card_type, telegram_message_id, driver_id, tender_drivers(id, telegram_id, name, driver_language)')
       .eq('order_id', order_id);
 
     if (!allBids) return NextResponse.json({ ok: true });
@@ -79,12 +79,21 @@ export async function POST(req: NextRequest) {
           [],
         );
 
-        await bot.api.editMessageText(
-          Number(driver.telegram_id),
-          Number(bid.telegram_message_id),
-          text,
-          { reply_markup: keyboard },
-        ).catch(() => {});
+        const isPhoto = (bid as Record<string, unknown>).card_type === 'photo';
+        if (isPhoto) {
+          await bot.api.editMessageCaption(
+            Number(driver.telegram_id),
+            Number(bid.telegram_message_id),
+            { caption: text.slice(0, 1024), reply_markup: keyboard },
+          ).catch(() => {});
+        } else {
+          await bot.api.editMessageText(
+            Number(driver.telegram_id),
+            Number(bid.telegram_message_id),
+            text,
+            { reply_markup: keyboard },
+          ).catch(() => {});
+        }
 
         // Победителю — дополнительные кнопки управления заказом
         if (isWinner) {
