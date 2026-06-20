@@ -1,7 +1,247 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import { useLocale } from 'next-intl';
 import { supabaseBrowser } from '@/lib/supabase-browser';
+
+type Locale = 'ru' | 'ka' | 'en';
+
+const TEMPLATES: Record<Locale, { emoji: string; label: string; text: string }[]> = {
+  ru: [
+    {
+      emoji: '📦',
+      label: 'Переезд',
+      text: `Нужно перевезти квартиру/вещи.
+Откуда: [адрес, район, Тбилиси]
+Куда: [адрес, район, Тбилиси]
+Когда: [дата и время]
+Этаж: [откуда — ?этаж, лифт есть/нет | куда — ?этаж, лифт есть/нет]
+Крупные вещи: [холодильник, стиральная машина, диван, пианино — что есть]
+Количество комнат: [студия / 1-комн / 2-комн / ...]
+Нужны грузчики: [да / нет / нужна помощь с разборкой мебели]`,
+    },
+    {
+      emoji: '⚡',
+      label: 'Электрика',
+      text: `Нужна помощь с электрикой.
+Что именно: [розетки / выключатели / проводка / щиток / люстра / тёплый пол / другое]
+Адрес: [район, Тбилиси]
+Этаж и тип дома: [новостройка / старый фонд]
+Когда нужно: [сегодня / завтра / на этой неделе]
+Детали: [например: не работает 3 розетки в зале, нужна замена]`,
+    },
+    {
+      emoji: '🚿',
+      label: 'Сантехника',
+      text: `Нужна помощь с сантехникой.
+Что именно: [кран течёт / засор / унитаз / бойлер / трубы / установка / другое]
+Адрес: [район, Тбилиси]
+Срочность: [срочно (течёт) / в течение дня / не срочно]
+Когда нужно: [сегодня / завтра / на этой неделе]
+Детали: [опишите проблему подробнее]`,
+    },
+    {
+      emoji: '🧹',
+      label: 'Уборка',
+      text: `Нужна уборка помещения.
+Тип: [квартира / офис / после ремонта / генеральная / регулярная]
+Адрес: [район, Тбилиси]
+Площадь: [примерно — м²]
+Количество комнат: [студия / 1-комн / 2-комн / ...]
+Когда нужно: [дата и время]
+Что важно: [окна / холодильник / балкон / своя химия или нет]`,
+    },
+    {
+      emoji: '🏗️',
+      label: 'Ремонт',
+      text: `Нужен ремонт / строительные работы.
+Что именно: [покраска / штукатурка / плитка / натяжной потолок / гипсокартон / другое]
+Адрес: [район, Тбилиси]
+Площадь / объём: [м² или опишите]
+Материалы: [мои / нужна закупка]
+Когда начать: [дата]
+Детали: [опишите что нужно сделать]`,
+    },
+    {
+      emoji: '💪',
+      label: 'Грузчики',
+      text: `Нужны грузчики (без машины).
+Адрес: [район, Тбилиси]
+Откуда: [этаж, лифт есть/нет]
+Куда: [этаж, лифт есть/нет]
+Количество грузчиков: [1 / 2 / 3]
+Что нести: [мебель / коробки / бытовая техника — перечислите крупное]
+Когда: [дата и время]
+Примерно на сколько часов: [1ч / 2ч / весь день]`,
+    },
+    {
+      emoji: '🚛',
+      label: 'Только машина',
+      text: `Нужна грузовая машина (без грузчиков).
+Откуда: [адрес, район, Тбилиси]
+Куда: [адрес, район, Тбилиси]
+Когда: [дата и время]
+Что везти: [мебель / коробки / стройматериалы / другое]
+Примерный объём: [несколько коробок / половина газели / полная газель / фура]
+Нужна помощь с погрузкой: [да / нет — загружу сам]`,
+    },
+  ],
+  ka: [
+    {
+      emoji: '📦',
+      label: 'გადასვლა',
+      text: `ბინის/ნივთების გადატანა მჭირდება.
+საიდან: [მისამართი, უბანი, თბილისი]
+სად: [მისამართი, უბანი, თბილისი]
+როდის: [თარიღი და დრო]
+სართული: [საიდან — ?სართ, ლიფტი არის/არ არის | სად — ?სართ, ლიფტი]
+მსხვილი ნივთები: [მაცივარი, სარეცხი მანქანა, დივანი, როიალი]
+ოთახების რაოდენობა: [სტუდია / 1-ოთ / 2-ოთ / ...]
+მოძრავი მჭირდება: [კი / არა / ავეჯის განაწყობა]`,
+    },
+    {
+      emoji: '⚡',
+      label: 'ელექტრიკა',
+      text: `ელექტრიკოსი მჭირდება.
+რა სჭირდება: [როზეტი / გამომრთველი / გაყვანილობა / ფარი / სხვა]
+მისამართი: [უბანი, თბილისი]
+სართული და სახლის ტიპი: [ახალი / ძველი]
+როდის: [დღეს / ხვალ / ამ კვირაში]
+დეტალები: [მოიყვანეთ პრობლემის აღწერა]`,
+    },
+    {
+      emoji: '🚿',
+      label: 'სანტექნიკა',
+      text: `სანტექნიკოსი მჭირდება.
+რა სჭირდება: [ონკანი / გაჭედვა / ტუალეტი / ბოილერი / სხვა]
+მისამართი: [უბანი, თბილისი]
+სისწრაფე: [სასწრაფოდ / დღეს / არა სასწრაფო]
+დეტალები: [პრობლემის აღწერა]`,
+    },
+    {
+      emoji: '🧹',
+      label: 'დალაგება',
+      text: `დასუფთავება მჭირდება.
+ტიპი: [ბინა / ოფისი / რემონტის შემდეგ / გენერალური]
+მისამართი: [უბანი, თბილისი]
+ფართობი: [დაახლოებით მ²]
+ოთახები: [სტუდია / 1-ოთ / 2-ოთ / ...]
+როდის: [თარიღი და დრო]`,
+    },
+    {
+      emoji: '🏗️',
+      label: 'სარემონტო',
+      text: `სარემონტო სამუშაო მჭირდება.
+რა სჭირდება: [შეღებვა / შტუკატური / ფილა / ჭერი / სხვა]
+მისამართი: [უბანი, თბილისი]
+ფართობი: [მ² ან აღწერეთ]
+მასალები: [ჩემი / შესყიდვა საჭირო]
+როდის: [თარიღი]`,
+    },
+    {
+      emoji: '💪',
+      label: 'მოძრავები',
+      text: `მოძრავები მჭირდება (მანქანის გარეშე).
+მისამართი: [უბანი, თბილისი]
+საიდან: [სართული, ლიფტი არის/არ არის]
+სად: [სართული, ლიფტი არის/არ არის]
+მოძრავების რაოდენობა: [1 / 2 / 3]
+რა გადასატანია: [ავეჯი / ყუთები / ტექნიკა]
+როდის: [თარიღი და დრო]
+რამდენ საათზე: [1სთ / 2სთ / მთელი დღე]`,
+    },
+    {
+      emoji: '🚛',
+      label: 'მხოლოდ მანქანა',
+      text: `სატვირთო მანქანა მჭირდება (მოძრავების გარეშე).
+საიდან: [მისამართი, უბანი, თბილისი]
+სად: [მისამართი, უბანი, თბილისი]
+როდის: [თარიღი და დრო]
+რა გადასატანია: [ავეჯი / ყუთები / სამშენებლო მასალები]
+სავარაუდო მოცულობა: [რამდენიმე ყუთი / ნახევარი / სრული]
+დატვირთვა: [კი / არა — თვითონ ჩავტვირთავ]`,
+    },
+  ],
+  en: [
+    {
+      emoji: '📦',
+      label: 'Moving',
+      text: `I need help moving apartment/items.
+From: [address, district, Tbilisi]
+To: [address, district, Tbilisi]
+When: [date and time]
+Floor: [from — floor ?, elevator yes/no | to — floor ?, elevator yes/no]
+Large items: [fridge, washing machine, sofa, piano — list what you have]
+Rooms: [studio / 1-room / 2-room / ...]
+Need movers: [yes / no / help with disassembling furniture]`,
+    },
+    {
+      emoji: '⚡',
+      label: 'Electrical',
+      text: `I need an electrician.
+What exactly: [outlets / switches / wiring / panel / chandelier / floor heating / other]
+Address: [district, Tbilisi]
+Floor and building type: [new / old]
+When needed: [today / tomorrow / this week]
+Details: [describe the problem]`,
+    },
+    {
+      emoji: '🚿',
+      label: 'Plumbing',
+      text: `I need a plumber.
+What exactly: [leaking tap / clog / toilet / boiler / pipes / installation / other]
+Address: [district, Tbilisi]
+Urgency: [urgent (leaking) / within the day / not urgent]
+When: [today / tomorrow / this week]
+Details: [describe the issue]`,
+    },
+    {
+      emoji: '🧹',
+      label: 'Cleaning',
+      text: `I need cleaning service.
+Type: [apartment / office / post-renovation / deep clean / regular]
+Address: [district, Tbilisi]
+Area: [approx. m²]
+Rooms: [studio / 1-room / 2-room / ...]
+When: [date and time]
+Important: [windows / fridge / balcony / I have supplies or need them]`,
+    },
+    {
+      emoji: '🏗️',
+      label: 'Renovation',
+      text: `I need renovation / construction work.
+What exactly: [painting / plastering / tiling / ceiling / drywall / other]
+Address: [district, Tbilisi]
+Area / volume: [m² or describe]
+Materials: [I have them / need to purchase]
+Start date: [date]
+Details: [describe what needs to be done]`,
+    },
+    {
+      emoji: '💪',
+      label: 'Movers only',
+      text: `I need movers (no truck needed).
+Address: [district, Tbilisi]
+From: [floor, elevator yes/no]
+To: [floor, elevator yes/no]
+Number of movers: [1 / 2 / 3]
+What to carry: [furniture / boxes / appliances — list large items]
+When: [date and time]
+Approx. duration: [1h / 2h / full day]`,
+    },
+    {
+      emoji: '🚛',
+      label: 'Truck only',
+      text: `I need a cargo truck (no movers).
+From: [address, district, Tbilisi]
+To: [address, district, Tbilisi]
+When: [date and time]
+What to transport: [furniture / boxes / construction materials / other]
+Approx. volume: [a few boxes / half a van / full van / truck]
+Loading help needed: [yes / no — I'll load myself]`,
+    },
+  ],
+};
 
 interface Translations {
   title: string;
@@ -21,6 +261,9 @@ interface Translations {
 }
 
 export default function TenderCreateClient({ t }: { t: Translations }) {
+  const locale = (useLocale() as Locale) in TEMPLATES ? (useLocale() as Locale) : 'ru';
+  const templates = TEMPLATES[locale];
+
   const [description, setDescription] = useState('');
   const [phone, setPhone] = useState('');
   const [files, setFiles] = useState<File[]>([]);
@@ -168,6 +411,24 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
             required
             className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm text-gray-900 resize-none focus:outline-none focus:ring-2 focus:ring-orange-300 transition-shadow leading-relaxed"
           />
+          <div className="mt-3">
+            <p className="text-xs text-gray-400 mb-2">
+              {locale === 'ka' ? 'სწრაფი შევსება:' : locale === 'en' ? 'Quick fill:' : 'Быстрое заполнение:'}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {templates.map((tpl) => (
+                <button
+                  key={tpl.label}
+                  type="button"
+                  onClick={() => setDescription(tpl.text)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-xl text-xs font-medium text-orange-700 transition-colors"
+                >
+                  <span>{tpl.emoji}</span>
+                  <span>{tpl.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Бюджет */}
