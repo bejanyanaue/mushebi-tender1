@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
-import { bot } from '@/lib/telegram/bot';
 import { InlineKeyboard } from 'grammy';
+import { bot } from '@/lib/telegram/bot';
+import { buildCard, type CardOrder, type CardDriver, type CardBid } from '@/lib/telegram/card';
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,7 +13,7 @@ export async function POST(req: NextRequest) {
 
     const { data: order, error: orderError } = await supabaseAdmin
       .from('tender_orders')
-      .select('id, token, status, client_name, client_phone, cargo_description, localized_description')
+      .select('id, order_number, token, status, client_name, client_phone, cargo_description, localized_description, scheduled_at, notes, media_urls, client_budget')
       .eq('id', order_id)
       .single();
 
@@ -33,9 +34,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Ставка не найдена' }, { status: 404 });
     }
 
-    // Атомарное закрытие
-    await supabaseAdmin.from('tender_bids').update({ status: 'winner' }).eq('id', bid_id);
-    await supabaseAdmin.from('tender_bids').update({ status: 'lost' })
+    // Атомарное закрытие тендера
+    await supabaseAdmin.from('tender_bids').update({ status: 'winner', bot_state: 'winner' }).eq('id', bid_id);
+    await supabaseAdmin.from('tender_bids')
+      .update({ status: 'lost', bot_state: 'closed' })
       .eq('order_id', order_id).neq('id', bid_id).eq('status', 'pending');
     await supabaseAdmin.from('tender_orders').update({
       status: 'selected',
@@ -43,69 +45,74 @@ export async function POST(req: NextRequest) {
       executor_id: winBid.driver_id,
     }).eq('id', order_id).eq('status', 'bidding');
 
-    // Получаем все ставки для уведомлений
+    // Запоминаем активный заказ у победителя
+    await supabaseAdmin.from('tender_drivers')
+      .update({ active_order_id: order_id })
+      .eq('id', winBid.driver_id);
+
+    // Берём все ставки с данными исполнителей
     const { data: allBids } = await supabaseAdmin
       .from('tender_bids')
-      .select('id, status, telegram_message_id, tender_drivers(telegram_id, name, driver_language)')
+      .select('id, status, bot_state, amount, telegram_message_id, driver_id, tender_drivers(id, telegram_id, name, driver_language)')
       .eq('order_id', order_id);
 
-    if (allBids) {
-      const winner = allBids.find((b) => b.id === bid_id);
-      const losers = allBids.filter((b) => b.id !== bid_id && b.status === 'lost');
+    if (!allBids) return NextResponse.json({ ok: true });
 
-      // ── Победителю: карточка управления заказом ──────────────────────────
-      const winDriver = winner?.tender_drivers as unknown as {
-        telegram_id: number; name: string; driver_language: string
-      } | null;
+    // Обновляем карточки всех исполнителей через buildCard()
+    await Promise.allSettled(
+      allBids.map(async (bid) => {
+        const driver = (bid.tender_drivers as unknown as { id: string; telegram_id: number; name: string; driver_language: string } | null);
+        if (!driver?.telegram_id || !bid.telegram_message_id) return;
 
-      if (winDriver?.telegram_id) {
-        const lang = winDriver.driver_language ?? 'ru';
-        const ld = order.localized_description as Record<string, string> | null;
-        const taskDesc = ld?.[lang] ?? ld?.ru ?? order.cargo_description ?? '';
-
-        const msgs: Record<string, string> = {
-          ru: `🎉 *Вас выбрали исполнителем!*\n\n📦 ${taskDesc}\n💰 Ваша цена: ${winBid.amount} ₾\n👤 Клиент: ${order.client_name}\n\nТеперь свяжитесь с клиентом и договоритесь о деталях.`,
-          ka: `🎉 *თქვენ აირჩიეს შემსრულებლად!*\n\n📦 ${taskDesc}\n💰 თქვენი ფასი: ${winBid.amount} ₾\n👤 კლიენტი: ${order.client_name}\n\nახლა დაუკავშირდით კლიენტს და შეათანხმეთ დეტალები.`,
-          en: `🎉 *You've been selected!*\n\n📦 ${taskDesc}\n💰 Your price: ${winBid.amount} ₾\n👤 Client: ${order.client_name}\n\nContact the client to confirm details.`,
+        const isWinner = bid.id === bid_id;
+        const cardBid: CardBid = {
+          amount: bid.amount ?? 0,
+          status: bid.status,
+          bot_state: isWinner ? 'winner' : 'closed',
         };
 
-        const btnLabels: Record<string, Record<string, string>> = {
-          ru: { chat: '💬 Написать клиенту', complete: '✅ Работа завершена', sos: '⚠️ Форс-мажор' },
-          ka: { chat: '💬 კლიენტს დაწერა', complete: '✅ სამუშაო დასრულდა', sos: '⚠️ ფორს-მაჟორი' },
-          en: { chat: '💬 Message client', complete: '✅ Work done', sos: '⚠️ Force majeure' },
-        };
-        const btn = btnLabels[lang] ?? btnLabels.ru;
+        const { text, keyboard } = buildCard(
+          order as CardOrder,
+          driver as CardDriver,
+          cardBid,
+          [],
+          [],
+        );
 
-        const keyboard = new InlineKeyboard()
-          .text(btn.chat, `msg_client:${order_id}`)
-          .row()
-          .text(btn.complete, `complete_order:${order_id}`)
-          .text(btn.sos, `sos_order:${order_id}`);
+        await bot.api.editMessageText(
+          Number(driver.telegram_id),
+          Number(bid.telegram_message_id),
+          text,
+          { reply_markup: keyboard },
+        ).catch(() => {});
 
-        await bot.api.sendMessage(winDriver.telegram_id, msgs[lang] ?? msgs.ru, {
-          parse_mode: 'Markdown',
-          reply_markup: keyboard,
-        }).catch(console.error);
+        // Победителю — дополнительные кнопки управления заказом
+        if (isWinner) {
+          const lang = (driver.driver_language ?? 'ru') as string;
+          const btnLabels: Record<string, Record<string, string>> = {
+            ru: { chat: '💬 Написать клиенту', complete: '✅ Работа завершена', sos: '⚠️ Форс-мажор' },
+            ka: { chat: '💬 კლიენტს დაწერა', complete: '✅ სამუშაო დასრულდა', sos: '⚠️ ფორს-მაჟორი' },
+            en: { chat: '💬 Message client', complete: '✅ Work done', sos: '⚠️ Force majeure' },
+          };
+          const btn = btnLabels[lang] ?? btnLabels.ru;
 
-        // Запоминаем активный заказ
-        await supabaseAdmin.from('tender_drivers')
-          .update({ active_order_id: order_id })
-          .eq('telegram_id', winDriver.telegram_id);
-      }
+          const actionKeyboard = new InlineKeyboard()
+            .text(btn.chat, `msg_client:${order_id}`)
+            .row()
+            .text(btn.complete, `complete_order:${order_id}`)
+            .text(btn.sos, `sos_order:${order_id}`);
 
-      // ── Проигравшим: убираем кнопки ──────────────────────────────────────
-      await Promise.allSettled(
-        losers.map(async (bid) => {
-          const tgId = (bid.tender_drivers as unknown as { telegram_id: number } | null)?.telegram_id;
-          if (!tgId || !bid.telegram_message_id) return;
-          await bot.api.editMessageText(
-            tgId, bid.telegram_message_id,
-            'Заказ закрыт. Клиент выбрал другого мастера. Спасибо за участие!',
-            { reply_markup: { inline_keyboard: [] } }
-          ).catch(console.error);
-        })
-      );
-    }
+          // Отправляем кнопки управления новым сообщением (карточка остаётся как read-only)
+          await bot.api.sendMessage(
+            Number(driver.telegram_id),
+            lang === 'ka' ? `🎉 თქვენ აირჩიეს! თანხა: ${winBid.amount} ₾`
+              : lang === 'en' ? `🎉 You're selected! Price: ${winBid.amount} ₾`
+              : `🎉 Вас выбрали! Сумма: ${winBid.amount} ₾`,
+            { reply_markup: actionKeyboard }
+          ).catch(() => {});
+        }
+      })
+    );
 
     return NextResponse.json({ ok: true });
   } catch (err) {

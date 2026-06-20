@@ -1,52 +1,30 @@
 import { Bot, Context, InlineKeyboard } from 'grammy';
 import { supabaseAdmin } from '@/lib/supabase';
-import { chatWithAdvisor, } from '@/lib/ai-advisor';
+import { chatWithAdvisor } from '@/lib/ai-advisor';
 import { translateChatMessage } from '@/lib/ai';
+import { buildCard, refreshCard, type CardOrder, type CardDriver, type CardBid } from '@/lib/telegram/card';
 
 export const bot = new Bot(process.env.TELEGRAM_BOT_TOKEN!);
 
-// ID администратора — получит уведомления о новых исполнителях
 const ADMIN_TELEGRAM_ID = process.env.TELEGRAM_ADMIN_ID
   ? parseInt(process.env.TELEGRAM_ADMIN_ID)
   : 7182392547;
 
-// ─── Состояние диалога регистрации (in-memory) ────────────────────────────────
-
-type RegStep = 'name' | 'phone' | 'lang' | 'spec';
-interface RegState {
-  step: RegStep;
-  name?: string;
-  phone?: string;
-  lang?: string;
-}
-
-const regSessions = new Map<number, RegState>();
-
-// Ожидание ответа клиенту: telegramId → { orderId, orderToken }
+// replyWaiting kept in-memory (msg_client / sos flows — not critical for serverless restart recovery)
 const replyWaiting = new Map<number, { orderId: string; orderToken: string }>();
-
-// Pending сообщение пока исполнитель выбирает заказ
-const pendingMessages = new Map<number, string>();
-
-// Ожидание вопроса клиенту: telegramId → { orderId, orderToken, messageId }
-const questionWaiting = new Map<number, { orderId: string; orderToken: string; messageId?: number }>();
-
-// Ожидание своей цены: telegramId → { orderId, messageId }
-const offerWaiting = new Map<number, { orderId: string; messageId?: number }>();
 
 // ─── /start ───────────────────────────────────────────────────────────────────
 
 bot.command('start', async (ctx) => {
   const telegramId = ctx.from!.id;
 
-  // Уже зарегистрирован?
   const { data: existing } = await supabaseAdmin
     .from('tender_drivers')
-    .select('id, name, status')
+    .select('id, name, status, reg_state')
     .eq('telegram_id', telegramId)
     .single();
 
-  if (existing) {
+  if (existing && !existing.reg_state) {
     const statusText =
       existing.status === 'active'
         ? '✅ Вы активны и получаете заказы.'
@@ -55,163 +33,54 @@ bot.command('start', async (ctx) => {
     return;
   }
 
-  regSessions.set(telegramId, { step: 'name' });
+  // Reset reg_state and start fresh
+  if (existing) {
+    await supabaseAdmin.from('tender_drivers').update({ reg_state: { step: 'name' } }).eq('id', existing.id);
+  } else {
+    // Will be created at reg_spec step — just store state in a temp record
+    await supabaseAdmin.from('tender_drivers').upsert(
+      { telegram_id: telegramId, reg_state: { step: 'name' }, status: 'registering', name: '', phone: '' },
+      { onConflict: 'telegram_id' }
+    );
+  }
+
   await ctx.reply(
-    '👋 Добро пожаловать в mushebi.ge!\n\nЭто бот для исполнителей — грузчиков, водителей и мастеров.\n\nДля начала введите ваше *имя и фамилию*:',
-    { parse_mode: 'Markdown' }
+    '👋 Добро пожаловать в mushebi.ge!\n\nЭто бот для исполнителей — грузчиков, водителей и мастеров.\n\nДля начала введите ваше имя и фамилию:'
   );
 });
 
-// ─── Обработка текстовых сообщений (шаги регистрации) ────────────────────────
+// ─── Обработка текстовых сообщений ───────────────────────────────────────────
 
 bot.on('message:text', async (ctx) => {
   const telegramId = ctx.from!.id;
   const text = ctx.message.text.trim();
-  const state = regSessions.get(telegramId);
 
-  // Ожидаем свою цену через кнопку "Своя цена"
-  const offerCtx = offerWaiting.get(telegramId);
-  if (offerCtx) {
-    const { orderId: offerOrderId, messageId: offerMsgId } = offerCtx;
-    const amount = parseInt(text);
-    if (isNaN(amount) || amount <= 0) {
-      await ctx.reply('❌ Введите корректную сумму числом, например: 150');
-      return;
-    }
-    offerWaiting.delete(telegramId);
-    const { data: driver } = await supabaseAdmin
-      .from('tender_drivers')
-      .select('id')
-      .eq('telegram_id', telegramId)
-      .single();
-    if (!driver) return;
-    await supabaseAdmin.from('tender_bids').upsert(
-      { order_id: offerOrderId, driver_id: driver.id, amount, status: 'pending',
-        telegram_message_id: offerMsgId ?? null },
-      { onConflict: 'order_id,driver_id' }
-    );
-    if (offerMsgId) {
-      await refreshOrderCard(telegramId, offerMsgId, offerOrderId);
-    }
-    await ctx.reply(`✅ Ставка ${amount} ₾ отправлена!`);
-    return;
-  }
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('id, name, status, driver_language, active_order_id, reg_state')
+    .eq('telegram_id', telegramId)
+    .single();
 
-  // Ожидаем вопрос клиенту через кнопку "Задать вопрос"
-  const qWait = questionWaiting.get(telegramId);
-  if (qWait) {
-    questionWaiting.delete(telegramId);
+  // ─── Шаги регистрации (reg_state в БД) ───────────────────────────────────
+  if (driver?.reg_state) {
+    const state = driver.reg_state as Record<string, string>;
 
-    const { data: driver } = await supabaseAdmin
-      .from('tender_drivers')
-      .select('id, name, driver_language')
-      .eq('telegram_id', telegramId)
-      .single();
-
-    if (!driver) return;
-
-    const lang = (driver.driver_language ?? 'ru') as 'ru' | 'ka' | 'en';
-
-    // Сохраняем вопрос через API
-    const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL ?? 'https://mushebi.ge'}/api/questions/ask`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        order_id: qWait.orderId,
-        driver_id: driver.id,
-        question: text,
-        lang,
-      }),
-    });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      const errMsgs: Record<string, string> = {
-        ru: `❌ Не удалось отправить вопрос: ${err.error ?? 'ошибка'}`,
-        ka: `❌ კითხვის გაგზავნა ვერ მოხერხდა: ${err.error ?? 'შეცდომა'}`,
-        en: `❌ Failed to send question: ${err.error ?? 'error'}`,
-      };
-      await ctx.reply(errMsgs[lang] ?? errMsgs.ru);
-      return;
-    }
-
-    // Обновляем карточку заказа с новым вопросом
-    if (qWait.messageId) {
-      await refreshOrderCard(telegramId, qWait.messageId, qWait.orderId);
-    }
-    const confirms: Record<string, string> = {
-      ru: '✅ Вопрос отправлен клиенту.',
-      ka: '✅ კითხვა გაგზავნილია კლიენტთან.',
-      en: '✅ Question sent to the client.',
-    };
-    await ctx.reply(confirms[lang] ?? confirms.ru);
-    return;
-  }
-
-  // Ожидаем ответ или действие (msg_client / sos)
-  const replyCtx = replyWaiting.get(telegramId);
-  if (replyCtx) {
-    replyWaiting.delete(telegramId);
-
-    // SOS: форс-мажор — новая цена
-    if (replyCtx.orderToken.startsWith('__sos__')) {
-      const orderId = replyCtx.orderToken.replace('__sos__', '');
-      const newPrice = parseFloat(text.replace(/[^\d.]/g, ''));
-      if (isNaN(newPrice) || newPrice <= 0) {
-        await ctx.reply('❌ Неверный формат. Введите только число, например: 250');
-        replyWaiting.set(telegramId, replyCtx); // вернуть в ожидание
-        return;
-      }
-      await supabaseAdmin.from('tender_orders')
-        .update({ status: 'renegotiation', renegotiation_amount: newPrice })
-        .eq('id', orderId);
-      await ctx.reply(`⚠️ Запрос на пересмотр цены до *${newPrice} ₾* отправлен клиенту.`, { parse_mode: 'Markdown' });
-      return;
-    }
-
-    // Обычное сообщение клиенту
-    const { data: driverForReply } = await supabaseAdmin
-      .from('tender_drivers')
-      .select('id')
-      .eq('telegram_id', telegramId)
-      .single();
-    if (driverForReply) {
-      await saveAndNotify(replyCtx.orderId, replyCtx.orderToken, driverForReply.id, text);
-      const { data: dr } = await supabaseAdmin.from('tender_drivers').select('driver_language').eq('id', driverForReply.id).single();
-      const l = dr?.driver_language ?? 'ru';
-      const confirms: Record<string, string> = {
-        ru: '✅ Сообщение отправлено заказчику.',
-        ka: '✅ შეტყობინება გაიგზავნა კლიენტთან.',
-        en: '✅ Message sent to the client.',
-      };
-      // Показываем карточку снова с кнопкой "Написать ещё"
-      const keyboard = new InlineKeyboard().text(
-        l === 'ka' ? '💬 კვლავ დაწერა' : l === 'en' ? '💬 Write again' : '💬 Написать ещё',
-        `msg_client:${replyCtx.orderId}`
-      );
-      await ctx.reply(confirms[l] ?? confirms.ru, { reply_markup: keyboard });
-    }
-    return;
-  }
-
-  // В процессе регистрации — обрабатываем шаги
-  if (state) {
     if (state.step === 'name') {
       if (text.length < 2) {
         await ctx.reply('Введите настоящее имя (минимум 2 символа):');
         return;
       }
-      regSessions.set(telegramId, { ...state, step: 'phone', name: text });
-      await ctx.reply(
-        'Введите номер телефона или нажмите кнопку ниже:',
-        {
-          reply_markup: {
-            keyboard: [[{ text: '📱 Поделиться контактом', request_contact: true }]],
-            resize_keyboard: true,
-            one_time_keyboard: true,
-          },
-        }
-      );
+      await supabaseAdmin.from('tender_drivers').update({
+        reg_state: { step: 'phone', name: text },
+        name: text,
+      }).eq('id', driver.id);
+      await ctx.reply('Введите номер телефона или нажмите кнопку ниже:', {
+        reply_markup: {
+          keyboard: [[{ text: '📱 Поделиться контактом', request_contact: true }]],
+          resize_keyboard: true,
+          one_time_keyboard: true,
+        },
+      });
       return;
     }
 
@@ -227,28 +96,153 @@ bot.on('message:text', async (ctx) => {
         });
         return;
       }
-      await proceedWithPhone(ctx, telegramId, state, normalized);
+      await proceedWithPhone(ctx, driver.id, state, normalized);
       return;
     }
     return;
   }
 
-  // ─── Не в регистрации — проверяем зарегистрирован ли исполнитель ─────────
-  const { data: driver } = await supabaseAdmin
-    .from('tender_drivers')
-    .select('id, name, status, driver_language, active_order_id')
-    .eq('telegram_id', telegramId)
-    .single();
-
-  if (!driver) return; // незарегистрированный — игнорируем
+  if (!driver) return;
   if (driver.status !== 'active') {
     await ctx.reply('⏳ Ваш аккаунт ещё не подтверждён администратором.');
     return;
   }
 
-  const lang = driver.driver_language ?? 'ru';
+  const lang = (driver.driver_language ?? 'ru') as string;
 
-  // Получаем активные заказы исполнителя (где он сделал ставку или выбран)
+  // ─── bot_state из активной ставки ────────────────────────────────────────
+  // Ищем ставку где bot_state != idle и не истёк таймаут 2 часа
+  const TWO_HOURS_AGO = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+  const { data: activeBidState } = await supabaseAdmin
+    .from('tender_bids')
+    .select('order_id, bot_state, bot_state_updated_at, telegram_message_id, amount, status')
+    .eq('driver_id', driver.id)
+    .in('bot_state', ['asking', 'bidding'])
+    .gt('bot_state_updated_at', TWO_HOURS_AGO)
+    .order('bot_state_updated_at', { ascending: false })
+    .limit(1)
+    .single();
+
+  // ─── Ожидание ВОПРОСА клиенту (bot_state = 'asking') ─────────────────────
+  if (activeBidState?.bot_state === 'asking') {
+    const orderId = activeBidState.order_id;
+    const messageId = Number(activeBidState.telegram_message_id);
+
+    // Сбрасываем bot_state сразу
+    await supabaseAdmin
+      .from('tender_bids')
+      .update({ bot_state: 'idle', bot_state_updated_at: new Date().toISOString() })
+      .eq('order_id', orderId)
+      .eq('driver_id', driver.id);
+
+    // Проверяем лимит вопросов (max 3 per driver per order)
+    const { count } = await supabaseAdmin
+      .from('order_questions')
+      .select('id', { count: 'exact', head: true })
+      .eq('order_id', orderId)
+      .eq('driver_id', driver.id);
+
+    if ((count ?? 0) >= 3) {
+      const limitMsgs: Record<string, string> = {
+        ru: '❌ Вы уже задали максимальное количество вопросов (3).',
+        ka: '❌ თქვენ უკვე დასვით მაქსიმალური რაოდენობის კითხვები (3).',
+        en: '❌ You have already asked the maximum number of questions (3).',
+      };
+      await ctx.reply(limitMsgs[lang] ?? limitMsgs.ru);
+      if (messageId) await refreshCard(telegramId, messageId, orderId);
+      return;
+    }
+
+    // Сохраняем вопрос через API (AI dedup + translation)
+    const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL ?? 'https://mushebi.ge'}/api/questions/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order_id: orderId, driver_id: driver.id, question: text, lang }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      const errMsgs: Record<string, string> = {
+        ru: `❌ Не удалось отправить вопрос: ${err.error ?? 'ошибка'}`,
+        ka: `❌ კითხვის გაგზავნა ვერ მოხერხდა: ${err.error ?? 'შეცდომა'}`,
+        en: `❌ Failed to send question: ${err.error ?? 'error'}`,
+      };
+      await ctx.reply(errMsgs[lang] ?? errMsgs.ru);
+    }
+
+    if (messageId) await refreshCard(telegramId, messageId, orderId);
+    return;
+  }
+
+  // ─── Ожидание ЦЕНЫ (bot_state = 'bidding') ───────────────────────────────
+  if (activeBidState?.bot_state === 'bidding') {
+    const orderId = activeBidState.order_id;
+    const messageId = Number(activeBidState.telegram_message_id);
+
+    const amount = parseInt(text);
+    if (isNaN(amount) || amount <= 0) {
+      const errMsgs: Record<string, string> = {
+        ru: '❌ Введите корректную сумму числом, например: 150',
+        ka: '❌ შეიყვანეთ სწორი თანხა რიცხვით, მაგ: 150',
+        en: '❌ Enter a valid amount as a number, e.g.: 150',
+      };
+      await ctx.reply(errMsgs[lang] ?? errMsgs.ru);
+      return;
+    }
+
+    // Сохраняем ставку и сбрасываем bot_state
+    await supabaseAdmin.from('tender_bids').upsert(
+      {
+        order_id: orderId,
+        driver_id: driver.id,
+        amount,
+        status: 'pending',
+        bot_state: 'idle',
+        bot_state_updated_at: new Date().toISOString(),
+        telegram_message_id: activeBidState.telegram_message_id,
+      },
+      { onConflict: 'order_id,driver_id' }
+    );
+
+    if (messageId) await refreshCard(telegramId, messageId, orderId);
+    return;
+  }
+
+  // ─── Ожидание ответа клиенту (replyWaiting — in-memory для msg_client / sos) ─
+  const replyCtx = replyWaiting.get(telegramId);
+  if (replyCtx) {
+    replyWaiting.delete(telegramId);
+
+    if (replyCtx.orderToken.startsWith('__sos__')) {
+      const orderId = replyCtx.orderToken.replace('__sos__', '');
+      const newPrice = parseFloat(text.replace(/[^\d.]/g, ''));
+      if (isNaN(newPrice) || newPrice <= 0) {
+        await ctx.reply('❌ Неверный формат. Введите только число, например: 250');
+        replyWaiting.set(telegramId, replyCtx);
+        return;
+      }
+      await supabaseAdmin.from('tender_orders')
+        .update({ status: 'renegotiation', renegotiation_amount: newPrice })
+        .eq('id', orderId);
+      await ctx.reply(`⚠️ Запрос на пересмотр цены до ${newPrice} ₾ отправлен клиенту.`);
+      return;
+    }
+
+    await saveAndNotify(replyCtx.orderId, replyCtx.orderToken, driver.id, text);
+    const confirms: Record<string, string> = {
+      ru: '✅ Сообщение отправлено заказчику.',
+      ka: '✅ შეტყობინება გაიგზავნა კლიენტთან.',
+      en: '✅ Message sent to the client.',
+    };
+    const keyboard = new InlineKeyboard().text(
+      lang === 'ka' ? '💬 კვლავ დაწერა' : lang === 'en' ? '💬 Write again' : '💬 Написать ещё',
+      `msg_client:${replyCtx.orderId}`
+    );
+    await ctx.reply(confirms[lang] ?? confirms.ru, { reply_markup: keyboard });
+    return;
+  }
+
+  // ─── AI-советник (обычное сообщение зарегистрированного исполнителя) ──────
   const { data: activeBids } = await supabaseAdmin
     .from('tender_bids')
     .select('order_id, tender_orders(id, token, cargo_description, localized_description, status)')
@@ -258,9 +252,8 @@ bot.on('message:text', async (ctx) => {
 
   const activeOrders = (activeBids ?? [])
     .map(b => Array.isArray(b.tender_orders) ? b.tender_orders[0] : b.tender_orders)
-    .filter(o => o && ['bidding', 'selected', 'in_progress'].includes(o.status));
+    .filter(o => o && ['bidding', 'selected', 'in_progress'].includes((o as Record<string, string>).status));
 
-  // Если нет активных заказов
   if (activeOrders.length === 0) {
     const msgs: Record<string, string> = {
       ru: '📭 У вас нет активных заказов. Ожидайте новых заявок.',
@@ -271,28 +264,28 @@ bot.on('message:text', async (ctx) => {
     return;
   }
 
-  // Если ровно один активный заказ — используем его без вопросов
   if (activeOrders.length === 1) {
-    const order = activeOrders[0]!;
+    const order = activeOrders[0] as Record<string, string>;
     await supabaseAdmin.from('tender_drivers').update({ active_order_id: order.id }).eq('id', driver.id);
     await handleDriverMessage(ctx, driver, order.id, text, lang);
     return;
   }
 
   // Несколько заказов — спрашиваем к какому относится сообщение
-  // Сохраняем pending сообщение чтобы отправить после выбора
-  pendingMessages.set(telegramId, text);
+  // Store pending text in DB (no in-memory Map)
+  await supabaseAdmin.from('tender_drivers').update({ pending_message: text }).eq('id', driver.id);
 
   const localized = (o: Record<string, unknown>) => {
     const ld = o.localized_description as Record<string, string> | null;
-    return ld?.[lang] ?? ld?.ru ?? (o.cargo_description as string) ?? 'Заказ';
+    return ld?.[lang] ?? (ld as Record<string, string> | null)?.ru ?? (o.cargo_description as string) ?? 'Заказ';
   };
 
   const keyboard = new InlineKeyboard();
   for (const order of activeOrders) {
     if (!order) continue;
-    const label = localized(order as Record<string, unknown>).slice(0, 40);
-    keyboard.row().text(`📦 ${label}`, `select_order:${order.id}`);
+    const o = order as Record<string, unknown>;
+    const label = localized(o).slice(0, 40);
+    keyboard.row().text(`📦 ${label}`, `select_order:${(o as Record<string, string>).id}`);
   }
 
   const prompts: Record<string, string> = {
@@ -307,8 +300,15 @@ bot.on('message:text', async (ctx) => {
 
 bot.on('message:contact', async (ctx) => {
   const telegramId = ctx.from!.id;
-  const state = regSessions.get(telegramId);
-  if (!state || state.step !== 'phone') return;
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('id, reg_state')
+    .eq('telegram_id', telegramId)
+    .single();
+
+  if (!driver?.reg_state) return;
+  const state = driver.reg_state as Record<string, string>;
+  if (state.step !== 'phone') return;
 
   const raw = ctx.message.contact.phone_number.replace(/\s+/g, '');
   const normalized = normalizePhone(raw);
@@ -317,37 +317,38 @@ bot.on('message:contact', async (ctx) => {
     return;
   }
 
-  await proceedWithPhone(ctx, telegramId, state, normalized);
+  await proceedWithPhone(ctx, driver.id, state, normalized);
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function normalizePhone(raw: string): string | null {
-  // Убираем всё кроме цифр и ведущего +
   const digits = raw.replace(/[^\d+]/g, '');
   const withPlus = digits.startsWith('+') ? digits : `+${digits}`;
-  // Принимаем любой номер от 9 до 15 цифр после +
   return /^\+\d{9,15}$/.test(withPlus) ? withPlus : null;
 }
 
-async function proceedWithPhone(ctx: Context, telegramId: number, state: RegState, phone: string) {
+async function proceedWithPhone(ctx: Context, driverId: string, state: Record<string, string>, phone: string) {
   const { data: byPhone } = await supabaseAdmin
     .from('tender_drivers')
     .select('id')
     .eq('phone', phone)
+    .neq('id', driverId)
     .single();
 
   if (byPhone) {
     await ctx.reply('Этот номер уже зарегистрирован. Обратитесь к администратору.', {
       reply_markup: { remove_keyboard: true },
     });
-    regSessions.delete(telegramId);
+    await supabaseAdmin.from('tender_drivers').update({ reg_state: null }).eq('id', driverId);
     return;
   }
 
-  regSessions.set(telegramId, { ...state, step: 'lang', phone });
+  await supabaseAdmin.from('tender_drivers').update({
+    reg_state: { step: 'lang', name: state.name, phone },
+    phone,
+  }).eq('id', driverId);
 
-  // Убираем reply-keyboard и сразу показываем inline
   await ctx.reply('✅ Номер принят!', { reply_markup: { remove_keyboard: true } });
 
   const langKeyboard = new InlineKeyboard()
@@ -355,9 +356,7 @@ async function proceedWithPhone(ctx: Context, telegramId: number, state: RegStat
     .text('🇷🇺 Русский', 'reg_lang:ru')
     .text('🇬🇧 English', 'reg_lang:en');
 
-  await ctx.reply('Выберите язык / აირჩიეთ ენა / Choose language:', {
-    reply_markup: langKeyboard,
-  });
+  await ctx.reply('Выберите язык / აირჩიეთ ენა / Choose language:', { reply_markup: langKeyboard });
 }
 
 // ─── Callback: выбор языка → выбор специализации ─────────────────────────────
@@ -365,14 +364,24 @@ async function proceedWithPhone(ctx: Context, telegramId: number, state: RegStat
 bot.callbackQuery(/^reg_lang:(.+)$/, async (ctx) => {
   const telegramId = ctx.from!.id;
   const lang = ctx.match[1];
-  const state = regSessions.get(telegramId);
 
-  if (!state || state.step !== 'lang') {
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('id, reg_state')
+    .eq('telegram_id', telegramId)
+    .single();
+
+  if (!driver?.reg_state || (driver.reg_state as Record<string, string>).step !== 'lang') {
     await ctx.answerCallbackQuery();
     return;
   }
 
-  regSessions.set(telegramId, { ...state, step: 'spec', lang });
+  const state = driver.reg_state as Record<string, string>;
+  await supabaseAdmin.from('tender_drivers').update({
+    reg_state: { step: 'spec', name: state.name, phone: state.phone, lang },
+    driver_language: lang,
+  }).eq('id', driver.id);
+
   await ctx.answerCallbackQuery();
 
   const keyboard = new InlineKeyboard()
@@ -390,9 +399,20 @@ bot.callbackQuery(/^reg_lang:(.+)$/, async (ctx) => {
 bot.callbackQuery(/^reg_spec:(.+)$/, async (ctx) => {
   const telegramId = ctx.from!.id;
   const spec = ctx.match[1];
-  const state = regSessions.get(telegramId);
 
-  if (!state || state.step !== 'spec' || !state.name || !state.phone || !state.lang) {
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('id, reg_state')
+    .eq('telegram_id', telegramId)
+    .single();
+
+  if (!driver?.reg_state) {
+    await ctx.answerCallbackQuery({ text: 'Сессия истекла. Введите /start' });
+    return;
+  }
+
+  const state = driver.reg_state as Record<string, string>;
+  if (state.step !== 'spec' || !state.name || !state.phone || !state.lang) {
     await ctx.answerCallbackQuery({ text: 'Сессия истекла. Введите /start' });
     return;
   }
@@ -400,38 +420,29 @@ bot.callbackQuery(/^reg_spec:(.+)$/, async (ctx) => {
   await ctx.answerCallbackQuery();
   await ctx.editMessageText('⏳ Сохраняем данные...');
 
-  const { error } = await supabaseAdmin.from('tender_drivers').insert({
+  const { error } = await supabaseAdmin.from('tender_drivers').update({
     name: state.name,
     phone: state.phone,
     driver_language: state.lang,
     specialization: spec,
-    telegram_id: telegramId,
     status: 'pending',
-  });
-
-  regSessions.delete(telegramId);
+    reg_state: null,
+  }).eq('id', driver.id);
 
   if (error) {
-    console.error('[BOT REGISTER ERROR]', JSON.stringify(error));
-    await ctx.editMessageText(
-      `❌ Ошибка при регистрации.\n\nКод: ${error.code}\n${error.message}`
-    );
+    await ctx.editMessageText(`❌ Ошибка при регистрации.\n\nКод: ${error.code}\n${error.message}`);
     return;
   }
 
   await ctx.editMessageText(
-    `✅ *${state.name}*, вы зарегистрированы!\n\n` +
+    `✅ ${state.name}, вы зарегистрированы!\n\n` +
     `⏳ Ваша заявка отправлена администратору. После подтверждения вы начнёте получать заказы.\n\n` +
-    `📞 Телефон: ${state.phone}`,
-    { parse_mode: 'Markdown' }
+    `📞 Телефон: ${state.phone}`
   );
 
-  // Уведомление администратору с кнопками
   if (ADMIN_TELEGRAM_ID) {
     const specLabels: Record<string, string> = {
-      mover: '🚛 Грузчик',
-      driver: '🚐 Водитель',
-      handyman: '🔧 Разнорабочий',
+      mover: '🚛 Грузчик', driver: '🚐 Водитель', handyman: '🔧 Разнорабочий',
     };
     const adminKeyboard = new InlineKeyboard()
       .text('✅ Подтвердить', `admin_approve:${state.phone}`)
@@ -439,17 +450,14 @@ bot.callbackQuery(/^reg_spec:(.+)$/, async (ctx) => {
 
     await bot.api.sendMessage(
       ADMIN_TELEGRAM_ID,
-      `🆕 *Новый исполнитель ожидает подтверждения*\n\n` +
-      `👤 Имя: ${state.name}\n` +
-      `📞 Телефон: ${state.phone}\n` +
-      `💼 Специализация: ${specLabels[spec] ?? spec}\n` +
-      `🌐 Язык: ${state.lang}`,
-      { parse_mode: 'Markdown', reply_markup: adminKeyboard }
+      `🆕 Новый исполнитель ожидает подтверждения\n\n` +
+      `👤 Имя: ${state.name}\n📞 Телефон: ${state.phone}\n💼 Специализация: ${specLabels[spec] ?? spec}\n🌐 Язык: ${state.lang}`,
+      { reply_markup: adminKeyboard }
     );
   }
 });
 
-// ─── Кнопки админа: подтвердить / отклонить ──────────────────────────────────
+// ─── Кнопки админа ───────────────────────────────────────────────────────────
 
 bot.callbackQuery(/^admin_approve:(.+)$/, async (ctx) => {
   if (ADMIN_TELEGRAM_ID && ctx.from!.id !== ADMIN_TELEGRAM_ID) {
@@ -472,17 +480,12 @@ bot.callbackQuery(/^admin_approve:(.+)$/, async (ctx) => {
   }
 
   await ctx.answerCallbackQuery({ text: `✅ ${driver.name} подтверждён!` });
-  await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } });
-  await ctx.editMessageText(
-    ctx.callbackQuery.message?.text + `\n\n✅ *Подтверждён*`,
-    { parse_mode: 'Markdown' }
-  );
+  await ctx.editMessageText((ctx.callbackQuery.message?.text ?? '') + `\n\n✅ Подтверждён`);
 
   if (driver.telegram_id) {
     await bot.api.sendMessage(
       driver.telegram_id,
-      `✅ *Ваш аккаунт подтверждён!*\n\nТеперь вы будете получать новые заказы. Удачи! 🚀`,
-      { parse_mode: 'Markdown' }
+      `✅ Ваш аккаунт подтверждён!\n\nТеперь вы будете получать новые заказы. Удачи! 🚀`
     );
   }
 });
@@ -502,79 +505,14 @@ bot.callbackQuery(/^admin_reject:(.+)$/, async (ctx) => {
     .single();
 
   await ctx.answerCallbackQuery({ text: 'Отклонено' });
-  await ctx.editMessageText(
-    ctx.callbackQuery.message?.text + `\n\n❌ *Отклонён*`,
-    { parse_mode: 'Markdown' }
-  );
+  await ctx.editMessageText((ctx.callbackQuery.message?.text ?? '') + `\n\n❌ Отклонён`);
 
   if (driver?.telegram_id) {
-    await bot.api.sendMessage(
-      driver.telegram_id,
-      `❌ К сожалению, ваша заявка отклонена. Обратитесь к менеджеру для уточнения.`
-    );
+    await bot.api.sendMessage(driver.telegram_id, `❌ К сожалению, ваша заявка отклонена. Обратитесь к менеджеру для уточнения.`);
   }
 });
 
-
-async function saveAndNotify(orderId: string, orderToken: string, driverId: string, text: string) {
-  // Определяем язык исполнителя
-  const { data: driver } = await supabaseAdmin
-    .from('tender_drivers')
-    .select('driver_language')
-    .eq('id', driverId)
-    .single();
-  const driverLang = (driver?.driver_language as 'ru' | 'ka' | 'en') ?? 'ru';
-
-  // Переводим на русский для клиента
-  const translatedText = await translateChatMessage(text, driverLang, 'ru').catch(() => text);
-
-  // Сохраняем в order_messages
-  const { error: insertError } = await supabaseAdmin.from('order_messages').insert({
-    order_id: orderId,
-    sender_role: 'driver',
-    sender_id: driverId,
-    text,
-    translated_text: translatedText,
-    sender_lang: driverLang,
-  });
-  if (insertError) {
-    // fallback без новых колонок (если ещё не добавлены через SQL)
-    await supabaseAdmin.from('order_messages').insert({
-      order_id: orderId,
-      sender_role: 'driver',
-      sender_id: driverId,
-      text,
-    });
-  }
-
-  // Уведомляем клиента в WhatsApp
-  const { data: order } = await supabaseAdmin
-    .from('tender_orders')
-    .select('client_phone')
-    .eq('id', orderId)
-    .single();
-
-  if (!order?.client_phone) return;
-
-  const wappiToken = process.env.WAPPI_TOKEN;
-  const wappiProfile = process.env.WAPPI_PROFILE_ID;
-  if (!wappiToken || !wappiProfile) return;
-
-  const url = `https://mushebi.ge/tender/order/${orderToken}`;
-  const showOriginal = translatedText !== text;
-  const msg =
-    `💬 Исполнитель написал вам:\n\n"${translatedText}"` +
-    (showOriginal ? `\n(ориг: "${text}")` : '') +
-    `\n\nОткройте заказ: ${url}`;
-
-  await fetch(`https://wappi.pro/api/sync/message/send?profile_id=${wappiProfile}`, {
-    method: 'POST',
-    headers: { Authorization: wappiToken, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ body: msg, recipient: order.client_phone.replace('+', '') }),
-  }).catch(console.error);
-}
-
-// ─── /approve <phone> — одобрение исполнителя (только для админа) ─────────────
+// ─── /approve ─────────────────────────────────────────────────────────────────
 
 bot.command('approve', async (ctx) => {
   if (ADMIN_TELEGRAM_ID && ctx.from!.id !== ADMIN_TELEGRAM_ID) {
@@ -583,10 +521,7 @@ bot.command('approve', async (ctx) => {
   }
 
   const phone = ctx.match.trim();
-  if (!phone) {
-    await ctx.reply('Формат: /approve +995599123456');
-    return;
-  }
+  if (!phone) { await ctx.reply('Формат: /approve +995599123456'); return; }
 
   const { data: driver, error } = await supabaseAdmin
     .from('tender_drivers')
@@ -603,299 +538,190 @@ bot.command('approve', async (ctx) => {
 
   await ctx.reply(`✅ ${driver.name} (${phone}) подтверждён и теперь получает заказы.`);
 
-  // Уведомляем исполнителя
   if (driver.telegram_id) {
-    await bot.api.sendMessage(
-      driver.telegram_id,
-      `✅ *Ваш аккаунт подтверждён!*\n\nТеперь вы будете получать новые заказы. Удачи! 🚀`,
-      { parse_mode: 'Markdown' }
-    );
+    await bot.api.sendMessage(driver.telegram_id, `✅ Ваш аккаунт подтверждён!\n\nТеперь вы будете получать новые заказы. Удачи! 🚀`);
   }
 });
 
-// ─── Обработка ставок: callback_query ─────────────────────────────────────────
+// ─── Обработка callback-кнопок ────────────────────────────────────────────────
 
 bot.on('callback_query:data', async (ctx) => {
   const data = ctx.callbackQuery.data;
 
-  if (data.startsWith('bid:')) { await handleBid(ctx); return; }
-  if (data.startsWith('withdraw:')) { await handleWithdraw(ctx); return; }
-  if (data.startsWith('renegotiate:')) { await handleRenegotiate(ctx); return; }
-  if (data.startsWith('offer:')) { await handleOfferPrompt(ctx); return; }
+  if (data.startsWith('bid:'))          { await handleBid(ctx); return; }
+  if (data.startsWith('withdraw:'))     { await handleWithdraw(ctx); return; }
+  if (data.startsWith('renegotiate:'))  { await handleRenegotiate(ctx); return; }
+  if (data.startsWith('offer:'))        { await handleOfferPrompt(ctx); return; }
+  if (data.startsWith('ask_question:')) { await handleAskQuestion(ctx, data.slice('ask_question:'.length)); return; }
+  if (data.startsWith('cancel:'))       { await handleCancel(ctx, data.slice('cancel:'.length)); return; }
   if (data.startsWith('select_order:')) return;
-  if (data.startsWith('msg_client:')) return;
+  if (data.startsWith('msg_client:'))   return;
   if (data.startsWith('complete_order:')) return;
-  if (data.startsWith('sos_order:')) return;
-  if (data.startsWith('ask_question:')) {
-    await handleAskQuestion(ctx, data.slice('ask_question:'.length));
-    return;
-  }
+  if (data.startsWith('sos_order:'))    return;
 
   await ctx.answerCallbackQuery();
 });
 
+// ─── Ставка фиксированной суммой ─────────────────────────────────────────────
+
 async function handleBid(ctx: Context) {
   const parts = ctx.callbackQuery!.data!.split(':');
-  if (parts.length !== 3) {
-    await ctx.answerCallbackQuery({ text: 'Ошибка формата ставки' });
-    return;
-  }
+  if (parts.length !== 3) { await ctx.answerCallbackQuery({ text: 'Ошибка формата ставки' }); return; }
 
   const [, orderId, amountStr] = parts;
   const amount = parseFloat(amountStr);
-
-  if (isNaN(amount) || amount <= 0) {
-    await ctx.answerCallbackQuery({ text: 'Некорректная сумма' });
-    return;
-  }
+  if (isNaN(amount) || amount <= 0) { await ctx.answerCallbackQuery({ text: 'Некорректная сумма' }); return; }
 
   const { data: driver } = await supabaseAdmin
-    .from('tender_drivers')
-    .select('id')
-    .eq('telegram_id', ctx.from!.id)
-    .single();
+    .from('tender_drivers').select('id').eq('telegram_id', ctx.from!.id).single();
+  if (!driver) { await ctx.answerCallbackQuery({ text: 'Вы не зарегистрированы. Введите /start' }); return; }
 
-  if (!driver) {
-    await ctx.answerCallbackQuery({ text: 'Вы не зарегистрированы. Введите /start' });
-    return;
-  }
-
-  // Запоминаем с каким заказом работает исполнитель — для AI-советника
-  await supabaseAdmin
-    .from('tender_drivers')
-    .update({ active_order_id: orderId })
-    .eq('id', driver.id);
+  await supabaseAdmin.from('tender_drivers').update({ active_order_id: orderId }).eq('id', driver.id);
 
   const { data: order } = await supabaseAdmin
-    .from('tender_orders')
-    .select('status')
-    .eq('id', orderId)
-    .single();
-
+    .from('tender_orders').select('status').eq('id', orderId).single();
   if (!order || order.status !== 'bidding') {
     await ctx.answerCallbackQuery({ text: 'Тендер уже закрыт', show_alert: true });
     await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } });
     return;
   }
 
-  const { error: upsertError } = await supabaseAdmin
-    .from('tender_bids')
-    .upsert(
-      { order_id: orderId, driver_id: driver.id, amount, status: 'pending',
-        telegram_message_id: ctx.callbackQuery!.message?.message_id ?? null },
-      { onConflict: 'order_id,driver_id' }
-    );
-
-  if (upsertError) {
-    await ctx.answerCallbackQuery({ text: 'Ошибка сохранения. Попробуйте ещё раз.' });
-    return;
-  }
+  const msgId = ctx.callbackQuery!.message?.message_id ?? null;
+  await supabaseAdmin.from('tender_bids').upsert(
+    { order_id: orderId, driver_id: driver.id, amount, status: 'pending',
+      bot_state: 'idle', bot_state_updated_at: new Date().toISOString(),
+      telegram_message_id: msgId },
+    { onConflict: 'order_id,driver_id' }
+  );
 
   await ctx.answerCallbackQuery({ text: `Ставка ${amount} ₾ принята!` });
-  const msgId = ctx.callbackQuery!.message?.message_id;
-  if (msgId) await refreshOrderCard(ctx.from!.id, msgId, orderId);
+  if (msgId) await refreshCard(ctx.from!.id, msgId, orderId);
 }
+
+// ─── Отозвать ставку ──────────────────────────────────────────────────────────
 
 async function handleWithdraw(ctx: Context) {
   const orderId = ctx.callbackQuery!.data!.split(':')[1];
-
   const { data: driver } = await supabaseAdmin
-    .from('tender_drivers')
-    .select('id')
-    .eq('telegram_id', ctx.from!.id)
-    .single();
-
+    .from('tender_drivers').select('id').eq('telegram_id', ctx.from!.id).single();
   if (!driver) { await ctx.answerCallbackQuery(); return; }
 
-  await supabaseAdmin
-    .from('tender_bids')
-    .update({ status: 'withdrawn' })
-    .eq('order_id', orderId)
-    .eq('driver_id', driver.id);
+  await supabaseAdmin.from('tender_bids')
+    .update({ status: 'withdrawn', bot_state: 'idle' })
+    .eq('order_id', orderId).eq('driver_id', driver.id);
 
   await ctx.answerCallbackQuery({ text: 'Ставка отозвана.' });
   const msgId = ctx.callbackQuery!.message?.message_id;
-  if (msgId) await refreshOrderCard(ctx.from!.id, msgId, orderId);
+  if (msgId) await refreshCard(ctx.from!.id, msgId, orderId);
 }
+
+// ─── Пересмотр цены (renegotiate) ────────────────────────────────────────────
 
 async function handleRenegotiate(ctx: Context) {
   const orderId = ctx.callbackQuery!.data!.split(':')[1];
   await ctx.answerCallbackQuery();
-  const msgId = ctx.callbackQuery!.message?.message_id;
-  offerWaiting.set(ctx.from!.id, { orderId, messageId: msgId });
-  const lang = (await supabaseAdmin.from('tender_drivers').select('driver_language').eq('telegram_id', ctx.from!.id).single()).data?.driver_language ?? 'ru';
-  const prompts: Record<string, string> = {
-    ru: '✏️ Введите новую цену (число):',
-    ka: '✏️ შეიყვანეთ ახალი ფასი (რიცხვი):',
-    en: '✏️ Enter new price (number):',
-  };
-  await ctx.reply(prompts[lang] ?? prompts.ru);
+
+  const { data: dr } = await supabaseAdmin
+    .from('tender_drivers').select('driver_language').eq('telegram_id', ctx.from!.id).single();
+  const lang = dr?.driver_language ?? 'ru';
+
+  const msgId = ctx.callbackQuery!.message?.message_id ?? null;
+
+  // Set bidding state to collect new price
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers').select('id').eq('telegram_id', ctx.from!.id).single();
+  if (driver) {
+    await supabaseAdmin.from('tender_bids').update({
+      bot_state: 'bidding', bot_state_updated_at: new Date().toISOString(),
+      telegram_message_id: msgId,
+    }).eq('order_id', orderId).eq('driver_id', driver.id);
+  }
+
+  if (msgId) await refreshCard(ctx.from!.id, msgId, orderId);
 }
 
-// ─── /newprice [order_id] [amount] ───────────────────────────────────────────
-
-bot.command('newprice', async (ctx) => {
-  const args = ctx.match.trim().split(' ');
-  if (args.length !== 2) {
-    await ctx.reply('Формат: /newprice <order_id> <сумма>');
-    return;
-  }
-
-  const [orderId, amountStr] = args;
-  const amount = parseFloat(amountStr);
-
-  if (isNaN(amount) || amount <= 0) {
-    await ctx.reply('Некорректная сумма.');
-    return;
-  }
-
-  const { data: driver } = await supabaseAdmin
-    .from('tender_drivers')
-    .select('id')
-    .eq('telegram_id', ctx.from!.id)
-    .single();
-
-  if (!driver) { await ctx.reply('Вы не зарегистрированы. Введите /start'); return; }
-
-  const { data: bid } = await supabaseAdmin
-    .from('tender_bids')
-    .select('id')
-    .eq('order_id', orderId)
-    .eq('driver_id', driver.id)
-    .eq('status', 'winner')
-    .single();
-
-  if (!bid) {
-    await ctx.reply('Вы не являетесь выбранным исполнителем этого заказа.');
-    return;
-  }
-
-  const { error } = await supabaseAdmin
-    .from('tender_orders')
-    .update({ status: 'renegotiation', renegotiation_amount: amount })
-    .eq('id', orderId)
-    .eq('status', 'selected');
-
-  if (error) {
-    await ctx.reply('Не удалось отправить запрос. Обратитесь к менеджеру.');
-    return;
-  }
-
-  await ctx.reply(
-    `⚠️ Запрос на пересмотр цены до *${amount} ₾* отправлен клиенту.`,
-    { parse_mode: 'Markdown' }
-  );
-});
-
-// ─── /offer [order_id] [amount] [comment...] ─────────────────────────────────
+// ─── Своя цена (offer) ────────────────────────────────────────────────────────
 
 async function handleOfferPrompt(ctx: Context) {
   const orderId = ctx.callbackQuery!.data!.split(':')[1];
-  const messageId = ctx.callbackQuery!.message?.message_id;
+  const messageId = ctx.callbackQuery!.message?.message_id ?? null;
   await ctx.answerCallbackQuery();
-  offerWaiting.set(ctx.from!.id, { orderId, messageId });
-  const lang = (await supabaseAdmin.from('tender_drivers').select('driver_language').eq('telegram_id', ctx.from!.id).single()).data?.driver_language ?? 'ru';
-  const prompts: Record<string, string> = {
-    ru: '✍️ Введите вашу цену (только число):',
-    ka: '✍️ შეიყვანეთ თქვენი ფასი (რიცხვი):',
-    en: '✍️ Enter your price (number only):',
-  };
-  await ctx.reply(prompts[lang] ?? prompts.ru);
-}
-
-bot.command('offer', async (ctx) => {
-  const parts = ctx.match.trim().split(' ');
-  if (parts.length < 2) {
-    await ctx.reply('Формат: /offer <order_id> <цена> [комментарий]');
-    return;
-  }
-
-  const [orderId, amountStr, ...commentParts] = parts;
-  const amount = parseFloat(amountStr);
-  const comment = commentParts.join(' ').trim() || null;
-
-  if (isNaN(amount) || amount <= 0) {
-    await ctx.reply('Некорректная сумма.');
-    return;
-  }
 
   const { data: driver } = await supabaseAdmin
-    .from('tender_drivers')
-    .select('id')
-    .eq('telegram_id', ctx.from!.id)
-    .single();
+    .from('tender_drivers').select('id').eq('telegram_id', ctx.from!.id).single();
+  if (!driver) return;
 
-  if (!driver) { await ctx.reply('Вы не зарегистрированы. Введите /start'); return; }
-
-  const { data: order } = await supabaseAdmin
-    .from('tender_orders')
-    .select('status')
-    .eq('id', orderId)
-    .single();
-
-  if (!order || order.status !== 'bidding') {
-    await ctx.reply('Тендер закрыт или не существует.');
-    return;
-  }
-
-  const sent = await ctx.reply('Отправляем ставку…');
-
-  const { error } = await supabaseAdmin
-    .from('tender_bids')
-    .upsert(
-      { order_id: orderId, driver_id: driver.id, amount, comment, status: 'pending',
-        telegram_message_id: sent.message_id },
-      { onConflict: 'order_id,driver_id' }
-    );
-
-  if (error) { await ctx.reply('Ошибка отправки. Попробуйте ещё раз.'); return; }
-
-  const actionKeyboard = new InlineKeyboard()
-    .text('✏️ Изменить цену', `renegotiate:${orderId}`)
-    .text('❌ Отозвать', `withdraw:${orderId}`);
-
-  await ctx.api.editMessageText(
-    ctx.from!.id, sent.message_id,
-    `✅ Ставка *${amount} ₾* отправлена клиенту.` +
-      (comment ? `\n💬 "${comment}"` : '') + '\n\nОжидайте решения.',
-    { parse_mode: 'Markdown', reply_markup: actionKeyboard }
+  await supabaseAdmin.from('tender_bids').upsert(
+    {
+      order_id: orderId,
+      driver_id: driver.id,
+      amount: 0,
+      status: 'pending',
+      bot_state: 'bidding',
+      bot_state_updated_at: new Date().toISOString(),
+      telegram_message_id: messageId,
+    },
+    { onConflict: 'order_id,driver_id' }
   );
-});
 
-// ─── ❓ Задать вопрос клиенту ────────────────────────────────────────────────
+  if (messageId) await refreshCard(ctx.from!.id, messageId, orderId);
+}
+
+// ─── Задать вопрос клиенту ────────────────────────────────────────────────────
 
 async function handleAskQuestion(ctx: Context, orderId: string) {
   await ctx.answerCallbackQuery();
 
   const { data: driver } = await supabaseAdmin
-    .from('tender_drivers')
-    .select('id, driver_language, status')
-    .eq('telegram_id', ctx.from!.id)
-    .single();
-
+    .from('tender_drivers').select('id, driver_language, status').eq('telegram_id', ctx.from!.id).single();
   if (!driver || driver.status !== 'active') return;
 
   const { data: order } = await supabaseAdmin
-    .from('tender_orders')
-    .select('token, status')
-    .eq('id', orderId)
-    .single();
-
+    .from('tender_orders').select('status').eq('id', orderId).single();
   if (!order || !['bidding', 'selected'].includes(order.status)) {
-    await ctx.reply('❌ Заказ закрыт для вопросов.');
+    const lang = driver.driver_language ?? 'ru';
+    const msgs: Record<string, string> = {
+      ru: '❌ Заказ закрыт для вопросов.',
+      ka: '❌ შეკვეთა დახურულია კითხვებისთვის.',
+      en: '❌ Order is closed for questions.',
+    };
+    await ctx.reply(msgs[lang] ?? msgs.ru);
     return;
   }
 
-  const messageId = ctx.callbackQuery?.message?.message_id;
-  questionWaiting.set(ctx.from!.id, { orderId, orderToken: order.token, messageId });
+  const messageId = ctx.callbackQuery?.message?.message_id ?? null;
 
-  const lang = driver.driver_language ?? 'ru';
-  const prompts: Record<string, string> = {
-    ru: '❓ Напишите ваш вопрос клиенту:',
-    ka: '❓ დაწერეთ თქვენი კითხვა კლიენტს:',
-    en: '❓ Type your question to the client:',
-  };
-  await ctx.reply(prompts[lang] ?? prompts.ru);
+  await supabaseAdmin.from('tender_bids').upsert(
+    {
+      order_id: orderId,
+      driver_id: driver.id,
+      amount: 0,
+      status: 'pending',
+      bot_state: 'asking',
+      bot_state_updated_at: new Date().toISOString(),
+      telegram_message_id: messageId,
+    },
+    { onConflict: 'order_id,driver_id' }
+  );
+
+  if (messageId) await refreshCard(ctx.from!.id, messageId, orderId);
+}
+
+// ─── Отмена (cancel) ─────────────────────────────────────────────────────────
+
+async function handleCancel(ctx: Context, orderId: string) {
+  await ctx.answerCallbackQuery();
+
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers').select('id').eq('telegram_id', ctx.from!.id).single();
+  if (!driver) return;
+
+  await supabaseAdmin.from('tender_bids')
+    .update({ bot_state: 'idle', bot_state_updated_at: new Date().toISOString() })
+    .eq('order_id', orderId).eq('driver_id', driver.id);
+
+  const msgId = ctx.callbackQuery!.message?.message_id;
+  if (msgId) await refreshCard(ctx.from!.id, msgId, orderId);
 }
 
 // ─── 💬 Написать клиенту ─────────────────────────────────────────────────────
@@ -905,19 +731,11 @@ bot.callbackQuery(/^msg_client:(.+)$/, async (ctx) => {
   await ctx.answerCallbackQuery();
 
   const { data: driver } = await supabaseAdmin
-    .from('tender_drivers')
-    .select('id, driver_language')
-    .eq('telegram_id', ctx.from!.id)
-    .single();
-
+    .from('tender_drivers').select('id, driver_language').eq('telegram_id', ctx.from!.id).single();
   if (!driver) return;
 
   const { data: order } = await supabaseAdmin
-    .from('tender_orders')
-    .select('token')
-    .eq('id', orderId)
-    .single();
-
+    .from('tender_orders').select('token').eq('id', orderId).single();
   if (!order) return;
 
   replyWaiting.set(ctx.from!.id, { orderId, orderToken: order.token });
@@ -940,35 +758,17 @@ bot.callbackQuery(/^complete_order:(.+)$/, async (ctx) => {
   const { data: driver } = await supabaseAdmin
     .from('tender_drivers')
     .select('id, name, driver_language, completed_orders, total_earned')
-    .eq('telegram_id', ctx.from!.id)
-    .single();
-
+    .eq('telegram_id', ctx.from!.id).single();
   if (!driver) return;
 
   const { data: order } = await supabaseAdmin
-    .from('tender_orders')
-    .select('id, status')
-    .eq('id', orderId)
-    .eq('executor_id', driver.id)
-    .single();
+    .from('tender_orders').select('id, status').eq('id', orderId).eq('executor_id', driver.id).single();
+  if (!order || order.status === 'completed') { await ctx.reply('Заказ уже завершён.'); return; }
 
-  if (!order || order.status === 'completed') {
-    await ctx.reply('Заказ уже завершён.');
-    return;
-  }
+  await supabaseAdmin.from('tender_orders').update({ status: 'completed' }).eq('id', orderId);
 
-  await supabaseAdmin.from('tender_orders')
-    .update({ status: 'completed' })
-    .eq('id', orderId);
-
-  // Обновляем статистику исполнителя
   const { data: bid } = await supabaseAdmin
-    .from('tender_bids')
-    .select('amount')
-    .eq('order_id', orderId)
-    .eq('driver_id', driver.id)
-    .eq('status', 'winner')
-    .single();
+    .from('tender_bids').select('amount').eq('order_id', orderId).eq('driver_id', driver.id).eq('status', 'winner').single();
 
   await supabaseAdmin.from('tender_drivers').update({
     completed_orders: (driver.completed_orders ?? 0) + 1,
@@ -978,29 +778,21 @@ bot.callbackQuery(/^complete_order:(.+)$/, async (ctx) => {
 
   const lang = driver.driver_language ?? 'ru';
   const msgs: Record<string, string> = {
-    ru: `✅ *Заказ завершён!*\n\nОтличная работа, ${driver.name}! 💪\nЗаработано: ${bid?.amount ?? 0} ₾`,
-    ka: `✅ *შეკვეთა დასრულდა!*\n\nშესანიშნავი სამუშაო, ${driver.name}! 💪\nგამომუშავებული: ${bid?.amount ?? 0} ₾`,
-    en: `✅ *Order completed!*\n\nGreat work, ${driver.name}! 💪\nEarned: ${bid?.amount ?? 0} ₾`,
+    ru: `✅ Заказ завершён!\n\nОтличная работа, ${driver.name}! 💪\nЗаработано: ${bid?.amount ?? 0} ₾`,
+    ka: `✅ შეკვეთა დასრულდა!\n\nშესანიშნავი სამუშაო, ${driver.name}! 💪\nგამომუშავებული: ${bid?.amount ?? 0} ₾`,
+    en: `✅ Order completed!\n\nGreat work, ${driver.name}! 💪\nEarned: ${bid?.amount ?? 0} ₾`,
   };
-
-  await ctx.editMessageText(msgs[lang] ?? msgs.ru, {
-    parse_mode: 'Markdown',
-    reply_markup: { inline_keyboard: [] },
-  });
+  await ctx.editMessageText(msgs[lang] ?? msgs.ru, { reply_markup: { inline_keyboard: [] } });
 });
 
-// ─── ⚠️ Форс-мажор (пересмотр цены) ─────────────────────────────────────────
+// ─── ⚠️ Форс-мажор ───────────────────────────────────────────────────────────
 
 bot.callbackQuery(/^sos_order:(.+)$/, async (ctx) => {
   const orderId = ctx.match[1];
   await ctx.answerCallbackQuery();
 
   const { data: driver } = await supabaseAdmin
-    .from('tender_drivers')
-    .select('id, driver_language')
-    .eq('telegram_id', ctx.from!.id)
-    .single();
-
+    .from('tender_drivers').select('id, driver_language').eq('telegram_id', ctx.from!.id).single();
   if (!driver) return;
 
   replyWaiting.set(ctx.from!.id, { orderId, orderToken: `__sos__${orderId}` });
@@ -1019,24 +811,18 @@ bot.callbackQuery(/^sos_order:(.+)$/, async (ctx) => {
 bot.callbackQuery(/^select_order:(.+)$/, async (ctx) => {
   const orderId = ctx.match[1];
   const telegramId = ctx.from!.id;
-
   await ctx.answerCallbackQuery();
 
   const { data: driver } = await supabaseAdmin
     .from('tender_drivers')
-    .select('id, name, status, driver_language')
-    .eq('telegram_id', telegramId)
-    .single();
-
+    .select('id, name, status, driver_language, pending_message')
+    .eq('telegram_id', telegramId).single();
   if (!driver || driver.status !== 'active') return;
 
-  // Запоминаем выбранный заказ
-  await supabaseAdmin.from('tender_drivers').update({ active_order_id: orderId }).eq('id', driver.id);
-
-  const pending = pendingMessages.get(telegramId);
-  pendingMessages.delete(telegramId);
+  await supabaseAdmin.from('tender_drivers').update({ active_order_id: orderId, pending_message: null }).eq('id', driver.id);
 
   const lang = driver.driver_language ?? 'ru';
+  const pending = driver.pending_message as string | null;
 
   if (pending) {
     await ctx.editMessageText('✅ Заказ выбран. Обрабатываю...');
@@ -1050,6 +836,8 @@ bot.callbackQuery(/^select_order:(.+)$/, async (ctx) => {
     await ctx.editMessageText(confirms[lang] ?? confirms.ru);
   }
 });
+
+// ─── AI-советник исполнителя ──────────────────────────────────────────────────
 
 async function handleDriverMessage(
   ctx: Context,
@@ -1075,145 +863,50 @@ async function handleDriverMessage(
   }
 }
 
-// ─── Живая карточка заказа ───────────────────────────────────────────────────
+// ─── saveAndNotify (msg_client flow) ─────────────────────────────────────────
 
-async function refreshOrderCard(telegramId: number, messageId: number, orderId: string) {
-  const { data: order } = await supabaseAdmin
-    .from('tender_orders')
-    .select('id, token, cargo_description, localized_description, scheduled_at, notes, media_urls, status, category, client_budget')
-    .eq('id', orderId)
-    .single();
-  if (!order) return;
-
+async function saveAndNotify(orderId: string, orderToken: string, driverId: string, text: string) {
   const { data: driver } = await supabaseAdmin
-    .from('tender_drivers')
-    .select('id, driver_language')
-    .eq('telegram_id', telegramId)
-    .single();
-  if (!driver) return;
+    .from('tender_drivers').select('driver_language').eq('id', driverId).single();
+  const driverLang = (driver?.driver_language as 'ru' | 'ka' | 'en') ?? 'ru';
+  const translatedText = await translateChatMessage(text, driverLang, 'ru').catch(() => text);
 
-  const lang = driver.driver_language ?? 'ru';
-
-  // Текущая ставка исполнителя
-  const { data: bid } = await supabaseAdmin
-    .from('tender_bids')
-    .select('amount, status')
-    .eq('order_id', orderId)
-    .eq('driver_id', driver.id)
-    .single();
-
-  // Вопросы исполнителя по этому заказу
-  const { data: questions } = await supabaseAdmin
-    .from('order_questions')
-    .select('question_original, answer_translated, status')
-    .eq('order_id', orderId)
-    .eq('driver_id', driver.id)
-    .order('created_at', { ascending: true });
-
-  const localized = order.localized_description as Record<string, string> | null;
-  const description = localized?.[lang] ?? localized?.['ru'] ?? order.cargo_description ?? 'не указано';
-  const budget = order.client_budget as number | null;
-  const hasMedia = Array.isArray(order.media_urls) && order.media_urls.length > 0;
-
-  const headers: Record<string, string> = {
-    ru: '📦 ЗАКАЗ — mushebi.ge', ka: '📦 შეკვეთა — mushebi.ge', en: '📦 ORDER — mushebi.ge',
-  };
-
-  let text = `${headers[lang] ?? headers.ru}\n\n📋 ${description}\n`;
-  if (budget) text += (lang === 'ka' ? `💰 ბიუჯეტი: ${budget} ₾\n` : lang === 'en' ? `💰 Budget: up to ${budget} ₾\n` : `💰 Бюджет: до ${budget} ₾\n`);
-  if (hasMedia) text += (lang === 'ka' ? '📷 ფოტო არის\n' : lang === 'en' ? '📷 Has photos\n' : '📷 Есть фото\n');
-
-  // Вопросы и ответы
-  if (questions && questions.length > 0) {
-    text += '\n';
-    for (const q of questions) {
-      const ans = q.answer_translated as Record<string, string> | null;
-      const ansText = ans?.[lang] ?? ans?.['ru'];
-      if (q.status === 'answered' && ansText) {
-        text += `❓ ${q.question_original}\n💬 ${ansText}\n`;
-      } else {
-        text += `❓ ${q.question_original}\n⏳ ${lang === 'ka' ? 'პასუხს ელოდება' : lang === 'en' ? 'Awaiting answer' : 'Ожидает ответа'}\n`;
-      }
-    }
+  const { error: insertError } = await supabaseAdmin.from('order_messages').insert({
+    order_id: orderId, sender_role: 'driver', sender_id: driverId,
+    text, translated_text: translatedText, sender_lang: driverLang,
+  });
+  if (insertError) {
+    await supabaseAdmin.from('order_messages').insert({
+      order_id: orderId, sender_role: 'driver', sender_id: driverId, text,
+    });
   }
 
-  // Статус ставки
-  const keyboard = new InlineKeyboard();
-  if (bid && bid.status === 'pending' && bid.amount > 0) {
-    text += `\n✅ ${lang === 'ka' ? 'თქვენი შეთავაზება' : lang === 'en' ? 'Your bid' : 'Ваша ставка'}: ${bid.amount} ₾`;
-    keyboard.text(lang === 'ka' ? '✏️ შეცვლა' : lang === 'en' ? '✏️ Change price' : '✏️ Изменить цену', `offer:${orderId}`)
-      .text(lang === 'ka' ? '❌ გაუქმება' : lang === 'en' ? '❌ Withdraw' : '❌ Отозвать', `withdraw:${orderId}`);
-    keyboard.row().text(lang === 'ka' ? '❓ კითხვა' : lang === 'en' ? '❓ Ask question' : '❓ Задать вопрос', `ask_question:${orderId}`);
-  } else if (!bid || bid.amount === 0) {
-    BID_AMOUNTS.forEach(a => keyboard.text(`${a} ₾`, `bid:${orderId}:${a}`));
-    keyboard.row().text(lang === 'ka' ? '✍️ სხვა ფასი' : lang === 'en' ? '✍️ Custom price' : '✍️ Своя цена', `offer:${orderId}`);
-    keyboard.row().text(lang === 'ka' ? '❓ კითხვა' : lang === 'en' ? '❓ Ask question' : '❓ Задать вопрос', `ask_question:${orderId}`);
-  }
+  const { data: order } = await supabaseAdmin
+    .from('tender_orders').select('client_phone').eq('id', orderId).single();
+  if (!order?.client_phone) return;
 
-  await bot.api.editMessageText(telegramId, messageId, text, {
-    reply_markup: keyboard,
-  }).catch(() => {});
+  const wappiToken = process.env.WAPPI_TOKEN;
+  const wappiProfile = process.env.WAPPI_PROFILE_ID;
+  if (!wappiToken || !wappiProfile) return;
+
+  const url = `https://mushebi.ge/tender/order/${orderToken}`;
+  const showOriginal = translatedText !== text;
+  const msg =
+    `💬 Исполнитель написал вам:\n\n"${translatedText}"` +
+    (showOriginal ? `\n(ориг: "${text}")` : '') +
+    `\n\nОткройте заказ: ${url}`;
+
+  await fetch(`https://wappi.pro/api/sync/message/send?profile_id=${wappiProfile}`, {
+    method: 'POST',
+    headers: { Authorization: wappiToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ body: msg, recipient: order.client_phone.replace('+', '') }),
+  }).catch(console.error);
 }
 
-// ─── Рассылка заказа всем активным водителям ─────────────────────────────────
+// ─── Рассылка заказа всем активным исполнителям ───────────────────────────────
 
 const BID_AMOUNTS = [100, 130, 150, 180];
 
-const SPEC_LABELS: Record<string, string> = {
-  mover: '🚛 Грузчик',
-  driver: '🚐 Водитель',
-  handyman: '🔧 Разнорабочий',
-};
-
-function buildOrderText(
-  order: Record<string, unknown>,
-  lang: string,
-  driverName: string
-): string {
-  // Используем локализованное описание если оно есть (после AI-обработки)
-  const localized = order.localized_description as Record<string, string> | null;
-  const description = localized?.[lang] ?? localized?.['ru'] ?? order.cargo_description ?? 'не указано';
-
-  const scheduledAt = order.scheduled_at as string | null;
-  const notes = order.notes as string | null;
-  const hasMedia = Array.isArray(order.media_urls) && order.media_urls.length > 0;
-
-  const when = scheduledAt
-    ? new Date(scheduledAt).toLocaleString(lang === 'ka' ? 'ka-GE' : lang === 'en' ? 'en-US' : 'ru-RU', { timeZone: 'Asia/Tbilisi' })
-    : (lang === 'ka' ? 'რაც შეიძლება მალე' : lang === 'en' ? 'As soon as possible' : 'как можно скорее');
-
-  const headers: Record<string, string> = {
-    ru: `📦 *НОВЫЙ ЗАКАЗ — mushebi.ge*`,
-    ka: `📦 *ახალი შეკვეთა — mushebi.ge*`,
-    en: `📦 *NEW ORDER — mushebi.ge*`,
-  };
-
-  const labels: Record<string, Record<string, string>> = {
-    ru: { when: '📅 Когда', task: '📋 Задача', notes: '📝 Примечания', media: '📷 Есть фото', bid: '💰 Выберите ставку' },
-    ka: { when: '📅 როდის', task: '📋 დავალება', notes: '📝 შენიშვნები', media: '📷 ფოტო არის', bid: '💰 აირჩიეთ შეთავაზება' },
-    en: { when: '📅 When', task: '📋 Task', notes: '📝 Notes', media: '📷 Has photos', bid: '💰 Choose your bid' },
-  };
-
-  const l = labels[lang] ?? labels['ru'];
-  const header = headers[lang] ?? headers['ru'];
-  const budget = order.client_budget as number | null;
-
-  const budgetLine = budget
-    ? (lang === 'ka' ? `💰 ბიუჯეტი: მაქსიმუმ ${budget} ₾\n` : lang === 'en' ? `💰 Budget: up to ${budget} ₾\n` : `💰 Бюджет клиента: до ${budget} ₾\n`)
-    : '';
-
-  return (
-    `${header}\n\n` +
-    `${l.task}: ${description}\n` +
-    `${l.when}: ${when}\n` +
-    budgetLine +
-    (notes ? `${l.notes}: ${notes}\n` : '') +
-    (hasMedia ? `${l.media}\n` : '') +
-    `\n${l.bid}:`
-  );
-}
-
-// Какие специализации получают заказы какой категории
 const CATEGORY_TO_SPECS: Record<string, string[]> = {
   moving:      ['mover', 'driver', 'moving', 'handyman'],
   transport:   ['driver', 'mover', 'moving'],
@@ -1227,10 +920,9 @@ const CATEGORY_TO_SPECS: Record<string, string[]> = {
 export async function sendTenderToDrivers(orderId: string): Promise<void> {
   const { data: order } = await supabaseAdmin
     .from('tender_orders')
-    .select('id, token, cargo_description, localized_description, scheduled_at, notes, media_urls, status, category, client_budget')
+    .select('id, order_number, token, cargo_description, localized_description, scheduled_at, notes, media_urls, status, category, client_budget')
     .eq('id', orderId)
     .single();
-
   if (!order) return;
 
   const category = (order.category as string) ?? 'general';
@@ -1242,11 +934,9 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
     .eq('status', 'active')
     .not('telegram_id', 'is', null);
 
-  // Фильтруем по специализации (если у исполнителя нет специализации — показываем всё)
   const filteredDrivers = (drivers ?? []).filter(
     (d) => !d.specialization || allowedSpecs.includes(d.specialization)
   );
-
   if (filteredDrivers.length === 0) return;
 
   const hasMedia = Array.isArray(order.media_urls) && order.media_urls.length > 0;
@@ -1254,31 +944,30 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
   for (const driver of filteredDrivers) {
     if (!driver.telegram_id) continue;
     try {
-      const lang = driver.driver_language ?? 'ru';
-      const text = buildOrderText(order as Record<string, unknown>, lang, driver.name);
+      const lang = (driver.driver_language ?? 'ru') as string;
 
-      // Ссылка на заказ с driver_id — чтобы исполнитель мог задавать вопросы
-      const orderUrl = `https://mushebi.ge/feed/${order.token}?driver_id=${driver.id}`;
-
-      const keyboard = new InlineKeyboard();
-      BID_AMOUNTS.forEach((amount) => { keyboard.text(`${amount} ₾`, `bid:${orderId}:${amount}`); });
-      keyboard.row().text('✍️ Своя цена', `offer:${orderId}`);
-      keyboard.row().text('❓ Задать вопрос клиенту', `ask_question:${orderId}`);
+      // Используем buildCard() — единственный источник правды
+      const { text, keyboard } = buildCard(
+        order as CardOrder,
+        { id: driver.id, driver_language: lang, telegram_id: driver.telegram_id },
+        null, // нет ставки при первой отправке
+        [],
+        [],
+      );
 
       const mediaUrls = order.media_urls as string[] | null;
       const images = mediaUrls ? mediaUrls.filter(u => !u.match(/\.(mp4|mov|webm)$/i)) : [];
       const videos = mediaUrls ? mediaUrls.filter(u => u.match(/\.(mp4|mov|webm)$/i)) : [];
 
       let sent: { message_id: number };
+      let cardType: 'text' | 'photo' = 'text';
 
       if (images.length >= 1) {
-        // Первое фото — caption без Markdown (пользовательский текст может ломать парсер)
-        const plainCaption = text.replace(/\*/g, '').slice(0, 1024);
+        cardType = 'photo';
         sent = await bot.api.sendPhoto(driver.telegram_id, images[0], {
-          caption: plainCaption,
+          caption: text.slice(0, 1024),
           reply_markup: keyboard,
         });
-        // Остальные фото — медиагруппой следом
         if (images.length > 1) {
           await bot.api.sendMediaGroup(
             driver.telegram_id,
@@ -1286,29 +975,28 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
           ).catch(() => {});
         }
       } else {
-        // Нет фото — просто карточка с кнопками
-        sent = await bot.api.sendMessage(driver.telegram_id, text, {
-          parse_mode: 'Markdown',
-          reply_markup: keyboard,
-        });
+        sent = await bot.api.sendMessage(driver.telegram_id, text, { reply_markup: keyboard });
       }
 
-      // Видео — по одному после основного сообщения
       for (const url of videos.slice(0, 3)) {
         await bot.api.sendVideo(driver.telegram_id, url).catch(() => {});
       }
 
-      // Сохраняем telegram_chat_id для уведомлений об ответах
       if (!driver.telegram_chat_id) {
-        await supabaseAdmin
-          .from('tender_drivers')
-          .update({ telegram_chat_id: driver.telegram_id })
-          .eq('id', driver.id);
+        await supabaseAdmin.from('tender_drivers').update({ telegram_chat_id: driver.telegram_id }).eq('id', driver.id);
       }
 
       await supabaseAdmin.from('tender_bids').upsert(
-        { order_id: orderId, driver_id: driver.id, amount: 0, status: 'pending',
-          telegram_message_id: sent.message_id },
+        {
+          order_id: orderId,
+          driver_id: driver.id,
+          amount: 0,
+          status: 'pending',
+          bot_state: 'idle',
+          bot_state_updated_at: new Date().toISOString(),
+          telegram_message_id: sent.message_id,
+          card_type: cardType,
+        },
         { onConflict: 'order_id,driver_id' }
       );
     } catch (err) {
@@ -1320,30 +1008,19 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
   setTimeout(() => checkAndNudgeDrivers(orderId), 10 * 60 * 1000);
 }
 
-// Если через 10 мин нет ни одной реальной ставки — шлём напоминание
+// ─── Anti-Churn ───────────────────────────────────────────────────────────────
+
 async function checkAndNudgeDrivers(orderId: string): Promise<void> {
   const { data: bids } = await supabaseAdmin
-    .from('tender_bids')
-    .select('id')
-    .eq('order_id', orderId)
-    .gt('amount', 0);
-
-  if (bids && bids.length > 0) return; // уже есть ставки
+    .from('tender_bids').select('id').eq('order_id', orderId).gt('amount', 0);
+  if (bids && bids.length > 0) return;
 
   const { data: order } = await supabaseAdmin
-    .from('tender_orders')
-    .select('token, cargo_description, status')
-    .eq('id', orderId)
-    .single();
-
+    .from('tender_orders').select('token, cargo_description, status').eq('id', orderId).single();
   if (!order || order.status !== 'bidding') return;
 
   const { data: drivers } = await supabaseAdmin
-    .from('tender_drivers')
-    .select('telegram_id, driver_language')
-    .eq('status', 'active')
-    .not('telegram_id', 'is', null);
-
+    .from('tender_drivers').select('telegram_id, driver_language').eq('status', 'active').not('telegram_id', 'is', null);
   if (!drivers) return;
 
   const msgs: Record<string, string> = {
@@ -1355,8 +1032,6 @@ async function checkAndNudgeDrivers(orderId: string): Promise<void> {
   for (const driver of drivers) {
     if (!driver.telegram_id) continue;
     const lang = driver.driver_language ?? 'ru';
-    try {
-      await bot.api.sendMessage(driver.telegram_id, msgs[lang] ?? msgs['ru']);
-    } catch {}
+    try { await bot.api.sendMessage(driver.telegram_id, msgs[lang] ?? msgs['ru']); } catch {}
   }
 }
