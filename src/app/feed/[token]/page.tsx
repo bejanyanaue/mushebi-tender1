@@ -310,12 +310,15 @@ export default function FeedOrderPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ bid_id: bidId, order_token: token }),
       });
+      const json = await res.json().catch(() => ({}));
       if (res.ok) {
         setOrder(prev => prev ? { ...prev, status: 'selected' } : prev);
         setBids(prev => prev.map(b => ({
           ...b,
           status: b.id === bidId ? 'winner' : 'rejected',
         })));
+      } else {
+        alert(json.error ?? 'Ошибка при выборе исполнителя');
       }
     } finally {
       setAccepting(null);

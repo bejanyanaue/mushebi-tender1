@@ -735,15 +735,15 @@ async function handleCancel(ctx: Context, orderId: string) {
 
 bot.callbackQuery(/^msg_client:(.+)$/, async (ctx) => {
   const orderId = ctx.match[1];
-  await ctx.answerCallbackQuery();
+  console.log('[msg_client] orderId:', orderId, 'from:', ctx.from!.id);
 
   const { data: driver } = await supabaseAdmin
     .from('tender_drivers').select('id, driver_language').eq('telegram_id', ctx.from!.id).single();
-  if (!driver) return;
+  if (!driver) { await ctx.answerCallbackQuery('Профиль не найден'); return; }
 
   const { data: order } = await supabaseAdmin
     .from('tender_orders').select('token').eq('id', orderId).single();
-  if (!order) return;
+  if (!order) { await ctx.answerCallbackQuery('Заказ не найден'); return; }
 
   const lang = driver.driver_language ?? 'ru';
   const prompts: Record<string, string> = {
@@ -751,8 +751,10 @@ bot.callbackQuery(/^msg_client:(.+)$/, async (ctx) => {
     ka: '✏️ დაწერეთ შეტყობინება კლიენტს:',
     en: '✏️ Type your message to the client:',
   };
+  await ctx.answerCallbackQuery();
   const promptMsg = await ctx.reply(prompts[lang] ?? prompts.ru);
   await setReplyWaiting(ctx.from!.id, { orderId, orderToken: order.token, promptMessageId: promptMsg.message_id });
+  console.log('[msg_client] replyWaiting set, promptMsgId:', promptMsg.message_id);
 });
 
 // ─── ✅ Завершить заказ ───────────────────────────────────────────────────────
