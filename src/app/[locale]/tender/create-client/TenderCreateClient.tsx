@@ -403,7 +403,7 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
 
       <form
         onSubmit={handleSubmit}
-        className="flex-1 flex flex-col gap-4 max-w-lg w-full mx-auto px-4 pb-8 pt-2"
+        className="flex-1 flex flex-col gap-4 max-w-lg w-full mx-auto px-4 pb-28 pt-2"
       >
         {/* Описание задачи — главное поле */}
         <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-5">
