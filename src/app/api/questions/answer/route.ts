@@ -50,14 +50,8 @@ export async function POST(req: NextRequest) {
       })
       .eq('id', question_id);
 
-    // Уведомляем исполнителя в Telegram
-    await notifyDriverTelegram(
-      question.driver_id,
-      question.question_original,
-      answer.trim(),
-      (translated ?? {}) as Record<string, string>,
-      order,
-    ).catch(console.error);
+    // Обновляем карточку у всех исполнителей кто получил этот заказ
+    await notifyAllDrivers(order).catch(console.error);
 
     // Order Intelligence: пересобираем FAQ и live_brief_ai
     await rebuildOrderFaq(order.id).catch(console.error);
@@ -69,101 +63,98 @@ export async function POST(req: NextRequest) {
   }
 }
 
-async function notifyDriverTelegram(
-  driverId: string,
-  question: string,
-  answer: string,
-  translatedAnswer: Record<string, string>,
-  order: { id: string; cargo_description: string | null; localized_description: unknown; client_budget: unknown; media_urls: unknown; status: string },
-) {
-  const { data: driver } = await supabaseAdmin
-    .from('tender_drivers')
-    .select('id, telegram_chat_id, telegram_id, driver_language')
-    .eq('id', driverId)
-    .single();
+type OrderData = {
+  id: string;
+  cargo_description: string | null;
+  localized_description: unknown;
+  client_budget: unknown;
+  media_urls: unknown;
+  status: string;
+};
 
-  if (!driver?.telegram_chat_id) return;
-
-  const lang = (driver.driver_language ?? 'ru') as string;
-  const telegramId = Number(driver.telegram_id);
-  const orderId = order.id;
-
-  // Ищем карточку заказа (message_id)
-  const { data: bid } = await supabaseAdmin
+async function notifyAllDrivers(order: OrderData) {
+  // Берём все ставки по заказу — у каждого своя карточка (telegram_message_id)
+  const { data: bids } = await supabaseAdmin
     .from('tender_bids')
-    .select('telegram_message_id, amount, status')
-    .eq('order_id', orderId)
-    .eq('driver_id', driver.id)
-    .single();
+    .select('driver_id, amount, status, telegram_message_id')
+    .eq('order_id', order.id);
 
-  const messageId = bid?.telegram_message_id ? Number(bid.telegram_message_id) : null;
+  if (!bids || bids.length === 0) return;
 
-  if (messageId && telegramId) {
-    // Получаем все вопросы этого исполнителя по заказу (уже с новым ответом)
-    const { data: questions } = await supabaseAdmin
-      .from('order_questions')
-      .select('question_original, answer_translated, status')
-      .eq('order_id', orderId)
-      .eq('driver_id', driver.id)
-      .order('created_at', { ascending: true });
+  // Берём всех исполнителей одним запросом
+  const driverIds = bids.map(b => b.driver_id);
+  const { data: drivers } = await supabaseAdmin
+    .from('tender_drivers')
+    .select('id, telegram_id, telegram_chat_id, driver_language')
+    .in('id', driverIds);
 
-    const localized = order.localized_description as Record<string, string> | null;
-    const description = localized?.[lang] ?? localized?.['ru'] ?? order.cargo_description ?? '';
-    const budget = order.client_budget as number | null;
-    const hasMedia = Array.isArray(order.media_urls) && order.media_urls.length > 0;
+  if (!drivers || drivers.length === 0) return;
 
-    const headers: Record<string, string> = {
-      ru: '📦 ЗАКАЗ — mushebi.ge', ka: '📦 შეკვეთა — mushebi.ge', en: '📦 ORDER — mushebi.ge',
-    };
+  // Обновляем карточку каждому параллельно
+  await Promise.all(
+    bids.map(async bid => {
+      const driver = drivers.find(d => d.id === bid.driver_id);
+      if (!driver?.telegram_id || !bid.telegram_message_id) return;
 
-    let text = `${headers[lang] ?? headers.ru}\n\n📋 ${description}\n`;
-    if (budget) text += lang === 'ka' ? `💰 ბიუჯეტი: ${budget} ₾\n` : lang === 'en' ? `💰 Budget: up to ${budget} ₾\n` : `💰 Бюджет: до ${budget} ₾\n`;
-    if (hasMedia) text += lang === 'ka' ? '📷 ფოტო არის\n' : lang === 'en' ? '📷 Has photos\n' : '📷 Есть фото\n';
+      const telegramId = Number(driver.telegram_id);
+      const messageId = Number(bid.telegram_message_id);
+      const lang = (driver.driver_language ?? 'ru') as string;
+      const orderId = order.id;
 
-    if (questions && questions.length > 0) {
-      text += '\n';
-      for (const q of questions) {
-        const ans = q.answer_translated as Record<string, string> | null;
-        const ansText = ans?.[lang] ?? ans?.['ru'];
-        if (q.status === 'answered' && ansText) {
-          text += `❓ ${q.question_original}\n💬 ${ansText}\n`;
-        } else {
-          text += `❓ ${q.question_original}\n⏳ ${lang === 'ka' ? 'პასუხს ელოდება' : lang === 'en' ? 'Awaiting answer' : 'Ожидает ответа'}\n`;
+      // Вопросы этого исполнителя по заказу
+      const { data: questions } = await supabaseAdmin
+        .from('order_questions')
+        .select('question_original, answer_translated, status')
+        .eq('order_id', orderId)
+        .eq('driver_id', driver.id)
+        .order('created_at', { ascending: true });
+
+      const localized = order.localized_description as Record<string, string> | null;
+      const description = localized?.[lang] ?? localized?.['ru'] ?? order.cargo_description ?? '';
+      const budget = order.client_budget as number | null;
+      const hasMedia = Array.isArray(order.media_urls) && order.media_urls.length > 0;
+
+      const headers: Record<string, string> = {
+        ru: '📦 ЗАКАЗ — mushebi.ge',
+        ka: '📦 შეკვეთა — mushebi.ge',
+        en: '📦 ORDER — mushebi.ge',
+      };
+
+      let text = `${headers[lang] ?? headers.ru}\n\n📋 ${description}\n`;
+      if (budget) text += lang === 'ka' ? `💰 ბიუჯეტი: ${budget} ₾\n` : lang === 'en' ? `💰 Budget: up to ${budget} ₾\n` : `💰 Бюджет: до ${budget} ₾\n`;
+      if (hasMedia) text += lang === 'ka' ? '📷 ფოტო არის\n' : lang === 'en' ? '📷 Has photos\n' : '📷 Есть фото\n';
+
+      // Q&A только этого исполнителя
+      if (questions && questions.length > 0) {
+        text += '\n';
+        for (const q of questions) {
+          const ans = q.answer_translated as Record<string, string> | null;
+          const ansText = ans?.[lang] ?? ans?.['ru'];
+          if (q.status === 'answered' && ansText) {
+            text += `❓ ${q.question_original}\n💬 ${ansText}\n`;
+          } else {
+            text += `❓ ${q.question_original}\n⏳ ${lang === 'ka' ? 'პასუხს ელოდება' : lang === 'en' ? 'Awaiting answer' : 'Ожидает ответа'}\n`;
+          }
         }
       }
-    }
 
-    const BID_AMOUNTS = [100, 130, 150, 180];
-    const keyboard = new InlineKeyboard();
-    if (bid && bid.amount > 0 && bid.status === 'pending') {
-      text += `\n✅ ${lang === 'ka' ? 'თქვენი შეთავაზება' : lang === 'en' ? 'Your bid' : 'Ваша ставка'}: ${bid.amount} ₾`;
-      keyboard.text(lang === 'en' ? '✏️ Change price' : '✏️ Изменить цену', `offer:${orderId}`)
-        .text(lang === 'en' ? '❌ Withdraw' : '❌ Отозвать', `withdraw:${orderId}`);
-      keyboard.row().text(lang === 'en' ? '❓ Ask question' : '❓ Задать вопрос', `ask_question:${orderId}`);
-    } else {
-      BID_AMOUNTS.forEach(a => keyboard.text(`${a} ₾`, `bid:${orderId}:${a}`));
-      keyboard.row().text(lang === 'en' ? '✍️ Custom price' : '✍️ Своя цена', `offer:${orderId}`);
-      keyboard.row().text(lang === 'en' ? '❓ Ask question' : '❓ Задать вопрос', `ask_question:${orderId}`);
-    }
+      const BID_AMOUNTS = [100, 130, 150, 180];
+      const keyboard = new InlineKeyboard();
+      if (bid.amount > 0 && bid.status === 'pending') {
+        text += `\n✅ ${lang === 'ka' ? 'თქვენი შეთავაზება' : lang === 'en' ? 'Your bid' : 'Ваша ставка'}: ${bid.amount} ₾`;
+        keyboard
+          .text(lang === 'en' ? '✏️ Change price' : '✏️ Изменить цену', `offer:${orderId}`)
+          .text(lang === 'en' ? '❌ Withdraw' : '❌ Отозвать', `withdraw:${orderId}`);
+        keyboard.row().text(lang === 'en' ? '❓ Ask question' : lang === 'ka' ? '❓ კითხვა' : '❓ Задать вопрос', `ask_question:${orderId}`);
+      } else {
+        BID_AMOUNTS.forEach(a => keyboard.text(`${a} ₾`, `bid:${orderId}:${a}`));
+        keyboard.row().text(lang === 'en' ? '✍️ Custom price' : lang === 'ka' ? '✍️ სხვა ფასი' : '✍️ Своя цена', `offer:${orderId}`);
+        keyboard.row().text(lang === 'en' ? '❓ Ask question' : lang === 'ka' ? '❓ კითხვა' : '❓ Задать вопрос', `ask_question:${orderId}`);
+      }
 
-    await bot.api.editMessageText(telegramId, messageId, text, {
-      reply_markup: keyboard,
-    }).catch(console.error);
-
-  } else {
-    // Нет карточки — отправляем обычное уведомление
-    const botToken = process.env.TELEGRAM_BOT_TOKEN;
-    if (!botToken) return;
-    const answerInDriverLang = translatedAnswer?.[lang] ?? translatedAnswer?.['ru'] ?? answer;
-    const msgs: Record<string, string> = {
-      ru: `✅ Клиент ответил!\n\n❓ ${question}\n💬 ${answerInDriverLang}`,
-      ka: `✅ კლიენტმა უპასუხა!\n\n❓ ${question}\n💬 ${answerInDriverLang}`,
-      en: `✅ Client answered!\n\n❓ ${question}\n💬 ${answerInDriverLang}`,
-    };
-    await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: driver.telegram_chat_id, text: msgs[lang] ?? msgs.ru }),
-    });
-  }
+      await bot.api.editMessageText(telegramId, messageId, text, {
+        reply_markup: keyboard,
+      }).catch(() => {}); // молча — если сообщение не найдено или не изменилось
+    })
+  );
 }
