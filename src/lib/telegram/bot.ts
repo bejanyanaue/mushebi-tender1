@@ -79,8 +79,9 @@ bot.on('message:text', async (ctx) => {
     .single();
 
   // ─── Шаги регистрации (reg_state в БД) ───────────────────────────────────
-  if (driver?.reg_state) {
-    const state = driver.reg_state as Record<string, string>;
+  const regState = driver?.reg_state as Record<string, string> | null;
+  if (regState?.step === 'name' || regState?.step === 'phone') {
+    const state = regState;
 
     if (state.step === 'name') {
       if (text.length < 2) {
