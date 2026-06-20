@@ -570,9 +570,10 @@ bot.on('callback_query:data', async (ctx) => {
   if (data.startsWith('ask_question:')) { await handleAskQuestion(ctx, data.slice('ask_question:'.length)); return; }
   if (data.startsWith('cancel:'))       { await handleCancel(ctx, data.slice('cancel:'.length)); return; }
   if (data.startsWith('select_order:')) return;
-  if (data.startsWith('msg_client:'))   return;
-  if (data.startsWith('complete_order:')) return;
-  if (data.startsWith('sos_order:'))    return;
+
+  if (data.startsWith('msg_client:')) { await handleMsgClient(ctx, data.slice('msg_client:'.length)); return; }
+  if (data.startsWith('complete_order:')) { await handleCompleteOrder(ctx, data.slice('complete_order:'.length)); return; }
+  if (data.startsWith('sos_order:')) { await handleSosOrder(ctx, data.slice('sos_order:'.length)); return; }
 
   await ctx.answerCallbackQuery();
 });
@@ -735,22 +736,20 @@ async function handleCancel(ctx: Context, orderId: string) {
 
 // ─── 💬 Написать клиенту ─────────────────────────────────────────────────────
 
-bot.callbackQuery(/^msg_client:(.+)$/, async (ctx) => {
-  const orderId = ctx.match[1];
+// ─── 💬 Написать клиенту ─────────────────────────────────────────────────────
+
+async function handleMsgClient(ctx: Context, orderId: string) {
   console.log('[msg_client] orderId:', orderId, 'from:', ctx.from!.id);
-
   if (!orderId || orderId === 'undefined' || orderId === 'null') {
-    await ctx.answerCallbackQuery('Ошибка: устаревшая кнопка. Дождитесь нового заказа.');
-    return;
+    await ctx.answerCallbackQuery({ text: 'Устаревшая кнопка', show_alert: true }); return;
   }
-
   const { data: driver } = await supabaseAdmin
     .from('tender_drivers').select('id, driver_language').eq('telegram_id', ctx.from!.id).single();
-  if (!driver) { await ctx.answerCallbackQuery('Профиль не найден'); return; }
+  if (!driver) { await ctx.answerCallbackQuery({ text: 'Профиль не найден', show_alert: true }); return; }
 
   const { data: order } = await supabaseAdmin
     .from('tender_orders').select('token').eq('id', orderId).single();
-  if (!order) { await ctx.answerCallbackQuery('Заказ не найден'); return; }
+  if (!order) { await ctx.answerCallbackQuery({ text: 'Заказ не найден', show_alert: true }); return; }
 
   const lang = driver.driver_language ?? 'ru';
   const prompts: Record<string, string> = {
@@ -761,14 +760,12 @@ bot.callbackQuery(/^msg_client:(.+)$/, async (ctx) => {
   await ctx.answerCallbackQuery();
   const promptMsg = await ctx.reply(prompts[lang] ?? prompts.ru);
   await setReplyWaiting(ctx.from!.id, { orderId, orderToken: order.token, promptMessageId: promptMsg.message_id });
-  console.log('[msg_client] replyWaiting set, promptMsgId:', promptMsg.message_id);
-});
+}
 
 // ─── ✅ Завершить заказ ───────────────────────────────────────────────────────
 
-bot.callbackQuery(/^complete_order:(.+)$/, async (ctx) => {
-  const orderId = ctx.match[1];
-  if (!orderId || orderId === 'undefined') { await ctx.answerCallbackQuery('Устаревшая кнопка'); return; }
+async function handleCompleteOrder(ctx: Context, orderId: string) {
+  if (!orderId || orderId === 'undefined') { await ctx.answerCallbackQuery({ text: 'Устаревшая кнопка', show_alert: true }); return; }
   await ctx.answerCallbackQuery();
 
   const { data: driver } = await supabaseAdmin
@@ -799,13 +796,12 @@ bot.callbackQuery(/^complete_order:(.+)$/, async (ctx) => {
     en: `✅ Order completed!\n\nGreat work, ${driver.name}! 💪\nEarned: ${bid?.amount ?? 0} ₾`,
   };
   await ctx.editMessageText(msgs[lang] ?? msgs.ru, { reply_markup: { inline_keyboard: [] } });
-});
+}
 
 // ─── ⚠️ Форс-мажор ───────────────────────────────────────────────────────────
 
-bot.callbackQuery(/^sos_order:(.+)$/, async (ctx) => {
-  const orderId = ctx.match[1];
-  if (!orderId || orderId === 'undefined') { await ctx.answerCallbackQuery('Устаревшая кнопка'); return; }
+async function handleSosOrder(ctx: Context, orderId: string) {
+  if (!orderId || orderId === 'undefined') { await ctx.answerCallbackQuery({ text: 'Устаревшая кнопка', show_alert: true }); return; }
   await ctx.answerCallbackQuery();
 
   const { data: driver } = await supabaseAdmin
@@ -820,7 +816,7 @@ bot.callbackQuery(/^sos_order:(.+)$/, async (ctx) => {
   };
   const promptMsg = await ctx.reply(prompts[lang] ?? prompts.ru);
   await setReplyWaiting(ctx.from!.id, { orderId, orderToken: `__sos__${orderId}`, promptMessageId: promptMsg.message_id });
-});
+}
 
 // ─── Выбор заказа из списка ───────────────────────────────────────────────────
 
