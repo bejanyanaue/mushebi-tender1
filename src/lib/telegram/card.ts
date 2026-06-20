@@ -92,23 +92,7 @@ export function buildCard(
 
   const state = bid?.bot_state ?? 'idle';
 
-  // Состояние CLOSED
-  if (state === 'closed') {
-    text += lang === 'ka' ? '\n🔒 შეკვეთა დახურულია — სხვა შემსრულებელი შეირჩა'
-      : lang === 'en' ? '\n🔒 Order closed — another executor was selected'
-      : '\n🔒 Заказ закрыт — выбран другой исполнитель';
-    return { text, keyboard: new InlineKeyboard() };
-  }
-
-  // Состояние WINNER
-  if (state === 'winner') {
-    text += lang === 'ka' ? '\n🏆 თქვენ არჩეული ხართ! კლიენტი მალე დაგიკავშირდებათ.'
-      : lang === 'en' ? '\n🏆 You are selected! The client will contact you soon.'
-      : '\n🏆 Вы выбраны! Клиент скоро свяжется с вами.';
-    return { text, keyboard: new InlineKeyboard() };
-  }
-
-  // Чужие отвеченные вопросы (анонимно)
+  // Чужие отвеченные вопросы (анонимно) — показываем во всех состояниях
   const othersAnswered = allAnsweredQuestions.filter(
     q => !myQuestions.find(my => my.question_original === q.question_original)
   );
@@ -138,6 +122,22 @@ export function buildCard(
   }
 
   const keyboard = new InlineKeyboard();
+
+  // Состояние CLOSED — показываем после Q&A
+  if (state === 'closed') {
+    text += lang === 'ka' ? '\n🔒 შეკვეთა დახურულია — სხვა შემსრულებელი შეირჩა'
+      : lang === 'en' ? '\n🔒 Order closed — another executor was selected'
+      : '\n🔒 Заказ закрыт — выбран другой исполнитель';
+    return { text, keyboard };
+  }
+
+  // Состояние WINNER — показываем после Q&A
+  if (state === 'winner') {
+    text += lang === 'ka' ? '\n🏆 თქვენ არჩეული ხართ! კლიენტი მალე დაგიკავშირდებათ.'
+      : lang === 'en' ? '\n🏆 You are selected! The client will contact you soon.'
+      : '\n🏆 Вы выбраны! Клиент скоро свяжется с вами.';
+    return { text, keyboard };
+  }
 
   // Состояние ASKING
   if (state === 'asking') {
