@@ -114,6 +114,32 @@ export default function FeedOrderPage() {
     } catch {}
   }, [searchParams]);
 
+  // Push подписка для клиента
+  useEffect(() => {
+    if (!token) return;
+    const isClient = !!localStorage.getItem('wa_session');
+    if (!isClient) return;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+
+    async function subscribePush() {
+      try {
+        const reg = await navigator.serviceWorker.register('/sw.js');
+        await navigator.serviceWorker.ready;
+        const existing = await reg.pushManager.getSubscription();
+        const sub = existing ?? await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
+        });
+        await fetch('/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, subscription: sub.toJSON() }),
+        });
+      } catch {}
+    }
+    subscribePush();
+  }, [token]);
+
   // Загружаем заказ
   useEffect(() => {
     if (!token) return;

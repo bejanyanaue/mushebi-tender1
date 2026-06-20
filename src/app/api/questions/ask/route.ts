@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { translateFaqEntry } from '@/lib/ai';
+import { sendPush } from '@/lib/push';
 
 // POST /api/questions/ask
 // Body: { order_id, driver_id, question, lang }
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
     // Проверяем что заказ существует и в статусе bidding
     const { data: order } = await supabaseAdmin
       .from('tender_orders')
-      .select('id, status, cargo_description, live_brief_ai, client_phone')
+      .select('id, status, cargo_description, live_brief_ai, client_phone, push_subscription, token')
       .eq('id', order_id)
       .single();
 
@@ -73,7 +74,7 @@ async function processQuestion(
   driverId: string,
   question: string,
   lang: 'ru' | 'ka' | 'en',
-  order: { cargo_description: string | null; live_brief_ai: string | null; client_phone: string | null }
+  order: { cargo_description: string | null; live_brief_ai: string | null; client_phone: string | null; push_subscription?: unknown; token?: string }
 ) {
   const context = order.live_brief_ai ?? order.cargo_description ?? '';
 
@@ -132,6 +133,16 @@ async function processQuestion(
     .from('order_questions')
     .update({ question_translated: translated })
     .eq('id', questionId);
+
+  // Push уведомление клиенту в браузер
+  if (order.push_subscription && order.token) {
+    const questionRu = translated?.ru ?? question;
+    await sendPush(order.push_subscription as Parameters<typeof sendPush>[0], {
+      title: '❓ Новый вопрос по заявке',
+      body: questionRu.length > 80 ? questionRu.slice(0, 80) + '...' : questionRu,
+      url: `/feed/${order.token}`,
+    });
+  }
 
   // Уведомление клиенту в WhatsApp
   if (order.client_phone) {
