@@ -737,6 +737,11 @@ bot.callbackQuery(/^msg_client:(.+)$/, async (ctx) => {
   const orderId = ctx.match[1];
   console.log('[msg_client] orderId:', orderId, 'from:', ctx.from!.id);
 
+  if (!orderId || orderId === 'undefined' || orderId === 'null') {
+    await ctx.answerCallbackQuery('Ошибка: устаревшая кнопка. Дождитесь нового заказа.');
+    return;
+  }
+
   const { data: driver } = await supabaseAdmin
     .from('tender_drivers').select('id, driver_language').eq('telegram_id', ctx.from!.id).single();
   if (!driver) { await ctx.answerCallbackQuery('Профиль не найден'); return; }
@@ -761,6 +766,7 @@ bot.callbackQuery(/^msg_client:(.+)$/, async (ctx) => {
 
 bot.callbackQuery(/^complete_order:(.+)$/, async (ctx) => {
   const orderId = ctx.match[1];
+  if (!orderId || orderId === 'undefined') { await ctx.answerCallbackQuery('Устаревшая кнопка'); return; }
   await ctx.answerCallbackQuery();
 
   const { data: driver } = await supabaseAdmin
@@ -797,6 +803,7 @@ bot.callbackQuery(/^complete_order:(.+)$/, async (ctx) => {
 
 bot.callbackQuery(/^sos_order:(.+)$/, async (ctx) => {
   const orderId = ctx.match[1];
+  if (!orderId || orderId === 'undefined') { await ctx.answerCallbackQuery('Устаревшая кнопка'); return; }
   await ctx.answerCallbackQuery();
 
   const { data: driver } = await supabaseAdmin
