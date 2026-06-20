@@ -6,16 +6,17 @@ import { buildCard, type CardOrder, type CardDriver, type CardBid } from '@/lib/
 
 export async function POST(req: NextRequest) {
   try {
-    const { order_id, bid_id } = await req.json();
-    if (!order_id || !bid_id) {
-      return NextResponse.json({ error: 'order_id и bid_id обязательны' }, { status: 400 });
+    const { order_id, order_token, bid_id } = await req.json();
+    if ((!order_id && !order_token) || !bid_id) {
+      return NextResponse.json({ error: 'order_id (или order_token) и bid_id обязательны' }, { status: 400 });
     }
 
-    const { data: order, error: orderError } = await supabaseAdmin
+    const orderQuery = supabaseAdmin
       .from('tender_orders')
-      .select('id, order_number, token, status, client_name, client_phone, cargo_description, localized_description, scheduled_at, notes, media_urls, client_budget')
-      .eq('id', order_id)
-      .single();
+      .select('id, order_number, token, status, client_name, client_phone, cargo_description, localized_description, scheduled_at, notes, media_urls, client_budget');
+    const { data: order, error: orderError } = await (
+      order_id ? orderQuery.eq('id', order_id) : orderQuery.eq('token', order_token)
+    ).single();
 
     if (orderError || !order) {
       return NextResponse.json({ error: 'Заказ не найден' }, { status: 404 });
@@ -34,27 +35,29 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Ставка не найдена' }, { status: 404 });
     }
 
+    const resolvedOrderId = order.id;
+
     // Атомарное закрытие тендера
     await supabaseAdmin.from('tender_bids').update({ status: 'winner', bot_state: 'winner' }).eq('id', bid_id);
     await supabaseAdmin.from('tender_bids')
       .update({ status: 'lost', bot_state: 'closed' })
-      .eq('order_id', order_id).neq('id', bid_id).eq('status', 'pending');
+      .eq('order_id', resolvedOrderId).neq('id', bid_id).eq('status', 'pending');
     await supabaseAdmin.from('tender_orders').update({
       status: 'selected',
       winning_bid_id: bid_id,
       executor_id: winBid.driver_id,
-    }).eq('id', order_id).eq('status', 'bidding');
+    }).eq('id', resolvedOrderId).eq('status', 'bidding');
 
     // Запоминаем активный заказ у победителя
     await supabaseAdmin.from('tender_drivers')
-      .update({ active_order_id: order_id })
+      .update({ active_order_id: resolvedOrderId })
       .eq('id', winBid.driver_id);
 
     // Берём все ставки с данными исполнителей
     const { data: allBids } = await supabaseAdmin
       .from('tender_bids')
       .select('id, status, bot_state, amount, card_type, telegram_message_id, driver_id, tender_drivers(id, telegram_id, name, driver_language)')
-      .eq('order_id', order_id);
+      .eq('order_id', resolvedOrderId);
 
     if (!allBids) return NextResponse.json({ ok: true });
 
@@ -106,10 +109,10 @@ export async function POST(req: NextRequest) {
           const btn = btnLabels[lang] ?? btnLabels.ru;
 
           const actionKeyboard = new InlineKeyboard()
-            .text(btn.chat, `msg_client:${order_id}`)
+            .text(btn.chat, `msg_client:${resolvedOrderId}`)
             .row()
-            .text(btn.complete, `complete_order:${order_id}`)
-            .text(btn.sos, `sos_order:${order_id}`);
+            .text(btn.complete, `complete_order:${resolvedOrderId}`)
+            .text(btn.sos, `sos_order:${resolvedOrderId}`);
 
           // Отправляем кнопки управления новым сообщением (карточка остаётся как read-only)
           await bot.api.sendMessage(
