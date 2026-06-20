@@ -347,7 +347,7 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
         alert(json.error ?? 'Error');
         return;
       }
-      setClientUrl(json.client_url);
+      window.location.href = json.client_url;
     } catch {
       alert('Network error');
     } finally {
