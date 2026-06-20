@@ -260,11 +260,18 @@ interface Translations {
   error_required: string;
 }
 
+const DEFAULT_PLACEHOLDER: Record<Locale, string> = {
+  ru: 'Опишите своими словами что нужно сделать...',
+  ka: 'აღწერეთ თქვენი დავალება...',
+  en: 'Describe what needs to be done...',
+};
+
 export default function TenderCreateClient({ t }: { t: Translations }) {
   const locale = (useLocale() as Locale) in TEMPLATES ? (useLocale() as Locale) : 'ru';
   const templates = TEMPLATES[locale];
 
   const [description, setDescription] = useState('');
+  const [activeTpl, setActiveTpl] = useState<string | null>(null);
   const [phone, setPhone] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -404,29 +411,49 @@ export default function TenderCreateClient({ t }: { t: Translations }) {
             {t.description_label} <span className="text-red-400">*</span>
           </label>
           <textarea
-            rows={5}
-            placeholder={t.description_placeholder}
+            rows={activeTpl ? 7 : 5}
+            placeholder={
+              activeTpl
+                ? (templates.find((tpl) => tpl.label === activeTpl)?.text ?? DEFAULT_PLACEHOLDER[locale])
+                : DEFAULT_PLACEHOLDER[locale]
+            }
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             required
-            className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm text-gray-900 resize-none focus:outline-none focus:ring-2 focus:ring-orange-300 transition-shadow leading-relaxed"
+            className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm text-gray-900 resize-none focus:outline-none focus:ring-2 focus:ring-orange-300 transition-shadow leading-relaxed placeholder:text-gray-300"
           />
           <div className="mt-3">
             <p className="text-xs text-gray-400 mb-2">
-              {locale === 'ka' ? 'სწრაფი შევსება:' : locale === 'en' ? 'Quick fill:' : 'Быстрое заполнение:'}
+              {locale === 'ka' ? 'მაგალითი:' : locale === 'en' ? 'Example:' : 'Например:'}
             </p>
             <div className="flex flex-wrap gap-2">
               {templates.map((tpl) => (
                 <button
                   key={tpl.label}
                   type="button"
-                  onClick={() => setDescription(tpl.text)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-xl text-xs font-medium text-orange-700 transition-colors"
+                  onClick={() => setActiveTpl(activeTpl === tpl.label ? null : tpl.label)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 border rounded-xl text-xs font-medium transition-colors ${
+                    activeTpl === tpl.label
+                      ? 'bg-orange-100 border-orange-400 text-orange-800'
+                      : 'bg-orange-50 hover:bg-orange-100 border-orange-200 text-orange-700'
+                  }`}
                 >
                   <span>{tpl.emoji}</span>
                   <span>{tpl.label}</span>
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => setActiveTpl(null)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 border rounded-xl text-xs font-medium transition-colors ${
+                  activeTpl === null
+                    ? 'bg-gray-100 border-gray-400 text-gray-800'
+                    : 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-600'
+                }`}
+              >
+                <span>✏️</span>
+                <span>{locale === 'ka' ? 'სხვა' : locale === 'en' ? 'Other' : 'Свой вариант'}</span>
+              </button>
             </div>
           </div>
         </div>
