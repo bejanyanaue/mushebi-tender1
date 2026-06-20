@@ -78,8 +78,10 @@ bot.on('message:text', async (ctx) => {
     .eq('telegram_id', telegramId)
     .single();
 
+  if (!driver) return;
+
   // ─── Шаги регистрации (reg_state в БД) ───────────────────────────────────
-  const regState = driver?.reg_state as Record<string, string> | null;
+  const regState = driver.reg_state as Record<string, string> | null;
   if (regState?.step === 'name' || regState?.step === 'phone') {
     const state = regState;
 
@@ -120,7 +122,6 @@ bot.on('message:text', async (ctx) => {
     return;
   }
 
-  if (!driver) return;
   if (driver.status !== 'active') {
     await ctx.reply('⏳ Ваш аккаунт ещё не подтверждён администратором.');
     return;
