@@ -11,7 +11,7 @@ const ADMIN_TELEGRAM_ID = process.env.TELEGRAM_ADMIN_ID
   : 7182392547;
 
 // replyWaiting kept in-memory (msg_client / sos flows — not critical for serverless restart recovery)
-const replyWaiting = new Map<number, { orderId: string; orderToken: string }>();
+const replyWaiting = new Map<number, { orderId: string; orderToken: string; promptMessageId?: number }>();
 
 // ─── /start ───────────────────────────────────────────────────────────────────
 
@@ -209,32 +209,32 @@ bot.on('message:text', async (ctx) => {
   if (replyCtx) {
     replyWaiting.delete(telegramId);
 
+    // Удаляем сообщение пользователя и промпт бота
+    await bot.api.deleteMessage(telegramId, ctx.message.message_id).catch(() => {});
+    if (replyCtx.promptMessageId) {
+      await bot.api.deleteMessage(telegramId, replyCtx.promptMessageId).catch(() => {});
+    }
+
     if (replyCtx.orderToken.startsWith('__sos__')) {
       const orderId = replyCtx.orderToken.replace('__sos__', '');
       const newPrice = parseFloat(text.replace(/[^\d.]/g, ''));
       if (isNaN(newPrice) || newPrice <= 0) {
-        await ctx.reply('❌ Неверный формат. Введите только число, например: 250');
         replyWaiting.set(telegramId, replyCtx);
         return;
       }
       await supabaseAdmin.from('tender_orders')
         .update({ status: 'renegotiation', renegotiation_amount: newPrice })
         .eq('id', orderId);
-      await ctx.reply(`⚠️ Запрос на пересмотр цены до ${newPrice} ₾ отправлен клиенту.`);
       return;
     }
 
     await saveAndNotify(replyCtx.orderId, replyCtx.orderToken, driver.id, text);
-    const confirms: Record<string, string> = {
-      ru: '✅ Сообщение отправлено заказчику.',
-      ka: '✅ შეტყობინება გაიგზავნა კლიენტთან.',
-      en: '✅ Message sent to the client.',
-    };
+    // Показываем кнопку "Написать ещё" — одно короткое сообщение без текста подтверждения
     const keyboard = new InlineKeyboard().text(
       lang === 'ka' ? '💬 კვლავ დაწერა' : lang === 'en' ? '💬 Write again' : '💬 Написать ещё',
       `msg_client:${replyCtx.orderId}`
     );
-    await ctx.reply(confirms[lang] ?? confirms.ru, { reply_markup: keyboard });
+    await bot.api.sendMessage(telegramId, '✅', { reply_markup: keyboard });
     return;
   }
 
@@ -728,15 +728,14 @@ bot.callbackQuery(/^msg_client:(.+)$/, async (ctx) => {
     .from('tender_orders').select('token').eq('id', orderId).single();
   if (!order) return;
 
-  replyWaiting.set(ctx.from!.id, { orderId, orderToken: order.token });
-
   const lang = driver.driver_language ?? 'ru';
   const prompts: Record<string, string> = {
     ru: '✏️ Напишите сообщение клиенту:',
     ka: '✏️ დაწერეთ შეტყობინება კლიენტს:',
     en: '✏️ Type your message to the client:',
   };
-  await ctx.reply(prompts[lang] ?? prompts.ru);
+  const promptMsg = await ctx.reply(prompts[lang] ?? prompts.ru);
+  replyWaiting.set(ctx.from!.id, { orderId, orderToken: order.token, promptMessageId: promptMsg.message_id });
 });
 
 // ─── ✅ Завершить заказ ───────────────────────────────────────────────────────
@@ -785,15 +784,14 @@ bot.callbackQuery(/^sos_order:(.+)$/, async (ctx) => {
     .from('tender_drivers').select('id, driver_language').eq('telegram_id', ctx.from!.id).single();
   if (!driver) return;
 
-  replyWaiting.set(ctx.from!.id, { orderId, orderToken: `__sos__${orderId}` });
-
   const lang = driver.driver_language ?? 'ru';
   const prompts: Record<string, string> = {
     ru: '⚠️ Укажите новую цену (только число, например: 250):',
     ka: '⚠️ მიუთითეთ ახალი ფასი (მხოლოდ რიცხვი, მაგ: 250):',
     en: '⚠️ Enter the new price (number only, e.g.: 250):',
   };
-  await ctx.reply(prompts[lang] ?? prompts.ru);
+  const promptMsg = await ctx.reply(prompts[lang] ?? prompts.ru);
+  replyWaiting.set(ctx.from!.id, { orderId, orderToken: `__sos__${orderId}`, promptMessageId: promptMsg.message_id });
 });
 
 // ─── Выбор заказа из списка ───────────────────────────────────────────────────
@@ -949,28 +947,21 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
       const images = mediaUrls ? mediaUrls.filter(u => !u.match(/\.(mp4|mov|webm)$/i)) : [];
       const videos = mediaUrls ? mediaUrls.filter(u => u.match(/\.(mp4|mov|webm)$/i)) : [];
 
-      let sent: { message_id: number };
-      let cardType: 'text' | 'photo' = 'text';
-
-      if (images.length >= 1) {
-        cardType = 'photo';
-        sent = await bot.api.sendPhoto(driver.telegram_id, images[0], {
-          caption: text.slice(0, 1024),
-          reply_markup: keyboard,
-        });
-        if (images.length > 1) {
-          await bot.api.sendMediaGroup(
-            driver.telegram_id,
-            images.slice(1, 10).map(url => ({ type: 'photo' as const, media: url }))
-          ).catch(() => {});
-        }
-      } else {
-        sent = await bot.api.sendMessage(driver.telegram_id, text, { reply_markup: keyboard });
+      // Сначала медиа (фото/видео), потом карточка с кнопками — отдельным сообщением
+      if (images.length === 1) {
+        await bot.api.sendPhoto(driver.telegram_id, images[0]).catch(() => {});
+      } else if (images.length > 1) {
+        await bot.api.sendMediaGroup(
+          driver.telegram_id,
+          images.slice(0, 10).map(url => ({ type: 'photo' as const, media: url }))
+        ).catch(() => {});
       }
-
       for (const url of videos.slice(0, 3)) {
         await bot.api.sendVideo(driver.telegram_id, url).catch(() => {});
       }
+
+      // Карточка всегда текстовая — без ограничения 1024 символа
+      const sent = await bot.api.sendMessage(driver.telegram_id, text, { reply_markup: keyboard });
 
       if (!driver.telegram_chat_id) {
         await supabaseAdmin.from('tender_drivers').update({ telegram_chat_id: driver.telegram_id }).eq('id', driver.id);
@@ -985,7 +976,7 @@ export async function sendTenderToDrivers(orderId: string): Promise<void> {
           bot_state: 'idle',
           bot_state_updated_at: new Date().toISOString(),
           telegram_message_id: sent.message_id,
-          card_type: cardType,
+          card_type: 'text',
         },
         { onConflict: 'order_id,driver_id' }
       );
