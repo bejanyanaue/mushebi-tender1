@@ -105,6 +105,17 @@ export async function POST(req: NextRequest) {
           ).catch(() => {});
         }
 
+        // Проигравшим — короткое уведомление
+        if (!isWinner) {
+          const lang = (driver.driver_language ?? 'ru') as string;
+          const loseMsgs: Record<string, string> = {
+            ru: '😔 На этот раз выбрали другого исполнителя. Не расстраивайтесь — новые заказы уже скоро!',
+            ka: '😔 ამჯერად სხვა შემსრულებელი აირჩიეს. ნუ დარდობთ — ახალი შეკვეთები მალე იქნება!',
+            en: '😔 Another executor was selected this time. Don\'t worry — new orders are coming soon!',
+          };
+          await bot.api.sendMessage(Number(driver.telegram_id), loseMsgs[lang] ?? loseMsgs.ru).catch(() => {});
+        }
+
         // Победителю — дополнительные кнопки управления заказом
         if (isWinner) {
           const lang = (driver.driver_language ?? 'ru') as string;
