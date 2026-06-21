@@ -123,15 +123,15 @@ export default function FeedOrderPage() {
     } catch {}
   }, [searchParams]);
 
-  // Push подписка для клиента
+  // Push подписка — для всех кто открывает страницу заявки
   useEffect(() => {
     if (!token) return;
-    const isClient = !!localStorage.getItem('wa_session');
-    if (!isClient) return;
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
 
     async function subscribePush() {
       try {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') return;
         const reg = await navigator.serviceWorker.register('/sw.js');
         await navigator.serviceWorker.ready;
         const existing = await reg.pushManager.getSubscription();
@@ -144,7 +144,9 @@ export default function FeedOrderPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ token, subscription: sub.toJSON() }),
         });
-      } catch {}
+      } catch (e) {
+        console.warn('[push subscribe]', e);
+      }
     }
     subscribePush();
   }, [token]);
