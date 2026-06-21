@@ -105,7 +105,24 @@ export async function POST(req: NextRequest) {
       console.error('[sendTenderToDrivers]', e);
     }
 
-    const clientUrl = `https://mushebi.ge/tender/order/${data.token}`;
+    const clientUrl = `https://mushebi.ge/feed/${data.token}`;
+
+    // Onboarding: отправляем клиенту ссылку на заявку через WhatsApp
+    const wappiToken = process.env.WAPPI_TOKEN;
+    const wappiProfile = process.env.WAPPI_PROFILE_ID;
+    if (wappiToken && wappiProfile && body.client_phone) {
+      const onboardingText =
+        `✅ Ваша заявка принята на mushebi.ge!\n\n` +
+        `Исполнители уже видят заказ и скоро пришлют предложения.\n\n` +
+        `📋 Следите за статусом и выбирайте лучшее предложение здесь:\n${clientUrl}\n\n` +
+        `⏱ Первые предложения обычно за 10–15 минут.`;
+      await fetch(`https://wappi.pro/api/sync/message/send?profile_id=${wappiProfile}`, {
+        method: 'POST',
+        headers: { Authorization: wappiToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: onboardingText, recipient: body.client_phone.replace('+', '') }),
+      }).catch(err => console.error('[onboarding whatsapp]', err));
+    }
+
     return NextResponse.json({ order: data, client_url: clientUrl }, { status: 201 });
   } catch (err) {
     console.error('[tender/create] unexpected:', err);

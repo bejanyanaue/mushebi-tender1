@@ -50,6 +50,7 @@ export function buildCard(
   bid: CardBid | null,
   myQuestions: CardQuestion[],
   allAnsweredQuestions: CardQuestion[],
+  bidCount?: number,
 ): CardResult {
   const lang = driver.driver_language;
   const orderId = order.id;
@@ -85,6 +86,11 @@ export function buildCard(
     : (lang === 'ka' ? 'რაც შეიძლება მალე' : lang === 'en' ? 'As soon as possible' : 'как можно скорее');
 
   let text = `${headers[lang] ?? headers.ru}\n\n📋 ${description}\n`;
+  if (bidCount !== undefined && bidCount > 0) {
+    text += lang === 'ka' ? `👥 შეთავაზება: ${bidCount}\n`
+      : lang === 'en' ? `👥 Bids: ${bidCount}\n`
+      : `👥 Ставок: ${bidCount}\n`;
+  }
   text += `${whenLabel[lang] ?? whenLabel.ru}: ${when}\n`;
   if (budget) text += `${budgetLabel[lang] ?? budgetLabel.ru}\n`;
   if (notes) text += `${notesLabel[lang] ?? notesLabel.ru}: ${notes}\n`;
@@ -234,12 +240,20 @@ export async function refreshCard(
     .eq('status', 'answered')
     .order('created_at', { ascending: true });
 
+  const { count: bidCount } = await supabaseAdmin
+    .from('tender_bids')
+    .select('id', { count: 'exact', head: true })
+    .eq('order_id', orderId)
+    .neq('status', 'withdrawn')
+    .gt('amount', 0);
+
   const { text, keyboard } = buildCard(
     order as CardOrder,
     driver as CardDriver,
     bid as CardBid | null,
     myQuestions ?? [],
     allAnswered ?? [],
+    bidCount ?? undefined,
   );
 
   const isPhoto = bid?.card_type === 'photo';
@@ -284,6 +298,13 @@ export async function refreshAllCards(orderId: string): Promise<void> {
     .eq('status', 'answered')
     .order('created_at', { ascending: true });
 
+  const { count: bidCount } = await supabaseAdmin
+    .from('tender_bids')
+    .select('id', { count: 'exact', head: true })
+    .eq('order_id', orderId)
+    .neq('status', 'withdrawn')
+    .gt('amount', 0);
+
   await Promise.all(
     bids.map(async bid => {
       const driver = drivers.find(d => d.id === bid.driver_id);
@@ -302,6 +323,7 @@ export async function refreshAllCards(orderId: string): Promise<void> {
         bid as CardBid,
         myQuestions ?? [],
         allAnswered ?? [],
+        bidCount ?? undefined,
       );
 
       const isPhoto = bid.card_type === 'photo';

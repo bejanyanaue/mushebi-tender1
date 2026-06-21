@@ -21,8 +21,15 @@ export async function POST(req: NextRequest) {
     if (orderError || !order) {
       return NextResponse.json({ error: 'Заказ не найден' }, { status: 404 });
     }
+    if (order.status === 'selected') {
+      // Идемпотентность: если эта же ставка уже победила — вернуть ok
+      const { data: existingWin } = await supabaseAdmin
+        .from('tender_bids').select('id').eq('id', bid_id).eq('status', 'winner').single();
+      if (existingWin) return NextResponse.json({ ok: true });
+      return NextResponse.json({ error: 'Исполнитель уже выбран' }, { status: 400 });
+    }
     if (order.status !== 'bidding') {
-      return NextResponse.json({ error: 'Исполнитель уже выбран или тендер закрыт' }, { status: 400 });
+      return NextResponse.json({ error: 'Тендер закрыт' }, { status: 400 });
     }
 
     const { data: winBid } = await supabaseAdmin
@@ -108,8 +115,15 @@ export async function POST(req: NextRequest) {
           };
           const btn = btnLabels[lang] ?? btnLabels.ru;
 
+          const contactLabel: Record<string, string> = {
+            ru: '📞 Запросить номер клиента',
+            ka: '📞 კლიენტის ნომრის მოთხოვნა',
+            en: '📞 Request client number',
+          };
           const actionKeyboard = new InlineKeyboard()
             .text(btn.chat, `msg_client:${resolvedOrderId}`)
+            .row()
+            .text(contactLabel[lang] ?? contactLabel.ru, `request_contact:${resolvedOrderId}`)
             .row()
             .text(btn.complete, `complete_order:${resolvedOrderId}`)
             .text(btn.sos, `sos_order:${resolvedOrderId}`);

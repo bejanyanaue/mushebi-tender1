@@ -574,6 +574,7 @@ bot.on('callback_query:data', async (ctx) => {
   if (data.startsWith('msg_client:')) { await handleMsgClient(ctx, data.slice('msg_client:'.length)); return; }
   if (data.startsWith('complete_order:')) { await handleCompleteOrder(ctx, data.slice('complete_order:'.length)); return; }
   if (data.startsWith('sos_order:')) { await handleSosOrder(ctx, data.slice('sos_order:'.length)); return; }
+  if (data.startsWith('request_contact:')) { await handleRequestContact(ctx, data.slice('request_contact:'.length)); return; }
 
   await ctx.answerCallbackQuery();
 });
@@ -816,6 +817,93 @@ async function handleSosOrder(ctx: Context, orderId: string) {
   };
   const promptMsg = await ctx.reply(prompts[lang] ?? prompts.ru);
   await setReplyWaiting(ctx.from!.id, { orderId, orderToken: `__sos__${orderId}`, promptMessageId: promptMsg.message_id });
+}
+
+// ─── 📞 Запросить номер клиента ──────────────────────────────────────────────
+
+async function handleRequestContact(ctx: Context, orderId: string) {
+  if (!orderId || orderId === 'undefined') {
+    await ctx.answerCallbackQuery({ text: 'Устаревшая кнопка', show_alert: true }); return;
+  }
+
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers').select('id, driver_language').eq('telegram_id', ctx.from!.id).single();
+  if (!driver) { await ctx.answerCallbackQuery({ text: 'Профиль не найден', show_alert: true }); return; }
+
+  // Проверяем что этот исполнитель победитель данного заказа
+  const { data: bid } = await supabaseAdmin
+    .from('tender_bids')
+    .select('id, contact_shared, contact_requested')
+    .eq('order_id', orderId)
+    .eq('driver_id', driver.id)
+    .eq('status', 'winner')
+    .single();
+
+  if (!bid) { await ctx.answerCallbackQuery({ text: 'Вы не победитель этого заказа', show_alert: true }); return; }
+
+  if (bid.contact_shared) {
+    // Контакт уже был передан — показываем снова из orders
+    const { data: order } = await supabaseAdmin
+      .from('tender_orders').select('client_phone, client_name').eq('id', orderId).single();
+    const lang = driver.driver_language ?? 'ru';
+    const msgs: Record<string, string> = {
+      ru: `📞 Контакт клиента:\n👤 ${order?.client_name ?? 'Клиент'}\n📱 ${order?.client_phone ?? '—'}`,
+      ka: `📞 კლიენტის კონტაქტი:\n👤 ${order?.client_name ?? 'კლიენტი'}\n📱 ${order?.client_phone ?? '—'}`,
+      en: `📞 Client contact:\n👤 ${order?.client_name ?? 'Client'}\n📱 ${order?.client_phone ?? '—'}`,
+    };
+    await ctx.answerCallbackQuery();
+    await ctx.reply(msgs[lang] ?? msgs.ru);
+    return;
+  }
+
+  if (bid.contact_requested) {
+    const lang = driver.driver_language ?? 'ru';
+    const alreadyMsgs: Record<string, string> = {
+      ru: '⏳ Запрос уже отправлен — ожидайте ответа клиента',
+      ka: '⏳ მოთხოვნა უკვე გაგზავნილია — დაელოდეთ კლიენტის პასუხს',
+      en: '⏳ Request already sent — waiting for client response',
+    };
+    await ctx.answerCallbackQuery({ text: alreadyMsgs[lang] ?? alreadyMsgs.ru, show_alert: true });
+    return;
+  }
+
+  // Помечаем что запрос отправлен
+  await supabaseAdmin.from('tender_bids').update({ contact_requested: true }).eq('id', bid.id);
+
+  // Уведомляем клиента через WhatsApp
+  const { data: order } = await supabaseAdmin
+    .from('tender_orders').select('client_phone, token, push_subscription').eq('id', orderId).single();
+
+  if (order) {
+    const wappiToken = process.env.WAPPI_TOKEN;
+    const wappiProfile = process.env.WAPPI_PROFILE_ID;
+    if (wappiToken && wappiProfile && order.client_phone) {
+      const url = `https://mushebi.ge/feed/${order.token}`;
+      const text = `📞 Исполнитель хочет получить ваш номер телефона для связи.\n\nНажмите кнопку "Поделиться номером" здесь: ${url}`;
+      await fetch(`https://wappi.pro/api/sync/message/send?profile_id=${wappiProfile}`, {
+        method: 'POST',
+        headers: { Authorization: wappiToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: text, recipient: order.client_phone.replace('+', '') }),
+      }).catch(err => console.error('[request_contact whatsapp]', err));
+    }
+    // Push уведомление клиенту
+    if (order.push_subscription && order.token) {
+      const { sendPush } = await import('@/lib/push');
+      await sendPush(order.push_subscription as Parameters<typeof sendPush>[0], {
+        title: '📞 Исполнитель запрашивает ваш номер',
+        body: 'Нажмите чтобы поделиться контактом',
+        url: `/feed/${order.token}`,
+      }).catch(() => {});
+    }
+  }
+
+  const lang = driver.driver_language ?? 'ru';
+  const sentMsgs: Record<string, string> = {
+    ru: '✅ Запрос отправлен — клиент получит уведомление',
+    ka: '✅ მოთხოვნა გაგზავნილია — კლიენტი მიიღებს შეტყობინებას',
+    en: '✅ Request sent — client will be notified',
+  };
+  await ctx.answerCallbackQuery({ text: sentMsgs[lang] ?? sentMsgs.ru, show_alert: true });
 }
 
 // ─── Выбор заказа из списка ───────────────────────────────────────────────────

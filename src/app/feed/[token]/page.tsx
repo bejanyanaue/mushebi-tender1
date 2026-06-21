@@ -11,6 +11,8 @@ interface Bid {
   comment: string | null;
   status: string;
   created_at: string;
+  contact_requested: boolean | null;
+  contact_shared: boolean | null;
   tender_drivers: { name: string } | null;
 }
 
@@ -66,6 +68,8 @@ export default function FeedOrderPage() {
   const [askingQuestion, setAskingQuestion] = useState(false);
   const [answerText, setAnswerText] = useState<Record<string, string>>({});
   const [answeringId, setAnsweringId] = useState<string | null>(null);
+
+  const [sharingContact, setSharingContact] = useState(false);
 
   // Чат с заказчиком
   const [messages, setMessages] = useState<{ id: string; sender_role: string; text: string; original_text?: string; created_at: string }[]>([]);
@@ -156,7 +160,7 @@ export default function FeedOrderPage() {
 
       const { data: bidsData } = await supabaseBrowser
         .from('tender_bids')
-        .select('id, driver_id, amount, comment, status, created_at, tender_drivers(name)')
+        .select('id, driver_id, amount, comment, status, created_at, contact_requested, contact_shared, tender_drivers(name)')
         .eq('order_id', orderData.id)
         .neq('status', 'withdrawn')
         .gt('amount', 0)
@@ -204,7 +208,7 @@ export default function FeedOrderPage() {
       }, async () => {
         const { data } = await supabaseBrowser
           .from('tender_bids')
-          .select('id, driver_id, amount, comment, status, created_at, tender_drivers(name)')
+          .select('id, driver_id, amount, comment, status, created_at, contact_requested, contact_shared, tender_drivers(name)')
           .eq('order_id', order.id)
           .neq('status', 'withdrawn')
           .gt('amount', 0)
@@ -325,6 +329,29 @@ export default function FeedOrderPage() {
       setAdvisorMessages(prev => [...prev, { role: 'ai', text: '❌ Ошибка соединения' }]);
     } finally {
       setAdvisorLoading(false);
+    }
+  }
+
+  async function shareContact() {
+    if (!token) return;
+    setSharingContact(true);
+    try {
+      await fetch('/api/tender/share-contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_token: token }),
+      });
+      // Обновляем ставки чтобы banner исчез
+      const { data } = await supabaseBrowser
+        .from('tender_bids')
+        .select('id, driver_id, amount, comment, status, created_at, contact_requested, contact_shared, tender_drivers(name)')
+        .eq('order_id', order!.id)
+        .neq('status', 'withdrawn')
+        .gt('amount', 0)
+        .order('amount', { ascending: true });
+      setBids(normalizeBids(data));
+    } finally {
+      setSharingContact(false);
     }
   }
 
@@ -489,6 +516,30 @@ export default function FeedOrderPage() {
               ✅ Вы выбрали {winner.tender_drivers?.name} за {winner.amount} ₾
             </p>
             <p className="text-green-600 text-sm mt-1">Исполнитель получил уведомление</p>
+          </div>
+        )}
+
+        {/* Баннер запроса номера от исполнителя */}
+        {winner && isOwner && winner.contact_requested && !winner.contact_shared && (
+          <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5">
+            <p className="text-blue-800 font-semibold mb-1">📞 Исполнитель запрашивает ваш номер</p>
+            <p className="text-blue-600 text-sm mb-3">
+              {winner.tender_drivers?.name} хочет связаться с вами напрямую
+            </p>
+            <button
+              onClick={shareContact}
+              disabled={sharingContact}
+              className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-gray-200 text-white font-semibold py-2.5 rounded-xl text-sm transition"
+            >
+              {sharingContact ? 'Отправляем...' : '📱 Поделиться номером'}
+            </button>
+          </div>
+        )}
+
+        {/* Подтверждение что номер передан */}
+        {winner && isOwner && winner.contact_shared && (
+          <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-center">
+            <p className="text-gray-600 text-sm">✅ Номер передан исполнителю</p>
           </div>
         )}
 
