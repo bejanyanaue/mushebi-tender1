@@ -131,7 +131,14 @@ export async function POST(req: NextRequest) {
             ka: '📞 კლიენტის ნომრის მოთხოვნა',
             en: '📞 Request client number',
           };
+          const meetingLabel: Record<string, string> = {
+            ru: '📅 Указать время встречи',
+            ka: '📅 შეხვედრის დრო',
+            en: '📅 Set meeting time',
+          };
           const actionKeyboard = new InlineKeyboard()
+            .text(meetingLabel[lang] ?? meetingLabel.ru, `set_meeting:${resolvedOrderId}`)
+            .row()
             .text(btn.chat, `msg_client:${resolvedOrderId}`)
             .row()
             .text(contactLabel[lang] ?? contactLabel.ru, `request_contact:${resolvedOrderId}`)

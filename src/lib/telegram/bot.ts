@@ -10,7 +10,7 @@ const ADMIN_TELEGRAM_ID = process.env.TELEGRAM_ADMIN_ID
   ? parseInt(process.env.TELEGRAM_ADMIN_ID)
   : 7182392547;
 
-type ReplyWaitingState = { orderId: string; orderToken: string; promptMessageId?: number };
+type ReplyWaitingState = { orderId: string; orderToken: string; promptMessageId?: number; type?: 'message' | 'meeting_time' };
 
 async function getReplyWaiting(telegramId: number): Promise<ReplyWaitingState | null> {
   const { data } = await supabaseAdmin
@@ -232,6 +232,66 @@ bot.on('message:text', async (ctx) => {
     await bot.api.deleteMessage(telegramId, ctx.message.message_id).catch(() => {});
     if (replyCtx.promptMessageId) {
       await bot.api.deleteMessage(telegramId, replyCtx.promptMessageId).catch(() => {});
+    }
+
+    // ─── Ввод времени встречи ──────────────────────────────────────────────
+    if (replyCtx.type === 'meeting_time') {
+      const orderId = replyCtx.orderId;
+      const meetingTime = parseMeetingTime(text);
+
+      if (!meetingTime) {
+        const errMsgs: Record<string, string> = {
+          ru: '❌ Не понял время. Введите например: "14:00" или "завтра 10:00"',
+          ka: '❌ დრო ვერ გავიგე. შეიყვანეთ მაგ: "14:00" ან "ხვალ 10:00"',
+          en: '❌ Could not parse time. Try: "14:00" or "tomorrow 10:00"',
+        };
+        // Возвращаем состояние обратно
+        const promptMsg = await ctx.reply(errMsgs[lang] ?? errMsgs.ru);
+        await setReplyWaiting(telegramId, { ...replyCtx, promptMessageId: promptMsg.message_id });
+        return;
+      }
+
+      await supabaseAdmin
+        .from('tender_orders')
+        .update({ meeting_time: meetingTime.toISOString(), meeting_confirmed: false })
+        .eq('id', orderId);
+
+      // Уведомляем исполнителя
+      const confirmMsgs: Record<string, string> = {
+        ru: `✅ Время встречи установлено: ${formatMeetingTime(meetingTime, 'ru')}\n\nКлиент получит уведомление для подтверждения.`,
+        ka: `✅ შეხვედრის დრო დაყენდა: ${formatMeetingTime(meetingTime, 'ka')}\n\nკლიენტი მიიღებს შეტყობინებას დასადასტურებლად.`,
+        en: `✅ Meeting time set: ${formatMeetingTime(meetingTime, 'en')}\n\nClient will be notified to confirm.`,
+      };
+      await ctx.reply(confirmMsgs[lang] ?? confirmMsgs.ru);
+
+      // Push клиенту
+      const { data: order } = await supabaseAdmin
+        .from('tender_orders')
+        .select('token, push_subscription, client_phone')
+        .eq('id', orderId).single();
+
+      if (order?.push_subscription && order.token) {
+        const { sendPush } = await import('@/lib/push');
+        await sendPush(order.push_subscription as Parameters<typeof sendPush>[0], {
+          title: '📅 Исполнитель назначил время встречи',
+          body: `Будет у вас в ${formatMeetingTime(meetingTime, 'ru')} — подтвердите`,
+          url: `/feed/${order.token}`,
+        }).catch(() => {});
+      }
+
+      // WhatsApp fallback
+      const wappiToken = process.env.WAPPI_TOKEN;
+      const wappiProfile = process.env.WAPPI_PROFILE_ID;
+      if (wappiToken && wappiProfile && order?.client_phone && order.token) {
+        const url = `https://mushebi.ge/feed/${order.token}`;
+        const waText = `📅 Исполнитель будет у вас в ${formatMeetingTime(meetingTime, 'ru')}.\n\nПодтвердите встречу здесь: ${url}`;
+        await fetch(`https://wappi.pro/api/sync/message/send?profile_id=${wappiProfile}`, {
+          method: 'POST',
+          headers: { Authorization: wappiToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ body: waText, recipient: (order.client_phone as string).replace('+', '') }),
+        }).catch(() => {});
+      }
+      return;
     }
 
     if (replyCtx.orderToken.startsWith('__sos__')) {
@@ -575,6 +635,9 @@ bot.on('callback_query:data', async (ctx) => {
   if (data.startsWith('complete_order:')) { await handleCompleteOrder(ctx, data.slice('complete_order:'.length)); return; }
   if (data.startsWith('sos_order:')) { await handleSosOrder(ctx, data.slice('sos_order:'.length)); return; }
   if (data.startsWith('request_contact:')) { await handleRequestContact(ctx, data.slice('request_contact:'.length)); return; }
+  if (data.startsWith('set_meeting:')) { await handleSetMeeting(ctx, data.slice('set_meeting:'.length)); return; }
+  if (data.startsWith('confirm_meeting:')) { await handleConfirmMeeting(ctx, data.slice('confirm_meeting:'.length)); return; }
+  if (data.startsWith('decline_meeting:')) { await handleDeclineMeeting(ctx, data.slice('decline_meeting:'.length)); return; }
 
   await ctx.answerCallbackQuery();
 });
@@ -904,6 +967,182 @@ async function handleRequestContact(ctx: Context, orderId: string) {
     en: '✅ Request sent — client will be notified',
   };
   await ctx.answerCallbackQuery({ text: sentMsgs[lang] ?? sentMsgs.ru, show_alert: true });
+}
+
+// ─── 📅 Указать время встречи ────────────────────────────────────────────────
+
+async function handleSetMeeting(ctx: Context, orderId: string) {
+  if (!orderId || orderId === 'undefined') {
+    await ctx.answerCallbackQuery({ text: 'Устаревшая кнопка', show_alert: true }); return;
+  }
+  const { data: driver } = await supabaseAdmin
+    .from('tender_drivers').select('id, driver_language').eq('telegram_id', ctx.from!.id).single();
+  if (!driver) { await ctx.answerCallbackQuery({ text: 'Профиль не найден', show_alert: true }); return; }
+
+  const lang = (driver.driver_language ?? 'ru') as string;
+  const prompts: Record<string, string> = {
+    ru: '📅 Введите время когда будете у клиента:\nПримеры: "14:00", "завтра 10:00", "через 2 часа"',
+    ka: '📅 შეიყვანეთ დრო, როდის მიხვალთ კლიენტთან:\nმაგ: "14:00", "ხვალ 10:00"',
+    en: '📅 Enter the time when you will arrive:\nExamples: "14:00", "tomorrow 10:00", "in 2 hours"',
+  };
+  await ctx.answerCallbackQuery();
+  const promptMsg = await ctx.reply(prompts[lang] ?? prompts.ru);
+  await setReplyWaiting(ctx.from!.id, {
+    orderId,
+    orderToken: `__meeting__${orderId}`,
+    promptMessageId: promptMsg.message_id,
+    type: 'meeting_time',
+  });
+}
+
+// ─── ✅ Клиент подтвердил встречу (через Telegram deep-link или кнопку) ───────
+
+async function handleConfirmMeeting(ctx: Context, orderId: string) {
+  await ctx.answerCallbackQuery({ text: '✅ Встреча подтверждена!', show_alert: true });
+
+  await supabaseAdmin
+    .from('tender_orders')
+    .update({ meeting_confirmed: true })
+    .eq('id', orderId);
+
+  // Уведомляем исполнителя
+  const { data: order } = await supabaseAdmin
+    .from('tender_orders')
+    .select('executor_id, meeting_time, order_number')
+    .eq('id', orderId).single();
+
+  if (order?.executor_id) {
+    const { data: driver } = await supabaseAdmin
+      .from('tender_drivers').select('telegram_id, driver_language').eq('id', order.executor_id).single();
+    if (driver?.telegram_id) {
+      const lang = (driver.driver_language ?? 'ru') as string;
+      const time = order.meeting_time ? formatMeetingTime(new Date(order.meeting_time), lang) : '—';
+      const msgs: Record<string, string> = {
+        ru: `✅ Клиент подтвердил встречу!\n\n📅 Время: ${time}\n\nУдачи на заказе #${order.order_number}!`,
+        ka: `✅ კლიენტმა შეხვედრა დაადასტურა!\n\n📅 დრო: ${time}\n\nწარმატება შეკვეთა #${order.order_number}-ზე!`,
+        en: `✅ Client confirmed the meeting!\n\n📅 Time: ${time}\n\nGood luck on order #${order.order_number}!`,
+      };
+      await bot.api.sendMessage(Number(driver.telegram_id), msgs[lang] ?? msgs.ru).catch(() => {});
+    }
+  }
+}
+
+// ─── ❌ Клиент отклонил встречу ───────────────────────────────────────────────
+
+async function handleDeclineMeeting(ctx: Context, orderId: string) {
+  await ctx.answerCallbackQuery({ text: '❌ Вы отклонили встречу', show_alert: true });
+
+  // Возвращаем в bidding — предлагаем следующего
+  await supabaseAdmin
+    .from('tender_orders')
+    .update({ status: 'bidding', winning_bid_id: null, executor_id: null, meeting_time: null })
+    .eq('id', orderId);
+
+  const { data: winBid } = await supabaseAdmin
+    .from('tender_bids')
+    .select('id, driver_id')
+    .eq('order_id', orderId)
+    .eq('status', 'winner')
+    .single();
+
+  if (winBid) {
+    await supabaseAdmin.from('tender_bids')
+      .update({ status: 'lost', bot_state: 'closed' })
+      .eq('id', winBid.id);
+
+    // Уведомляем исполнителя
+    const { data: driver } = await supabaseAdmin
+      .from('tender_drivers').select('telegram_id, driver_language').eq('id', winBid.driver_id).single();
+    if (driver?.telegram_id) {
+      const lang = (driver.driver_language ?? 'ru') as string;
+      const msgs: Record<string, string> = {
+        ru: '😔 Клиент не смог подтвердить встречу. Заказ возвращён в торги.',
+        ka: '😔 კლიენტმა ვერ დაადასტურა შეხვედრა. შეკვეთა ხელახლა გამოვიდა.',
+        en: '😔 Client could not confirm the meeting. Order returned to bidding.',
+      };
+      await bot.api.sendMessage(Number(driver.telegram_id), msgs[lang] ?? msgs.ru).catch(() => {});
+    }
+  }
+
+  // Предлагаем следующего по цене
+  const { data: nextBid } = await supabaseAdmin
+    .from('tender_bids')
+    .select('id, driver_id, amount, tender_drivers(telegram_id, driver_language, name)')
+    .eq('order_id', orderId)
+    .eq('status', 'pending')
+    .gt('amount', 0)
+    .order('amount', { ascending: true })
+    .limit(1)
+    .single();
+
+  if (nextBid) {
+    const nextDriver = nextBid.tender_drivers as unknown as { telegram_id: number; driver_language: string; name: string } | null;
+    if (nextDriver?.telegram_id) {
+      const lang = (nextDriver.driver_language ?? 'ru') as string;
+      const msgs: Record<string, string> = {
+        ru: `🔔 Появилась возможность! Клиент снова выбирает исполнителя по вашему заказу. Ваша ставка: ${nextBid.amount} ₾`,
+        ka: `🔔 შანსი გაჩნდა! კლიენტი კვლავ ირჩევს შემსრულებელს. თქვენი შეთავაზება: ${nextBid.amount} ₾`,
+        en: `🔔 Opportunity! Client is choosing again. Your bid: ${nextBid.amount} ₾`,
+      };
+      await bot.api.sendMessage(Number(nextDriver.telegram_id), msgs[lang] ?? msgs.ru).catch(() => {});
+    }
+  }
+}
+
+// ─── Вспомогательные функции времени ─────────────────────────────────────────
+
+function parseMeetingTime(text: string): Date | null {
+  const now = new Date();
+  const tbilisi = (d: Date) => new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Tbilisi' }));
+  const t = text.trim().toLowerCase();
+
+  // "14:00" или "14:30"
+  const timeMatch = t.match(/^(\d{1,2}):(\d{2})$/);
+  if (timeMatch) {
+    const d = tbilisi(now);
+    d.setHours(parseInt(timeMatch[1]), parseInt(timeMatch[2]), 0, 0);
+    if (d < now) d.setDate(d.getDate() + 1); // если время уже прошло — завтра
+    return d;
+  }
+
+  // "завтра 10:00" / "ხვალ 10:00" / "tomorrow 10:00"
+  const tomorrowMatch = t.match(/(?:завтра|ხვალ|tomorrow)\s+(\d{1,2}):(\d{2})/);
+  if (tomorrowMatch) {
+    const d = tbilisi(now);
+    d.setDate(d.getDate() + 1);
+    d.setHours(parseInt(tomorrowMatch[1]), parseInt(tomorrowMatch[2]), 0, 0);
+    return d;
+  }
+
+  // "через 2 часа" / "через 30 минут"
+  const inHoursMatch = t.match(/через\s+(\d+)\s+час/);
+  if (inHoursMatch) {
+    return new Date(now.getTime() + parseInt(inHoursMatch[1]) * 60 * 60 * 1000);
+  }
+  const inMinsMatch = t.match(/через\s+(\d+)\s+мин/);
+  if (inMinsMatch) {
+    return new Date(now.getTime() + parseInt(inMinsMatch[1]) * 60 * 1000);
+  }
+
+  // "in 2 hours"
+  const inHoursEnMatch = t.match(/in\s+(\d+)\s+hour/);
+  if (inHoursEnMatch) {
+    return new Date(now.getTime() + parseInt(inHoursEnMatch[1]) * 60 * 60 * 1000);
+  }
+
+  return null;
+}
+
+function formatMeetingTime(date: Date, lang: string): string {
+  const options: Intl.DateTimeFormatOptions = {
+    timeZone: 'Asia/Tbilisi',
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+  };
+  const locale = lang === 'ka' ? 'ka-GE' : lang === 'en' ? 'en-US' : 'ru-RU';
+  return date.toLocaleString(locale, options);
 }
 
 // ─── Выбор заказа из списка ───────────────────────────────────────────────────

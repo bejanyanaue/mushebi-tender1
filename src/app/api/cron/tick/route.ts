@@ -18,6 +18,8 @@ export async function GET(req: NextRequest) {
     remindClientToChoose().then(r => results.push(r)),
     timeoutSelectedOrders().then(r => results.push(r)),
     resetStuckBotStates().then(r => results.push(r)),
+    remindMeeting().then(r => results.push(r)),
+    requestRatings().then(r => results.push(r)),
   ]);
 
   console.log('[cron/tick]', results.join(' | '));
@@ -218,6 +220,115 @@ async function timeoutSelectedOrders(): Promise<string> {
   }
 
   return `timeout: ${timedOut} orders reopened`;
+}
+
+// ─── 5. Напоминание за 30 минут до встречи ───────────────────────────────────
+
+async function remindMeeting(): Promise<string> {
+  const now = new Date();
+  const in30 = new Date(now.getTime() + 30 * 60 * 1000).toISOString();
+  const in40 = new Date(now.getTime() + 40 * 60 * 1000).toISOString();
+
+  // Ищем заказы где встреча через 30-40 минут и подтверждена
+  const { data: orders } = await supabaseAdmin
+    .from('tender_orders')
+    .select('id, order_number, token, executor_id, client_phone, meeting_time, push_subscription')
+    .eq('status', 'selected')
+    .eq('meeting_confirmed', true)
+    .gte('meeting_time', now.toISOString())
+    .lte('meeting_time', in40)
+    .gte('meeting_time', in30.replace('40', '20')); // окно 20-40 мин
+
+  if (!orders?.length) return 'meeting-remind: 0';
+
+  let reminded = 0;
+  for (const order of orders) {
+    const timeStr = new Date(order.meeting_time).toLocaleString('ru-RU', {
+      timeZone: 'Asia/Tbilisi', hour: '2-digit', minute: '2-digit',
+    });
+
+    // Push клиенту
+    if (order.push_subscription && order.token) {
+      const { sendPush } = await import('@/lib/push');
+      await sendPush(order.push_subscription as Parameters<typeof sendPush>[0], {
+        title: `⏰ Исполнитель едет к вам!`,
+        body: `Встреча в ${timeStr} — будьте готовы`,
+        url: `/feed/${order.token}`,
+      }).catch(() => {});
+    }
+
+    // Уведомление исполнителю в Telegram
+    if (order.executor_id) {
+      const { data: driver } = await supabaseAdmin
+        .from('tender_drivers')
+        .select('telegram_id, driver_language')
+        .eq('id', order.executor_id).single();
+
+      if (driver?.telegram_id) {
+        const lang = (driver.driver_language ?? 'ru') as string;
+        const msgs: Record<string, string> = {
+          ru: `⏰ Напоминание: встреча с клиентом через ~30 минут (в ${timeStr}).\n\nЗаказ #${order.order_number}`,
+          ka: `⏰ შეხსენება: კლიენტთან შეხვედრა ~30 წუთში (${timeStr}-ზე).\n\nშეკვეთა #${order.order_number}`,
+          en: `⏰ Reminder: meeting with client in ~30 minutes (at ${timeStr}).\n\nOrder #${order.order_number}`,
+        };
+        await bot.api.sendMessage(Number(driver.telegram_id), msgs[lang] ?? msgs.ru).catch(() => {});
+      }
+    }
+    reminded++;
+  }
+
+  return `meeting-remind: ${reminded}`;
+}
+
+// ─── 6. Запрос оценки после завершения ───────────────────────────────────────
+
+async function requestRatings(): Promise<string> {
+  const ONE_HOUR_AGO = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+
+  const { data: orders } = await supabaseAdmin
+    .from('tender_orders')
+    .select('id, order_number, token, client_phone, executor_id, push_subscription, rating_requested_at')
+    .eq('status', 'completed')
+    .lt('updated_at', ONE_HOUR_AGO)
+    .is('rating_requested_at', null);
+
+  if (!orders?.length) return 'ratings: 0';
+
+  let requested = 0;
+  for (const order of orders) {
+    const url = `https://mushebi.ge/feed/${order.token}`;
+
+    // Push клиенту
+    if (order.push_subscription && order.token) {
+      const { sendPush } = await import('@/lib/push');
+      await sendPush(order.push_subscription as Parameters<typeof sendPush>[0], {
+        title: '⭐ Оцените исполнителя',
+        body: 'Это займёт 5 секунд и поможет другим клиентам',
+        url: `/feed/${order.token}`,
+      }).catch(() => {});
+    }
+
+    // WhatsApp клиенту
+    const wappiToken = process.env.WAPPI_TOKEN;
+    const wappiProfile = process.env.WAPPI_PROFILE_ID;
+    if (wappiToken && wappiProfile && order.client_phone) {
+      const text = `⭐ Как прошёл заказ #${order.order_number}?\n\nОставьте оценку — это займёт 5 секунд: ${url}`;
+      await fetch(`https://wappi.pro/api/sync/message/send?profile_id=${wappiProfile}`, {
+        method: 'POST',
+        headers: { Authorization: wappiToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: text, recipient: (order.client_phone as string).replace('+', '') }),
+      }).catch(() => {});
+    }
+
+    await supabaseAdmin
+      .from('tender_orders')
+      .update({ rating_requested_at: new Date().toISOString() })
+      .eq('id', order.id);
+
+    requested++;
+  }
+
+  return `ratings: ${requested} requested`;
 }
 
 // ─── 4. Сброс зависших bot_state > 2 часов ───────────────────────────────────

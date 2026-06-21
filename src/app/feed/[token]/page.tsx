@@ -27,6 +27,8 @@ interface Order {
   scheduled_at: string | null;
   notes: string | null;
   created_at: string;
+  meeting_time: string | null;
+  meeting_confirmed: boolean | null;
 }
 
 interface Question {
@@ -70,6 +72,9 @@ export default function FeedOrderPage() {
   const [answeringId, setAnsweringId] = useState<string | null>(null);
 
   const [sharingContact, setSharingContact] = useState(false);
+  const [meetingAction, setMeetingAction] = useState<'confirming' | 'declining' | null>(null);
+  const [rating, setRating] = useState<number | null>(null);
+  const [ratingSubmitted, setRatingSubmitted] = useState(false);
 
   // Чат с заказчиком
   const [messages, setMessages] = useState<{ id: string; sender_role: string; text: string; original_text?: string; created_at: string }[]>([]);
@@ -151,7 +156,7 @@ export default function FeedOrderPage() {
     async function load() {
       const { data: orderData } = await supabaseBrowser
         .from('tender_orders')
-        .select('id, token, status, cargo_description, live_brief_ai, localized_description, client_phone, scheduled_at, notes, created_at')
+        .select('id, token, status, cargo_description, live_brief_ai, localized_description, client_phone, scheduled_at, notes, created_at, meeting_time, meeting_confirmed')
         .eq('token', token)
         .single();
 
@@ -329,6 +334,37 @@ export default function FeedOrderPage() {
       setAdvisorMessages(prev => [...prev, { role: 'ai', text: '❌ Ошибка соединения' }]);
     } finally {
       setAdvisorLoading(false);
+    }
+  }
+
+  async function submitRating(stars: number) {
+    if (!order || !winner) return;
+    setRating(stars);
+    await fetch('/api/tender/rate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order_token: token, driver_id: winner.driver_id, stars }),
+    });
+    setRatingSubmitted(true);
+  }
+
+  async function respondToMeeting(action: 'confirm' | 'decline') {
+    if (!order) return;
+    setMeetingAction(action === 'confirm' ? 'confirming' : 'declining');
+    try {
+      await fetch('/api/tender/meeting-response', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_token: token, action }),
+      });
+      setOrder(prev => prev ? {
+        ...prev,
+        meeting_confirmed: action === 'confirm' ? true : null,
+        meeting_time: action === 'decline' ? null : prev.meeting_time,
+        status: action === 'decline' ? 'bidding' : prev.status,
+      } : prev);
+    } finally {
+      setMeetingAction(null);
     }
   }
 
@@ -519,6 +555,51 @@ export default function FeedOrderPage() {
           </div>
         )}
 
+        {/* Баннер подтверждения встречи */}
+        {isOwner && order.meeting_time && !order.meeting_confirmed && order.status === 'selected' && (
+          <div className="bg-amber-50 border border-amber-300 rounded-2xl p-5">
+            <p className="text-amber-800 font-semibold mb-1">📅 Исполнитель назначил время</p>
+            <p className="text-2xl font-bold text-amber-900 my-2">
+              {new Date(order.meeting_time).toLocaleString('ru-RU', {
+                timeZone: 'Asia/Tbilisi',
+                day: 'numeric', month: 'long',
+                hour: '2-digit', minute: '2-digit',
+              })}
+            </p>
+            <p className="text-amber-700 text-sm mb-4">Подтвердите что сможете принять исполнителя в это время</p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => respondToMeeting('confirm')}
+                disabled={!!meetingAction}
+                className="flex-1 bg-green-500 hover:bg-green-600 disabled:bg-gray-200 text-white font-semibold py-3 rounded-xl text-sm transition"
+              >
+                {meetingAction === 'confirming' ? '...' : '✅ Подтверждаю'}
+              </button>
+              <button
+                onClick={() => respondToMeeting('decline')}
+                disabled={!!meetingAction}
+                className="flex-1 bg-red-100 hover:bg-red-200 disabled:bg-gray-100 text-red-700 font-semibold py-3 rounded-xl text-sm transition"
+              >
+                {meetingAction === 'declining' ? '...' : '❌ Не смогу'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Встреча подтверждена */}
+        {isOwner && order.meeting_time && order.meeting_confirmed && (
+          <div className="bg-green-50 border border-green-200 rounded-2xl p-4">
+            <p className="text-green-700 font-semibold">
+              ✅ Встреча подтверждена —{' '}
+              {new Date(order.meeting_time).toLocaleString('ru-RU', {
+                timeZone: 'Asia/Tbilisi',
+                day: 'numeric', month: 'long',
+                hour: '2-digit', minute: '2-digit',
+              })}
+            </p>
+          </div>
+        )}
+
         {/* Баннер запроса номера от исполнителя */}
         {winner && isOwner && winner.contact_requested && !winner.contact_shared && (
           <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5">
@@ -590,6 +671,31 @@ export default function FeedOrderPage() {
                 </button>
               </div>
             )}
+          </div>
+        )}
+
+        {/* Оценка исполнителя — только после завершения, только клиенту */}
+        {isOwner && order.status === 'completed' && winner && !ratingSubmitted && (
+          <div className="bg-white rounded-2xl shadow p-5 text-center">
+            <p className="font-semibold text-gray-800 mb-1">⭐ Как сработал исполнитель?</p>
+            <p className="text-gray-400 text-sm mb-4">Оценка помогает другим клиентам выбрать лучшего</p>
+            <div className="flex justify-center gap-3">
+              {[1, 2, 3, 4, 5].map(s => (
+                <button
+                  key={s}
+                  onClick={() => submitRating(s)}
+                  className={`text-3xl transition-transform hover:scale-125 ${rating && s <= rating ? 'opacity-100' : 'opacity-40'}`}
+                >
+                  ⭐
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {ratingSubmitted && (
+          <div className="bg-green-50 border border-green-200 rounded-2xl p-4 text-center">
+            <p className="text-green-700 font-medium">{'⭐'.repeat(rating ?? 5)} Спасибо за оценку!</p>
           </div>
         )}
 
